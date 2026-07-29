@@ -79,12 +79,20 @@ export function ProductMedia({
     const measure = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
       const centerY = rect.top + rect.height / 2;
 
-      // centerY == viewport ke neeche  → 0   (poora box)
-      // centerY == viewport ke beech   → 0.5 (aadhi bottle, aadha box)
-      // centerY == viewport ke upar    → 1   (poori bottle)
-      const raw = 1 - centerY / window.innerHeight;
+      // Poora effect screen ke NEECHE waale aadhe hisse mein hi hota hai,
+      // aur beech tak pahunchte-pahunchte khatam ho jaata hai:
+      //
+      //   card ka center screen ke bilkul neeche  → 0    (poora box)
+      //   neeche ke aadhe hisse ke beech mein     → 0.5  (aadhi bottle)
+      //   card ka center screen ke beech mein     → 1    (poori bottle)
+      //   uske upar                               → 1    (bottle hi rehti hai)
+      //
+      // Isi wajah se neeche `vh / 2` se divide kiya hai — pehle poori vh se
+      // hota tha, tab effect upar ke aadhe hisse tak khinchta rehta tha.
+      const raw = (vh - centerY) / (vh / 2);
       setProgress(Math.min(1, Math.max(0, raw)));
     };
 
