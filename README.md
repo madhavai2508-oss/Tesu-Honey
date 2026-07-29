@@ -193,16 +193,21 @@ Sheet aur email dono "fail ho jaayein to bhi chalega" hain. Payment ho chuka
 hota hai, to unki dikkat se user ko error dikhana galat hoga — wo sirf server
 log mein jaata hai.
 
-### Google Sheet setup
+### Sheet + email ka setup (ek hi cheez)
 `docs/google-apps-script.js` kholo — usme step-by-step likha hai. Chhota sa
-Apps Script apni sheet mein paste karna hai, "web app" deploy karna hai, aur
-uska URL `.env.local` mein daalna hai. Google Cloud project ya service
-account kuch nahi chahiye.
+Apps Script apni Google Sheet mein paste karna hai, "web app" deploy karna
+hai, aur uska URL + secret `.env.local` mein daalna hai.
 
-### Email setup
-[Resend](https://resend.com) ka free tier kaafi hai. `RESEND_API_KEY` aur
-`ORDER_EMAIL_FROM` daalo (domain Resend mein verify hona chahiye).
-`ORDER_EMAIL_TO` pe aapko har order ki copy aayegi.
+Wahi ek script **dono** kaam karta hai — sheet mein row bhi daalta hai aur
+customer ko confirmation email bhi bhejta hai (aapki copy ke saath).
+
+Isliye koi alag email service (Resend / SendGrid) nahi chahiye, na koi
+domain verification, na DNS records. Email seedha aapke Gmail se jaati hai,
+to customer "Reply" dabaye to aapke inbox mein aata hai. Normal Gmail pe
+roz 100 email ki limit hai (Google Workspace pe 1500) — shuruaat ke liye
+kaafi zyada.
+
+Google Cloud project ya service account bhi kuch nahi chahiye.
 
 ---
 
@@ -212,7 +217,7 @@ account kuch nahi chahiye.
 - [ ] **Shipping rate confirm karna** — abhi ₹99 flat aur ₹1500 se upar free
       hai, dono placeholder hain (`src/content/site.ts` ke `commerce` mein)
 - [ ] Google Sheet ka webhook URL + secret (`docs/google-apps-script.js`)
-- [ ] Resend ki API key aur verified sending domain
+      — isse orders sheet mein bhi aayenge aur email bhi jaayegi
 - [ ] Asli phone number (abhi placeholder `+91 0000000000` hai) aur
       street address, plus Instagram / Facebook ke links
 - [ ] Our Story ka draft text apne shabdon mein badalna, aur gallery ki

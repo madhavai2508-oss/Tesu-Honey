@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 
-import { sendOrderEmails } from "@/lib/email";
 import { buildOrderRecord } from "@/lib/order-record";
 import { fetchOrder, getKeys } from "@/lib/razorpay";
 import { appendOrderToSheet } from "@/lib/sheets";
@@ -14,9 +13,10 @@ import { appendOrderToSheet } from "@/lib/sheets";
  *  2. Order ko Razorpay se wapas padhta hai. Uske `notes` mein wahi customer
  *     details hain jo humne khud checkout ke waqt likhi thi, isliye unpe
  *     bharosa kiya jaa sakta hai.
- *  3. Order Google Sheet mein jodta hai aur confirmation email bhejta hai.
+ *  3. Order Google Sheet ko bhejta hai. Wahi Apps Script row bhi daalta
+ *     hai aur confirmation email bhi bhejta hai.
  *
- * Step 3 ke dono kaam jaan-bujh ke "fail ho jaayein to bhi chalega" hain —
+ * Step 3 jaan-bujh ke "fail ho jaaye to bhi chalega" hai —
  * payment ho chuka hai, to sheet ya email ki dikkat se user ko error
  * dikhana galat hoga. Wo log ho jaata hai.
  */
@@ -76,7 +76,9 @@ export async function POST(request: Request) {
 
   console.log("[checkout] order confirmed:", record.paymentId, record.total);
 
-  await Promise.all([appendOrderToSheet(record), sendOrderEmails(record)]);
+  // Sheet aur confirmation email dono yahi ek call karti hai — email
+  // Apps Script ke andar se jaati hai (docs/google-apps-script.js).
+  await appendOrderToSheet(record);
 
   return NextResponse.json({ ok: true, paymentId: record.paymentId });
 }
