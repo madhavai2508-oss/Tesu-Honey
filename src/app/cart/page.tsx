@@ -148,7 +148,9 @@ function ItemImage({
     />
   );
 
-  const className = "relative aspect-square w-24 shrink-0 sm:w-32";
+  // Mobile pe chhoti — 375px screen pe badi thumbnail naam aur price
+  // dono ke liye jagah nahi chhodti
+  const className = "relative aspect-square w-20 shrink-0 sm:w-28";
 
   return href ? (
     <Link href={href} className={className}>
