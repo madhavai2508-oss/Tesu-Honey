@@ -11,17 +11,15 @@
  *
  *  3. Jo bhi code wahan pehle se ho, use hata ke YE POORI FILE paste karo
  *
- *  4. Neeche `SECRET` ki value badal do — koi bhi lamba random string.
- *
- *  5. Deploy → New deployment
+ *  4. Deploy → New deployment
  *       Type          : Web app
  *       Execute as    : Me
  *       Who has access: Anyone            ← ye zaroori hai
  *     Deploy dabao. Google permission maangega (sheet + email ke liye) —
  *     "Advanced" → "Go to ... (unsafe)" → Allow. Ye aapka apna script hai.
  *
- *  6. Jo URL milega (https://script.google.com/macros/s/.../exec) —
- *     wo URL aur step 4 wala SECRET, dono mujhe bhej dena.
+ *  5. Jo URL milega (https://script.google.com/macros/s/.../exec)
+ *     bas wahi mujhe bhej dena. Aur kuch nahi chahiye.
  *
  *  Bas. Har confirmed order ek row banega AUR customer ko confirmation
  *  email chali jaayegi.
@@ -39,9 +37,9 @@
 
 // ── Isko badlo ────────────────────────────────────────────────
 
-// Koi bhi lamba random string. Website ke GOOGLE_SHEETS_SECRET se
-// BILKUL match hona chahiye.
-const SECRET = "badal-ke-koi-lamba-random-string-daalo";
+// Ye pehle se bhara hua hai — badalne ki zarurat nahi.
+// Website ke GOOGLE_SHEETS_SECRET mein bhi yahi value set ho chuki hai.
+const SECRET = "swfLaX8GPalJUjufg9TvnG778BAAZVoH";
 
 // Har order ki copy kis email pe aaye. Khaali chhodoge to script ke
 // maalik (yaani aapke apne Gmail) pe chali jaayegi.
