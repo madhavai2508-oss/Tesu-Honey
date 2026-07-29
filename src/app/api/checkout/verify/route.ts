@@ -1,18 +1,28 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 
+import { sendOrderEmails } from "@/lib/email";
+import { buildOrderRecord } from "@/lib/order-record";
+import { fetchOrder, getKeys } from "@/lib/razorpay";
+import { appendOrderToSheet } from "@/lib/sheets";
+
 /**
- * Payment ke baad Razorpay jo signature bhejta hai use verify karta hai.
+ * Payment ke baad ka step.
  *
- * Ye step skip mat karna — iske bina koi bhi nakli "payment successful"
- * response bhej ke free mein order kar sakta hai.
+ *  1. Razorpay ka signature verify karta hai. Ye skip mat karna — iske bina
+ *     koi bhi nakli "payment successful" bhej ke free mein order kar sakta hai.
+ *  2. Order ko Razorpay se wapas padhta hai. Uske `notes` mein wahi customer
+ *     details hain jo humne khud checkout ke waqt likhi thi, isliye unpe
+ *     bharosa kiya jaa sakta hai.
+ *  3. Order Google Sheet mein jodta hai aur confirmation email bhejta hai.
  *
- * TODO: Verify hone ke baad order ko kahin save karna hai
- *       (database / Google Sheet / email). Neeche marker laga hai.
+ * Step 3 ke dono kaam jaan-bujh ke "fail ho jaayein to bhi chalega" hain —
+ * payment ho chuka hai, to sheet ya email ki dikkat se user ko error
+ * dikhana galat hoga. Wo log ho jaata hai.
  */
 export async function POST(request: Request) {
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keySecret) {
+  const keys = getKeys();
+  if (!keys) {
     return NextResponse.json({ error: "Not configured" }, { status: 503 });
   }
 
@@ -34,7 +44,7 @@ export async function POST(request: Request) {
   }
 
   const expected = crypto
-    .createHmac("sha256", keySecret)
+    .createHmac("sha256", keys.keySecret)
     .update(`${razorpay_order_id}|${razorpay_payment_id}`)
     .digest("hex");
 
@@ -49,8 +59,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Signature invalid" }, { status: 400 });
   }
 
-  // TODO: Yahan order save karo — database, Google Sheet, ya confirmation email.
-  console.log("[checkout] payment verified:", razorpay_payment_id);
+  // ---- Yahan se aage payment pakka ho chuka hai ----
 
-  return NextResponse.json({ ok: true });
+  const order = await fetchOrder(keys, razorpay_order_id);
+  if (!order) {
+    // Payment sahi hai par details nahi mil payi. User ko success dikhao,
+    // aur log se hum manually dhoondh lenge.
+    console.error("[checkout] verified but order fetch failed:", razorpay_order_id);
+    return NextResponse.json({ ok: true });
+  }
+
+  const record = buildOrderRecord(order.notes, {
+    paymentId: razorpay_payment_id,
+    orderId: razorpay_order_id,
+  });
+
+  console.log("[checkout] order confirmed:", record.paymentId, record.total);
+
+  await Promise.all([appendOrderToSheet(record), sendOrderEmails(record)]);
+
+  return NextResponse.json({ ok: true, paymentId: record.paymentId });
 }

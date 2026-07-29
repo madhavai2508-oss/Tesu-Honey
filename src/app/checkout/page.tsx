@@ -4,11 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Container, Section } from "@/components/section";
+import { OrderSummary } from "@/components/order-summary";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { formatPrice } from "@/content/products";
 import { brand, cartCopy, checkoutCopy } from "@/content/site";
 import { useCart } from "@/lib/cart-store";
+import { shippingFor } from "@/lib/order";
+import { cn } from "@/lib/utils";
 
 type RazorpayResponse = {
   razorpay_order_id: string;
@@ -36,31 +39,67 @@ function loadRazorpayScript(): Promise<boolean> {
   });
 }
 
+const emptyCustomer = {
+  name: "",
+  email: "",
+  phone: "",
+  address: "",
+  city: "",
+  pincode: "",
+};
+
+type Customer = typeof emptyCustomer;
+type Errors = Partial<Record<keyof Customer, string>>;
+
+/** Sab check yahin ek jagah, taaki messages aur rules bikhre na rahein */
+function validate(c: Customer): Errors {
+  const e: Errors = {};
+  const { invalid } = checkoutCopy;
+
+  if (c.name.trim().length < 2) e.name = invalid.name;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) e.email = invalid.email;
+  // Space, dash aur +91 hata ke theek 10 ank bachne chahiye
+  if (!/^\d{10}$/.test(c.phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "")))
+    e.phone = invalid.phone;
+  if (c.address.trim().length < 8) e.address = invalid.address;
+  if (c.city.trim().length < 2) e.city = invalid.city;
+  if (!/^\d{6}$/.test(c.pincode.trim())) e.pincode = invalid.pincode;
+
+  return e;
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { lines, subtotal, clear, ready } = useCart();
 
-  const [customer, setCustomer] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    address: "",
-    city: "",
-    pincode: "",
-  });
+  const [customer, setCustomer] = useState<Customer>(emptyCustomer);
+  const [errors, setErrors] = useState<Errors>({});
+  /** Pehli baar submit dabane ke baad hi errors dikhte hain — pehle nahi,
+      warna khaali form turant laal ho jaata hai */
+  const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<"idle" | "working" | "error">("idle");
   const [message, setMessage] = useState("");
 
-  function field(key: keyof typeof customer) {
-    return {
-      value: customer[key],
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-        setCustomer((c) => ({ ...c, [key]: e.target.value })),
-    };
+  const total = subtotal + shippingFor(subtotal);
+
+  function update(key: keyof Customer, value: string) {
+    const next = { ...customer, [key]: value };
+    setCustomer(next);
+    if (submitted) setErrors(validate(next));
   }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setSubmitted(true);
+
+    const found = validate(customer);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      // Pehli galat field pe le jao
+      document.getElementById(Object.keys(found)[0])?.focus();
+      return;
+    }
+
     setStatus("working");
     setMessage("");
 
@@ -102,12 +141,12 @@ export default function CheckoutPage() {
 
           if (verify.ok) {
             clear();
-            router.push("/order-confirmed");
+            router.push(
+              `/order-confirmed?ref=${encodeURIComponent(response.razorpay_payment_id)}`,
+            );
           } else {
             setStatus("error");
-            setMessage(
-              checkoutCopy.errors.verifyFailed,
-            );
+            setMessage(checkoutCopy.errors.verifyFailed);
           }
         },
         modal: {
@@ -143,44 +182,94 @@ export default function CheckoutPage() {
 
         <form
           onSubmit={onSubmit}
-          className="mt-16 grid grid-cols-1 gap-16 md:grid-cols-[1.4fr_1fr]"
+          noValidate
+          className="mt-12 grid grid-cols-1 gap-12 md:mt-16 md:grid-cols-[1.3fr_1fr] md:gap-20"
         >
-          <div className="flex flex-col gap-6">
-            <Field label={checkoutCopy.fields.name} required {...field("name")} />
-            <Field label={checkoutCopy.fields.email} type="email" required {...field("email")} />
-            <Field label={checkoutCopy.fields.phone} type="tel" required {...field("phone")} />
-            <Field label={checkoutCopy.fields.address} required {...field("address")} />
-            <div className="grid grid-cols-2 gap-6">
-              <Field label={checkoutCopy.fields.city} required {...field("city")} />
-              <Field label={checkoutCopy.fields.pincode} required {...field("pincode")} />
-            </div>
-          </div>
+          {/* Mobile pe order summary SABSE PEHLE — user ko pehle ye dikhna
+              chahiye ki wo kya khareed raha hai, tabhi wo form bharega.
+              Desktop pe ye daayein taraf chala jaata hai aur scroll karte
+              waqt saath chalta hai. */}
+          <aside className="order-1 md:order-2 md:sticky md:top-28 md:self-start">
+            <OrderSummary
+              lines={lines}
+              subtotal={subtotal}
+              heading={checkoutCopy.orderHeading}
+            />
+          </aside>
 
-          <aside className="border-t border-black/10 pt-8 md:border-t-0 md:border-l md:pt-0 md:pl-12">
-            <h2 className="text-h4">{checkoutCopy.orderHeading}</h2>
-            <p className="mt-8 flex justify-between text-body">
-              <span>{checkoutCopy.subtotal}</span>
-              <span>{formatPrice(subtotal)}</span>
-            </p>
-            <p className="mt-3 flex justify-between text-body-sm opacity-60">
-              <span>{checkoutCopy.shipping}</span>
-              <span>{checkoutCopy.shippingAtNextStep}</span>
-            </p>
+          <div className="order-2 flex flex-col gap-6 md:order-1">
+            <Field
+              id="name"
+              label={checkoutCopy.fields.name}
+              autoComplete="name"
+              value={customer.name}
+              error={errors.name}
+              onChange={(v) => update("name", v)}
+            />
+            <Field
+              id="email"
+              label={checkoutCopy.fields.email}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={customer.email}
+              error={errors.email}
+              onChange={(v) => update("email", v)}
+            />
+            <Field
+              id="phone"
+              label={checkoutCopy.fields.phone}
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              value={customer.phone}
+              error={errors.phone}
+              onChange={(v) => update("phone", v)}
+            />
+            <Field
+              id="address"
+              label={checkoutCopy.fields.address}
+              autoComplete="street-address"
+              value={customer.address}
+              error={errors.address}
+              onChange={(v) => update("address", v)}
+            />
+            <div className="grid grid-cols-2 gap-6">
+              <Field
+                id="city"
+                label={checkoutCopy.fields.city}
+                autoComplete="address-level2"
+                value={customer.city}
+                error={errors.city}
+                onChange={(v) => update("city", v)}
+              />
+              <Field
+                id="pincode"
+                label={checkoutCopy.fields.pincode}
+                inputMode="numeric"
+                autoComplete="postal-code"
+                value={customer.pincode}
+                error={errors.pincode}
+                onChange={(v) => update("pincode", v)}
+              />
+            </div>
 
             <Button
               type="submit"
               variant="tesu"
               size="tesu"
-              className="mt-10 w-full"
+              className="mt-4 w-full md:w-auto md:self-start"
               disabled={status === "working" || !ready}
             >
-              {status === "working" ? checkoutCopy.working : checkoutCopy.pay}
+              {status === "working"
+                ? checkoutCopy.working
+                : `${checkoutCopy.pay} ${formatPrice(total)}`}
             </Button>
 
             {message && (
-              <p className="mt-6 text-body-sm text-destructive">{message}</p>
+              <p className="text-body-sm text-destructive">{message}</p>
             )}
-          </aside>
+          </div>
         </form>
       </Container>
     </Section>
@@ -188,19 +277,24 @@ export default function CheckoutPage() {
 }
 
 function Field({
+  id,
   label,
   type = "text",
-  required,
+  inputMode,
+  autoComplete,
   value,
+  error,
   onChange,
 }: {
+  id: string;
   label: string;
   type?: string;
-  required?: boolean;
+  inputMode?: "text" | "email" | "numeric" | "tel";
+  autoComplete?: string;
   value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  error?: string;
+  onChange: (value: string) => void;
 }) {
-  const id = label.toLowerCase().replace(/\s+/g, "-");
   return (
     <div>
       <label htmlFor={id} className="text-body-sm opacity-70">
@@ -209,11 +303,25 @@ function Field({
       <input
         id={id}
         type={type}
-        required={required}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
         value={value}
-        onChange={onChange}
-        className="mt-2 w-full border-b border-black/20 bg-transparent py-3 text-body outline-none focus:border-black"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(
+          // py-3 mobile pe tap target ke liye — 17px base pe ~48px tall
+          "mt-2 w-full border-b bg-transparent py-3 text-body outline-none transition-colors",
+          error
+            ? "border-destructive focus:border-destructive"
+            : "border-black/20 focus:border-black",
+        )}
       />
+      {error && (
+        <p id={`${id}-error`} className="mt-2 text-body-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

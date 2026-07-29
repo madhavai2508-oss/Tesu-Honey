@@ -41,10 +41,17 @@ export const socials = [
 /** Shipping aur payment ke rules */
 export const commerce = {
   currency: "INR",
-  /** Flat shipping charge, rupees mein. 0 rakho to shipping free. */
-  shippingFlat: 0,
-  /** Is amount se upar shipping free. null rakho to hamesha flat charge lagega. */
-  freeShippingAbove: null as number | null,
+  /**
+   * Flat shipping charge, rupees mein. 0 rakho to shipping hamesha free.
+   * TODO: asli rate confirm karna hai — abhi ye placeholder hai.
+   */
+  shippingFlat: 99,
+  /**
+   * Is amount se upar shipping free. null rakho to hamesha flat charge lagega.
+   * TODO: ye bhi confirm karna hai. Ek jar ₹800 ka hai, to 1500 ka matlab
+   * "do ya zyada jar lo to shipping free".
+   */
+  freeShippingAbove: 1500 as number | null,
   /**
    * Ek single product ki zyada se zyada kitni quantity ek order mein aa sakti hai.
    * Ye stepper, cart aur server — teenon jagah lagti hai.
@@ -241,7 +248,10 @@ export const cartCopy = {
   shopNow: "Shop now",
   remove: "Remove",
   subtotal: "Subtotal",
-  shippingNote: "Shipping is calculated at checkout.",
+  shipping: "Shipping",
+  free: "Free",
+  freeShippingHint: (amount: string) => `Free shipping over ${amount}`,
+  total: "Total",
   checkout: "Checkout",
   decrease: "Decrease quantity",
   increase: "Increase quantity",
@@ -257,11 +267,12 @@ export const checkoutCopy = {
     city: "City",
     pincode: "PIN code",
   },
-  orderHeading: "Order",
+  orderHeading: "Your order",
   subtotal: "Subtotal",
   shipping: "Shipping",
-  shippingAtNextStep: "Calculated next",
-  pay: "Pay now",
+  free: "Free",
+  total: "Total",
+  pay: "Pay",
   working: "Please wait…",
   errors: {
     generic: "Something went wrong. Please try again.",
@@ -269,12 +280,22 @@ export const checkoutCopy = {
     verifyFailed:
       "Your payment went through but we could not verify it. Please contact us right away.",
   },
+  /** Form validation ke messages */
+  invalid: {
+    name: "Please enter your full name.",
+    email: "Please enter a valid email address.",
+    phone: "Enter a 10-digit mobile number.",
+    address: "Please enter your full address.",
+    city: "Please enter your city.",
+    pincode: "Enter a 6-digit PIN code.",
+  },
 } as const;
 
 export const orderConfirmedCopy = {
   title: "Order confirmed",
   heading: "Thank you",
   line: "We have received your order. A confirmation email is on its way.",
+  reference: "Payment reference",
   questions: "Any questions? Write to us at",
   continueShopping: "Continue shopping",
 } as const;

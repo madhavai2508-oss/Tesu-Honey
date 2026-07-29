@@ -37,7 +37,6 @@ export function ResponsiveMedia({
     <div className={cn("relative w-full overflow-hidden", ratioClass, className)}>
       <picture>
         <source media="(min-width: 768px)" srcSet={wide} />
-        {/* eslint-disable-next-line @next/next/no-img-element -- upar wajah likhi hai */}
         <img
           src={tall}
           alt={alt}

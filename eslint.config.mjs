@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Ye app ka code nahi hai — Google Apps Script hai, jo aap apni sheet
+    // mein paste karte ho. Wo Google ke runtime mein chalta hai, isliye
+    // yahan ke rules uspe lagane ka koi matlab nahi.
+    "docs/**",
   ]),
 ]);
 

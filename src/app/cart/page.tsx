@@ -4,11 +4,13 @@ import Link from "next/link";
 
 import { Container, Section } from "@/components/section";
 import { Media } from "@/components/media";
+import { OrderTotals } from "@/components/order-summary";
 import { ButtonLink } from "@/components/ui/button-link";
-import { formatPrice, getProduct } from "@/content/products";
-import { cartCopy, gifting } from "@/content/site";
+import { formatPrice } from "@/content/products";
+import { cartCopy } from "@/content/site";
 import { useCart } from "@/lib/cart-store";
 import {
+  describeLine,
   lineId,
   lineImage,
   linePrice,
@@ -51,24 +53,33 @@ export default function CartPage() {
         <ul className="mt-16 divide-y divide-black/10 border-y border-black/10">
           {lines.map((line) => {
             const id = lineId(line);
-            const { title, subtitle, href } = describe(line);
+            const { title, subtitle, href } = describeLine(line);
             const atMax = line.qty >= maxQty(line);
 
             return (
-              <li key={id} className="flex gap-6 py-8">
+              <li key={id} className="flex gap-4 py-8 sm:gap-6">
                 <ItemImage line={line} href={href} title={title} />
 
-                <div className="flex flex-1 flex-col justify-between">
-                  <div>
-                    <h2 className="text-h4">
-                      {href ? <Link href={href}>{title}</Link> : title}
-                    </h2>
-                    {subtitle && (
-                      <p className="mt-1 text-body-sm opacity-60">{subtitle}</p>
-                    )}
+                <div className="flex min-w-0 flex-1 flex-col justify-between">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h2 className="text-h4">
+                        {href ? <Link href={href}>{title}</Link> : title}
+                      </h2>
+                      {subtitle && (
+                        <p className="mt-1 text-body-sm opacity-60">
+                          {subtitle}
+                        </p>
+                      )}
+                    </div>
+                    {/* Price mobile pe naam ke bagal mein — neeche alag column
+                        mein rakhne se chhoti screen pe jagah nahi bachti */}
+                    <p className="text-meta whitespace-nowrap">
+                      {formatPrice(linePrice(line) * line.qty)}
+                    </p>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-6">
+                  <div className="mt-6 flex flex-wrap items-center gap-4 sm:gap-6">
                     <div className="flex items-center border border-black/20">
                       <button
                         type="button"
@@ -101,52 +112,21 @@ export default function CartPage() {
                     </button>
                   </div>
                 </div>
-
-                <p className="text-meta whitespace-nowrap">
-                  {formatPrice(linePrice(line) * line.qty)}
-                </p>
               </li>
             );
           })}
         </ul>
 
-        <div className="mt-12 flex flex-col items-end gap-6">
-          <p className="text-h4">
-            {cartCopy.subtotal}
-            <span className="ml-6">{formatPrice(subtotal)}</span>
-          </p>
-          <p className="text-body-sm opacity-60">{cartCopy.shippingNote}</p>
-          <ButtonLink href="/checkout">{cartCopy.checkout}</ButtonLink>
+        {/* Mobile pe poori chaudai, desktop pe daayein taraf ek patti */}
+        <div className="mt-12 md:ml-auto md:w-80">
+          <OrderTotals subtotal={subtotal} />
+          <ButtonLink href="/checkout" className="mt-8 w-full">
+            {cartCopy.checkout}
+          </ButtonLink>
         </div>
       </Container>
     </Section>
   );
-}
-
-/**
- * Gift box ek hi line ki tarah dikhta hai — uski apni combo photo aur
- * "Tulsi + Acacia" wala subtitle. Alag-alag jars nahi dikhte.
- */
-function describe(line: CartLine): {
-  title: string;
-  subtitle: string;
-  href?: string;
-} {
-  if (line.kind === "product") {
-    const product = getProduct(line.slug);
-    return {
-      title: product?.name ?? line.slug,
-      subtitle: product?.size ?? "",
-      href: `/shop/${line.slug}`,
-    };
-  }
-
-  return {
-    title: gifting.cartLabel,
-    subtitle: line.slugs
-      .map((slug) => getProduct(slug)?.shortName ?? slug)
-      .join(" + "),
-  };
 }
 
 function ItemImage({

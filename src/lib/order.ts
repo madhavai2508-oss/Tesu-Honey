@@ -21,6 +21,22 @@ function labelFor(line: CartLine): string {
 }
 
 /**
+ * Subtotal ke hisaab se shipping.
+ * Ek hi jagah likha hai taaki cart, checkout aur server — teenon ka
+ * hisaab hamesha ek jaisa rahe.
+ */
+export function shippingFor(subtotal: number): number {
+  if (subtotal <= 0) return 0;
+  if (
+    commerce.freeShippingAbove !== null &&
+    subtotal >= commerce.freeShippingAbove
+  ) {
+    return 0;
+  }
+  return commerce.shippingFlat;
+}
+
+/**
  * Order ka total HAMESHA server pe products.ts se calculate hota hai.
  * Client se aaya hua price kabhi trust nahi karte — warna koi bhi
  * browser mein price badal ke sasta order kar sakta hai.
@@ -37,12 +53,7 @@ export function calculateTotals(input: unknown): OrderTotals {
   });
 
   const subtotal = lines.reduce((sum, l) => sum + l.total, 0);
-
-  const qualifiesForFreeShipping =
-    commerce.freeShippingAbove !== null && subtotal >= commerce.freeShippingAbove;
-
-  const shipping =
-    subtotal === 0 || qualifiesForFreeShipping ? 0 : commerce.shippingFlat;
+  const shipping = shippingFor(subtotal);
 
   return { lines, subtotal, shipping, total: subtotal + shipping };
 }

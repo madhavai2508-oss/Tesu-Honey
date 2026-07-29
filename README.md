@@ -168,16 +168,55 @@ Code: `src/components/gifting-section.tsx`, `src/lib/gifting.ts`
 
 ---
 
+## Order kahan jaata hai
+
+Payment ke baad ka poora rasta:
+
+```
+checkout form
+   → /api/checkout
+        total server pe products.ts se calculate hota hai (client ka price
+        kabhi trust nahi karte), aur customer ki details Razorpay order ke
+        `notes` mein chali jaati hain
+   → Razorpay ki payment window
+   → /api/checkout/verify
+        1. signature verify (iske bina koi bhi nakli success bhej sakta hai)
+        2. order Razorpay se wapas padha jaata hai — notes wahi milte hain
+           jo humne khud likhe the, isliye unpe bharosa kiya jaa sakta hai
+        3. Google Sheet mein row + confirmation email
+```
+
+Isi wajah se koi database nahi chahiye — order ki details Razorpay ke paas
+hi rehti hain aur zaroorat padne pe wahin se aati hain.
+
+Sheet aur email dono "fail ho jaayein to bhi chalega" hain. Payment ho chuka
+hota hai, to unki dikkat se user ko error dikhana galat hoga — wo sirf server
+log mein jaata hai.
+
+### Google Sheet setup
+`docs/google-apps-script.js` kholo — usme step-by-step likha hai. Chhota sa
+Apps Script apni sheet mein paste karna hai, "web app" deploy karna hai, aur
+uska URL `.env.local` mein daalna hai. Google Cloud project ya service
+account kuch nahi chahiye.
+
+### Email setup
+[Resend](https://resend.com) ka free tier kaafi hai. `RESEND_API_KEY` aur
+`ORDER_EMAIL_FROM` daalo (domain Resend mein verify hona chahiye).
+`ORDER_EMAIL_TO` pe aapko har order ki copy aayegi.
+
+---
+
 ## Abhi baaki hai
 
 - [ ] **Razorpay keys** `.env.local` mein — inke bina checkout nahi chalega
+- [ ] **Shipping rate confirm karna** — abhi ₹99 flat aur ₹1500 se upar free
+      hai, dono placeholder hain (`src/content/site.ts` ke `commerce` mein)
+- [ ] Google Sheet ka webhook URL + secret (`docs/google-apps-script.js`)
+- [ ] Resend ki API key aur verified sending domain
 - [ ] Asli phone number (abhi placeholder `+91 0000000000` hai) aur
       street address, plus Instagram / Facebook ke links
 - [ ] Our Story ka draft text apne shabdon mein badalna, aur gallery ki
       4 photos ke alt texts (`src/content/site.ts` — `TODO` search karo)
-- [ ] Order verify hone ke baad use kahin save karna —
-      `src/app/api/checkout/verify/route.ts` mein marker laga hai
-- [ ] Shipping charge set karna — `src/content/site.ts` ke `commerce` mein
 - [ ] Banner 2 aur 3 abhi kahin lagi nahi hain (`public/images/` mein padi hain)
 - [ ] Recipes page abhi hidden hai — `features.recipes` true karte hi wapas
 - [ ] Three.js (baad mein add karna tay hua tha)

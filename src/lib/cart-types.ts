@@ -1,5 +1,5 @@
 import { getProduct } from "@/content/products";
-import { commerce } from "@/content/site";
+import { commerce, gifting } from "@/content/site";
 import { comboImage, comboKey } from "@/lib/gifting";
 
 /**
@@ -46,6 +46,35 @@ export function lineImage(line: CartLine): string {
   return line.kind === "product"
     ? (getProduct(line.slug)?.images.bottle ?? "")
     : comboImage(line.slugs);
+}
+
+/**
+ * Line ko dikhane ke liye naam, subtitle aur link.
+ * Cart aur checkout dono yahi use karte hain, taaki dono jagah ek jaisa dikhe.
+ *
+ * Gift box ek hi line ki tarah dikhta hai — apni combo photo aur
+ * "Tulsi + Acacia" wale subtitle ke saath, alag-alag jars nahi.
+ */
+export function describeLine(line: CartLine): {
+  title: string;
+  subtitle: string;
+  href?: string;
+} {
+  if (line.kind === "product") {
+    const product = getProduct(line.slug);
+    return {
+      title: product?.name ?? line.slug,
+      subtitle: product?.size ?? "",
+      href: `/shop/${line.slug}`,
+    };
+  }
+
+  return {
+    title: gifting.cartLabel,
+    subtitle: line.slugs
+      .map((slug) => getProduct(slug)?.shortName ?? slug)
+      .join(" + "),
+  };
 }
 
 /**

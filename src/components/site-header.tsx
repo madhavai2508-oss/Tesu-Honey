@@ -20,6 +20,13 @@ import { cn } from "@/lib/utils";
  * safed nahi. Hero banner ka background cream/halka hara hai — usme safed
  * logo aur safed nav bilkul dikhte hi nahi.
  */
+/**
+ * Header ki height. Do jagah lagti hai — header ke andar, aur us spacer
+ * mein jo non-homepage pages pe fixed header ki jagah bharta hai.
+ * Isliye ek hi jagah likhi hai, warna dono alag ho jaate hain.
+ */
+const HEADER_HEIGHT = "h-[76px] md:h-[96px]";
+
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -35,9 +42,6 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  // Route badalne par menu band karo
-  useEffect(() => setMenuOpen(false), [pathname]);
 
   // Menu khula ho to background scroll rok do
   useEffect(() => {
@@ -59,14 +63,21 @@ export function SiteHeader() {
           transparent ? "bg-transparent" : "border-b border-black/10 bg-paper",
         )}
       >
-        <div className="mx-auto flex h-[76px] w-full max-w-[var(--page-max)] items-center px-[var(--page-pad)]">
+        {/* `relative` isliye ki logo ko absolutely center kiya jaa sake —
+            dekho neeche. */}
+        <div
+          className={cn(
+            HEADER_HEIGHT,
+            "relative mx-auto flex w-full max-w-[var(--page-max)] items-center px-[var(--page-pad)]",
+          )}
+        >
           {/* ---- Mobile: hamburger ---- */}
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
-            className="flex w-16 flex-col gap-[6px] md:hidden"
+            className="flex flex-1 flex-col items-start gap-[6px] md:hidden"
           >
             {/* Lines theek 1px patli — poori site ke halke feel se match karti hain */}
             <span
@@ -96,14 +107,19 @@ export function SiteHeader() {
             ))}
           </nav>
 
-          {/* ---- Logo, beech mein ----
+          {/* ---- Logo, theek beech mein ----
               Wordmark crop (flame + "tesu"). Poore logo mein
-              "FROM THE FOREST OF INDIA" wali line 76px header mein
-              padhi nahi jaati. */}
+              "FROM THE FOREST OF INDIA" wali line header mein padhi nahi jaati.
+
+              Ise absolutely center kiya hai, flex se nahi. Flex mein logo
+              tabhi center aata jab dono taraf ka content bilkul barabar
+              chaudai ka ho — par baayein 2 nav links hain aur daayein 1 link
+              + cart, aur mobile pe hamburger vs cart. Isliye logo hamesha
+              thoda khisak jaata tha. */}
           <Link
             href="/"
             aria-label={brand.name}
-            className="flex flex-1 justify-center md:flex-none md:px-10"
+            className="absolute left-1/2 -translate-x-1/2"
           >
             <Image
               src="/images/logo-wordmark.png"
@@ -111,7 +127,9 @@ export function SiteHeader() {
               width={500}
               height={246}
               priority
-              className="h-8 w-auto"
+              // Mobile pe thoda chhota, kyunki wahan header mein hamburger
+              // aur cart ke beech kam jagah hoti hai
+              className="h-11 w-auto md:h-14"
             />
           </Link>
 
@@ -127,13 +145,18 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* ---- Mobile full-screen menu ---- */}
+      {/* ---- Mobile full-screen menu ----
+          Link dabate hi menu band ho jaata hai. Pehle ye ek effect se hota
+          tha jo pathname badalne pe chalta tha — par jab user usi page ka
+          link dabata hai jispe wo already hai, pathname badalta hi nahi aur
+          menu khula reh jaata tha. */}
       {menuOpen && (
         <div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8 bg-paper text-ink md:hidden">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => setMenuOpen(false)}
               className="text-h3 font-medium"
             >
               {item.label}
@@ -144,7 +167,7 @@ export function SiteHeader() {
 
       {/* Header fixed hai. Homepage pe banner uske peeche se shuru hota hai,
           baaki pages ko utni jagah chahiye. */}
-      {!overHero && <div className="h-[76px]" aria-hidden />}
+      {!overHero && <div className={HEADER_HEIGHT} aria-hidden />}
     </>
   );
 }

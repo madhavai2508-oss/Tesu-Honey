@@ -45,23 +45,26 @@ export function ProductMedia({
   const [mode, setMode] = useState<Mode>("pending");
   const [progress, setProgress] = useState(0);
   const [boxMissing, setBoxMissing] = useState(false);
+  /** User ne abhi tak scroll kiya hai ya nahi — isse pehle poora box dikhta hai */
+  const [started, setStarted] = useState(false);
+  /** Pehli scroll pe jhatka na lage, uske liye chhoti si transition */
+  const [smoothing, setSmoothing] = useState(false);
 
-  // Kaunsa behaviour chalega — ye sirf ek baar, mount ke baad tay hota hai
+  // Kaunsa behaviour chalega — ye sirf ek baar, mount ke baad tay hota hai.
+  // matchMedia server pe hota hi nahi, isliye ye mount ke baad hi ho sakta hai.
   useEffect(() => {
     const bigScreenWithMouse = window.matchMedia(
       "(hover: hover) and (pointer: fine) and (min-width: 1024px)",
     ).matches;
 
-    if (bigScreenWithMouse) {
-      setMode("hover");
-      return;
-    }
-
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    setMode(reduceMotion ? "static" : "scroll");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only API; mount pe ek hi baar
+    setMode(
+      bigScreenWithMouse ? "hover" : reduceMotion ? "static" : "scroll",
+    );
   }, []);
 
   // Mobile/tab: scroll ke hisaab se progress
@@ -86,10 +89,22 @@ export function ProductMedia({
     };
 
     const onScroll = () => {
+      // Pehli scroll pe hi effect shuru hota hai.
+      // Mount pe measure() JAAN-BUJH KE nahi chalate: shop page khulte hi
+      // pehla card viewport ke ~70% pe hota hai, to progress turant ~0.3
+      // aa jaata aur aadha-adhoora bottle pehle se hi dikhta — wahi glitch
+      // lagta tha. Ab page khulne pe hamesha poora box dikhta hai.
+      if (!started) {
+        setStarted(true);
+        // Pehli baar catch-up karte waqt jhatka na lage, iske liye thodi der
+        // ke liye clip-path pe transition lagti hai. Uske baad hat jaati hai,
+        // taaki aage ka scroll bilkul 1:1 rahe.
+        setSmoothing(true);
+        window.setTimeout(() => setSmoothing(false), 400);
+      }
       if (!frame) frame = requestAnimationFrame(measure);
     };
 
-    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
@@ -98,7 +113,7 @@ export function ProductMedia({
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [mode]);
+  }, [mode, started]);
 
   // Box ki photo hai hi nahi — sirf bottle dikhao
   if (boxMissing) {
@@ -137,10 +152,14 @@ export function ProductMedia({
           mode === "pending" && "opacity-0",
           mode === "hover" &&
             "opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100",
+          smoothing && "transition-[clip-path] duration-400 ease-out",
         )}
         style={
           mode === "scroll"
-            ? { clipPath: `inset(0 0 ${(1 - progress) * 100}% 0)` }
+            ? {
+                // scroll shuru hone se pehle progress 0 hi rehta hai → poora box
+                clipPath: `inset(0 0 ${(1 - progress) * 100}% 0)`,
+              }
             : undefined
         }
       >

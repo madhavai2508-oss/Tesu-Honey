@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { Container, Section } from "@/components/section";
-import { ProductMedia } from "@/components/product-media";
+import { Media } from "@/components/media";
 import { ProductBuyRow } from "@/components/product-buy-row";
 import { formatPrice, getProduct, products } from "@/content/products";
 
@@ -31,15 +31,31 @@ export default async function ProductPage({ params }: Params) {
     <Section theme="white" height="medium">
       <Container>
         <div className="grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-20">
-          {/* ---- Photo: box se bottle ---- */}
-          <div className="relative aspect-[4/5] w-full">
-            <ProductMedia
-              box={product.images.box}
-              bottle={product.images.bottle}
-              alt={product.name}
-              priority
-              sizes="(min-width: 768px) 50vw, 100vw"
-            />
+          {/* ---- Photos ----
+              Yahan box→bottle wala hover/scroll effect JAAN-BUJH KE nahi hai.
+              Product page pe user dono cheezein saaf-saaf dekhna chahta hai,
+              isliye dono photos alag-alag dikhti hain — bottle pehle (cover),
+              box uske neeche. */}
+          <div className="flex flex-col gap-4">
+            <div className="relative aspect-[4/5] w-full">
+              <Media
+                src={product.images.bottle}
+                alt={product.name}
+                fill
+                priority
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-contain"
+              />
+            </div>
+            <div className="relative aspect-[4/5] w-full">
+              <Media
+                src={product.images.box}
+                alt={`${product.name} packaging`}
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-contain"
+              />
+            </div>
           </div>
 
           {/* ---- Details ---- */}

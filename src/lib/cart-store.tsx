@@ -41,9 +41,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   // Load
+  //
+  // localStorage sirf browser mein hota hai, server pe nahi. Isliye cart
+  // hamesha khaali render hota hai aur mount ke BAAD bharta hai — warna
+  // server ka HTML aur client ka HTML alag ho jaate (hydration error).
+  // Yahi wajah hai ki `ready` flag bhi hai: usse pehle UI 0 items dikhata hai.
+  //
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only storage; mount pe ek hi baar
       if (raw) setLines(normalizeLines(JSON.parse(raw)));
     } catch {
       // corrupt data — chup-chaap ignore karo
