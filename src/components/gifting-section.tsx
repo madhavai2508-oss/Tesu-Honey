@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Container, Section } from "@/components/section";
 import { Media } from "@/components/media";
 import { Button } from "@/components/ui/button";
-import { formatPrice, products } from "@/content/products";
+import { formatPrice, type Product } from "@/content/products";
 import { gifting } from "@/content/site";
 import { comboImage } from "@/lib/gifting";
 import { useCart } from "@/lib/cart-store";
@@ -17,13 +17,21 @@ import { cn } from "@/lib/utils";
  * User flavours chunta hai, aur us combo ki gift-pack photo dikhti hai.
  * Photo ka path slugs se apne aap banta hai (dekho `lib/gifting.ts`),
  * isliye naya combo add karne ke liye sirf image file daalni hoti hai.
+ *
+ * Products ab prop se aate hain. Ye component "use client" hai, aur database
+ * se products laana server ka kaam hai — isliye parent page fetch karke
+ * yahan bhej deta hai.
  */
-export function GiftingSection() {
+export function GiftingSection({ products }: { products: Product[] }) {
   const { addGift } = useCart();
 
-  // Shuruaat mein pehle do flavours chune hue — taaki section khaali na lage
+  // Shuruaat mein pehle do IN-STOCK flavours chune hue — taaki section khaali
+  // na lage, aur pehla combo hi "sold out" na nikle
   const [selected, setSelected] = useState<string[]>(() =>
-    products.slice(0, 2).map((p) => p.slug),
+    products
+      .filter((p) => p.inStock)
+      .slice(0, gifting.minFlavours)
+      .map((p) => p.slug),
   );
   const [added, setAdded] = useState(false);
 
@@ -39,7 +47,7 @@ export function GiftingSection() {
 
   const chosen = useMemo(
     () => products.filter((p) => selected.includes(p.slug)),
-    [selected],
+    [products, selected],
   );
 
   const total = chosen.reduce((sum, p) => sum + p.price, 0);
@@ -80,8 +88,8 @@ export function GiftingSection() {
             <div className="flex flex-wrap gap-3">
               {products.map((product) => {
                 const isOn = selected.includes(product.slug);
-                // Limit poori ho gayi to baaki tags band
-                const locked = !isOn && atLimit;
+                // Limit poori ho gayi ya flavour sold out — dono mein tag band
+                const locked = !isOn && (atLimit || !product.inStock);
                 return (
                   <button
                     key={product.slug}

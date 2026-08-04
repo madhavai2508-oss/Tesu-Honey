@@ -3,37 +3,70 @@
 Hester (`hester-fluid-demo.squarespace.com`) ke design system pe bani website.
 Next.js 16 · React 19 · Tailwind v4 · shadcn/ui · TypeScript.
 
+Products, orders aur payment **.NET backend** sambhalta hai — `../backend/`.
+
 ---
 
 ## Chalu kaise karein
 
+Do cheezein chalni chahiye: backend, phir ye site.
+
 ```bash
+# 1. Backend (alag terminal mein)
+cd ../backend
+dotnet run --project src/Tesu.Api      # http://localhost:5219
+
+# 2. Ye site
 npm install
-npm run dev      # http://localhost:3000
+npm run dev                            # http://localhost:3000
 ```
 
-Payment test karna ho to pehle keys daalo:
+`.env.local` mein bas ek cheez chahiye:
 
 ```bash
-cp .env.example .env.local
-# .env.local mein Razorpay ki test keys bhar do
+NEXT_PUBLIC_API_URL=http://localhost:5219
 ```
+
+Razorpay ki keys ab yahan **nahi** hain — wo backend ke paas hain, kyunki secret
+key browser ke paas nahi honi chahiye.
+
+### ⚠️ Vercel pe deploy karne se pehle
+
+**`NEXT_PUBLIC_API_URL` Vercel mein set karna ZAROORI hai**
+(Settings → Environment Variables), warna build machine `localhost:5219` pe
+connect karne ki koshish karegi — jahan kuch nahi hota.
+
+Site build to phir bhi ho jaayegi (API na mile to catalog khaali chhod dete
+hain, deploy fail nahi hota), par shop page pe products nahi aayenge aur build
+log mein warning dikhegi:
+
+```
+[tesu] Shop products API se nahi aaya (...): fetch failed.
+```
+
+Ye warning dikhe to do cheezein check karo:
+1. `NEXT_PUBLIC_API_URL` sahi hai?
+2. API chalu hai aur internet se pahunchi jaa sakti hai? (`localhost` Vercel se
+   kabhi nahi pahunchega — API ko AWS pe deploy karna hoga.)
 
 ---
 
 ## Content kahan badalna hai
 
-**Code ko haath lagane ki zarurat nahi.** Saara text, image path aur link
-sirf teen files mein hai:
-
-| File | Kya hai isme |
+| Kya | Kahan |
 |---|---|
-| `src/content/site.ts` | Brand naam, contact, nav, homepage ka saara text, Our Story |
-| `src/content/products.ts` | Saare products — naam, price, description, photo |
-| `src/content/recipes.ts` | Saari recipes |
+| Products, price, stock | **Admin portal** (database) — deploy ki zarurat nahi |
+| Shipping rate, free-shipping limit, quantity limit | **Admin portal** (`dbo.Settings`) |
+| Brand naam, contact, nav, homepage text, Our Story | `src/content/site.ts` |
+| Recipes | `src/content/recipes.ts` |
 
-Har jagah `TODO:` likha hai jahan abhi placeholder hai. `TODO` search karo —
-poori list mil jaayegi.
+Marketing ka text jaan-bujh ke code mein hai — wo git mein version-controlled
+rehta hai aur review ho sakta hai. Sirf commerce ka data database mein gaya hai.
+
+`src/content/products.ts` mein ab sirf `Product` type aur `formatPrice` bacha
+hai; products khud API se aate hain.
+
+Baaki jagah `TODO:` likha hai jahan abhi placeholder hai — `TODO` search karo.
 
 **Photos**: `public/images/` mein daalo. Kaunsi file kahan jaati hai, wo
 `public/images/README.md` mein likha hai. Jab tak photo nahi hai, us jagah
@@ -111,10 +144,8 @@ src/
     recipes/                 recipe grid (abhi hidden)
     recipes/[slug]/          recipe page (abhi hidden)
     cart/                    cart
-    checkout/                address + payment
+    checkout/                address + state dropdown + payment
     order-confirmed/         thank you
-    api/checkout/            Razorpay order banata hai
-    api/checkout/verify/     payment signature verify karta hai
   components/
     section.tsx              Section + Container
     media.tsx                image + placeholder fallback
@@ -125,11 +156,12 @@ src/
     site-footer.tsx
     product-card.tsx
     ui/                      shadcn components
-  content/                   ← saara text yahan
+  content/                   ← marketing text yahan (products nahi)
   lib/
-    cart-types.ts            cart lines (product + gift box)
+    api.ts                   .NET backend se baat — saare fetch yahin se
+    cart-types.ts            cart lines ka shape (koi price nahi)
     cart-store.tsx           cart (localStorage mein save hota hai)
-    order.ts                 total server pe calculate hota hai
+    use-cart-pricing.ts      cart ka daam server se laata hai
     gifting.ts               combo se photo ka path banata hai
 scripts/
   place-images.mjs           npm run images
@@ -170,54 +202,44 @@ Code: `src/components/gifting-section.tsx`, `src/lib/gifting.ts`
 
 ## Order kahan jaata hai
 
-Payment ke baad ka poora rasta:
-
 ```
 checkout form
-   → /api/checkout
-        total server pe products.ts se calculate hota hai (client ka price
-        kabhi trust nahi karte), aur customer ki details Razorpay order ke
-        `notes` mein chali jaati hain
+   → POST {API}/api/checkout
+        order DATABASE MEIN BAN JAATA HAI (payment se PEHLE), stock rok liya
+        jaata hai, aur Razorpay order khulta hai. Total hamesha server pe
+        catalog se banta hai — client ka bheja hua price kabhi trust nahi karte.
    → Razorpay ki payment window
-   → /api/checkout/verify
-        1. signature verify (iske bina koi bhi nakli success bhej sakta hai)
-        2. order Razorpay se wapas padha jaata hai — notes wahi milte hain
-           jo humne khud likhe the, isliye unpe bharosa kiya jaa sakta hai
-        3. Google Sheet mein row + confirmation email
+   → do raste, dono order confirm kar sakte hain:
+        a) browser ka callback  → POST {API}/api/checkout/verify
+        b) Razorpay ka webhook  → POST {API}/api/webhooks/razorpay
 ```
 
-Isi wajah se koi database nahi chahiye — order ki details Razorpay ke paas
-hi rehti hain aur zaroorat padne pe wahin se aati hain.
+Do raste isliye hain kyunki pehle sirf browser wala tha: user paise dekar tab
+band kar de to order sirf Razorpay ke paas rehta tha, hamare paas kahin nahi.
+Webhook browser se matlab nahi rakhta, isliye ab order kabhi kho nahi sakta.
 
-Sheet aur email dono "fail ho jaayein to bhi chalega" hain. Payment ho chuka
-hota hai, to unki dikkat se user ko error dikhana galat hoga — wo sirf server
-log mein jaata hai.
+Dono mein se jo pehle pahunche wahi confirm karta hai; doosra chup-chaap kuch
+nahi karta. (Backend mein ek conditional UPDATE ye race decide karta hai, taaki
+stock do baar na kate aur email do baar na jaaye.)
 
-### Sheet + email ka setup (ek hi cheez)
-`docs/google-apps-script.js` kholo — usme step-by-step likha hai. Chhota sa
-Apps Script apni Google Sheet mein paste karna hai, "web app" deploy karna
-hai, aur uska URL + secret `.env.local` mein daalna hai.
+Orders ab SQL Server mein hain aur admin portal se dikhte hain — Google Sheet
+nahi rahi. Confirmation email backend ke outbox se jaati hai.
 
-Wahi ek script **dono** kaam karta hai — sheet mein row bhi daalta hai aur
-customer ko confirmation email bhi bhejta hai (aapki copy ke saath).
-
-Isliye koi alag email service (Resend / SendGrid) nahi chahiye, na koi
-domain verification, na DNS records. Email seedha aapke Gmail se jaati hai,
-to customer "Reply" dabaye to aapke inbox mein aata hai. Normal Gmail pe
-roz 100 email ki limit hai (Google Workspace pe 1500) — shuruaat ke liye
-kaafi zyada.
-
-Google Cloud project ya service account bhi kuch nahi chahiye.
+Poori detail: `../backend/README.md`.
 
 ---
 
 ## Abhi baaki hai
 
-- [ ] **Razorpay keys** `.env.local` mein — inke bina checkout nahi chalega
-- [ ] **Shipping rate confirm karna** — abhi ₹99 flat aur ₹1500 se upar free
-      hai, dono placeholder hain (`src/content/site.ts` ke `commerce` mein)
-- [ ] Google Sheet ka webhook URL + secret (`docs/google-apps-script.js`)
-      — isse orders sheet mein bhi aayenge aur email bhi jaayegi
+- [ ] **Razorpay test keys** backend mein daalni hain (`TESU_Razorpay__KeyId` /
+      `__KeySecret`) — inke bina checkout "Payments are not configured yet."
+      bolega. Ab ye keys backend ki hain, is site ki nahi.
+- [ ] **Stock daalna** — admin portal se. Abhi 0 hai, isliye sab "Sold out"
+      dikhta hai. (Jaan-bujh ke — jhoothi stock dikhane se behtar hai.)
+- [ ] **Shipping rate confirm karna** — abhi ₹99 flat aur ₹1500 se upar free.
+      Ab ye admin settings mein hai, code mein nahi.
+- [ ] **Admin portal ka UI** — API taiyaar hai (`/api/admin/*`), `/admin`
+      pages banne baaki hain
 - [ ] Asli phone number (abhi placeholder `+91 0000000000` hai) aur
       street address, plus Instagram / Facebook ke links
 - [ ] Our Story ka draft text apne shabdon mein badalna, aur gallery ki
@@ -230,3 +252,10 @@ Google Cloud project ya service account bhi kuch nahi chahiye.
 
 - **Newsletter** — section, form component aur `/api/newsletter` route,
   teenon hata diye gaye.
+- **`/api/checkout` aur `/api/checkout/verify`** — ab backend mein hain.
+- **`lib/order.ts`, `lib/razorpay.ts`, `lib/sheets.ts`, `lib/order-record.ts`**
+  — inka kaam backend karta hai. Pricing ab client bundle mein hai hi nahi,
+  isliye use badla nahi jaa sakta.
+- **Google Sheets** — orders SQL Server mein jaate hain. `.env.local` mein
+  purani values comment kar di hain; sheet se data nikal lo phir hata dena.
+- **`docs/google-apps-script.js`** — ab use nahi hota, reference ke liye pada hai.

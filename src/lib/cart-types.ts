@@ -1,26 +1,37 @@
-import { getProduct } from "@/content/products";
-import { commerce, gifting } from "@/content/site";
-import { comboImage, comboKey } from "@/lib/gifting";
-
 /**
  * Cart mein do tarah ki lines ho sakti hain:
  *   product — ek akela jar
  *   gift    — ek gift box jisme 2 flavours hain. Ye cart mein EK line
  *             ki tarah dikhta hai, uski apni combo photo ke saath.
  *
- * Ye file jaan-bujh ke "use client" wali nahi hai — server routes bhi
- * yahi types aur helpers use karte hain.
+ * ZAROORI: is file mein ab koi PRICE ya STOCK ka hisaab nahi hai.
+ *
+ * Pehle yahan `linePrice()` aur `describeLine()` the, jo `products.ts` se
+ * daam padhte the. Matlab daam browser ke bundle mein tha — jise koi bhi
+ * badal sakta tha. Ab cart sirf ye yaad rakhta hai ki user ne KYA maanga,
+ * aur daam, naam, photo, limit — sab server se aate hain
+ * (`/api/cart/price`, dekho `lib/api.ts`).
+ *
+ * Isliye ye file ab sirf "shape" sambhalti hai.
  */
 
 export type ProductLine = { kind: "product"; slug: string; qty: number };
 export type GiftLine = { kind: "gift"; slugs: string[]; qty: number };
 export type CartLine = ProductLine | GiftLine;
 
-/** Is line ki quantity zyada se zyada kitni ho sakti hai */
-export function maxQty(line: CartLine): number {
-  return line.kind === "product"
-    ? commerce.maxQtyPerProduct
-    : commerce.maxQtyPerGiftBox;
+/**
+ * Chune hue products se ek stable key — order maayne nahi rakhta.
+ * Tulsi+Acacia aur Acacia+Tulsi, dono ki ek hi key banti hai.
+ *
+ * Server pe bhi bilkul yahi logic hai (Bundle.BuildKey), isliye dono taraf
+ * ek hi gift box mein badalte hain. Ise badlo to wahan bhi badalna padega.
+ */
+export function comboKey(slugs: string[]): string {
+  return [...slugs]
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => s.length > 0)
+    .sort()
+    .join("-");
 }
 
 /** Har line ki apni pehchaan — isi se qty badalte aur remove karte hain */
@@ -30,56 +41,13 @@ export function lineId(line: CartLine): string {
     : `g:${comboKey(line.slugs)}`;
 }
 
-/** Ek unit ka daam (qty se guna nahi kiya hua) */
-export function linePrice(line: CartLine): number {
-  if (line.kind === "product") {
-    return getProduct(line.slug)?.price ?? 0;
-  }
-  return line.slugs.reduce(
-    (sum, slug) => sum + (getProduct(slug)?.price ?? 0),
-    0,
-  );
-}
-
-/** Line pe dikhne wali photo */
-export function lineImage(line: CartLine): string {
-  return line.kind === "product"
-    ? (getProduct(line.slug)?.images.bottle ?? "")
-    : comboImage(line.slugs);
-}
-
 /**
- * Line ko dikhane ke liye naam, subtitle aur link.
- * Cart aur checkout dono yahi use karte hain, taaki dono jagah ek jaisa dikhe.
+ * localStorage se aayi list ko saaf karta hai.
  *
- * Gift box ek hi line ki tarah dikhta hai — apni combo photo aur
- * "Tulsi + Acacia" wale subtitle ke saath, alag-alag jars nahi.
- */
-export function describeLine(line: CartLine): {
-  title: string;
-  subtitle: string;
-  href?: string;
-} {
-  if (line.kind === "product") {
-    const product = getProduct(line.slug);
-    return {
-      title: product?.name ?? line.slug,
-      subtitle: product?.size ?? "",
-      href: `/shop/${line.slug}`,
-    };
-  }
-
-  return {
-    title: gifting.cartLabel,
-    subtitle: line.slugs
-      .map((slug) => getProduct(slug)?.shortName ?? slug)
-      .join(" + "),
-  };
-}
-
-/**
- * Bahar se aayi hui (localStorage ya network) list ko saaf karta hai —
- * jo bhi line galat shape mein ho ya jiska product maujood na ho, hata deta hai.
+ * Yahan sirf SHAPE check hota hai — "kya ye line dhang ki dikhti hai".
+ * Product asli mein maujood hai ya nahi, stock hai ya nahi, quantity limit
+ * se zyada to nahi — ye sab server decide karta hai, kyunki client ka
+ * jawab par bharosa nahi kiya jaa sakta.
  */
 export function normalizeLines(input: unknown): CartLine[] {
   if (!Array.isArray(input)) return [];
@@ -89,8 +57,6 @@ export function normalizeLines(input: unknown): CartLine[] {
   for (const raw of input) {
     if (!raw || typeof raw !== "object") continue;
 
-    // Jaan-bujh ke union nahi — ProductLine & GiftLine ka intersection
-    // `kind` ko never bana deta hai (do alag literal types).
     const line = raw as {
       kind?: unknown;
       slug?: unknown;
@@ -98,23 +64,19 @@ export function normalizeLines(input: unknown): CartLine[] {
       qty?: unknown;
     };
 
-    const rawQty = Math.floor(Number(line.qty) || 0);
-    if (rawQty < 1) continue;
+    const qty = Math.floor(Number(line.qty) || 0);
+    if (qty < 1) continue;
 
-    if (line.kind === "product") {
-      if (typeof line.slug !== "string") continue;
-      if (!getProduct(line.slug)?.inStock) continue;
-      clean.push({ kind: "product", slug: line.slug, qty: rawQty });
+    if (line.kind === "product" && typeof line.slug === "string" && line.slug) {
+      clean.push({ kind: "product", slug: line.slug, qty });
       continue;
     }
 
-    if (line.kind === "gift") {
-      if (!Array.isArray(line.slugs)) continue;
+    if (line.kind === "gift" && Array.isArray(line.slugs)) {
       const slugs = line.slugs.filter(
-        (s): s is string => typeof s === "string" && !!getProduct(s)?.inStock,
+        (s): s is string => typeof s === "string" && s.length > 0,
       );
-      if (slugs.length === 0) continue;
-      clean.push({ kind: "gift", slugs, qty: rawQty });
+      if (slugs.length > 0) clean.push({ kind: "gift", slugs, qty });
     }
   }
 
@@ -125,12 +87,6 @@ export function normalizeLines(input: unknown): CartLine[] {
     const existing = merged.get(id);
     if (existing) existing.qty += line.qty;
     else merged.set(id, line);
-  }
-
-  // Quantity limit SABSE AAKHIR mein lagti hai — jodne ke baad, taaki
-  // do lines milkar limit paar na kar jaayein.
-  for (const line of merged.values()) {
-    line.qty = Math.min(line.qty, maxQty(line));
   }
 
   return [...merged.values()];

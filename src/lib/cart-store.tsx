@@ -9,20 +9,20 @@ import {
   useState,
 } from "react";
 
-import {
-  lineId,
-  linePrice,
-  maxQty,
-  normalizeLines,
-  type CartLine,
-} from "@/lib/cart-types";
+import { lineId, normalizeLines, type CartLine } from "@/lib/cart-types";
 
+/**
+ * Cart — sirf "user ne kya maanga" yaad rakhta hai.
+ *
+ * Pehle yahan `subtotal` bhi banta tha, products.ts ke daam se. Ab nahi:
+ * daam, naam, photo aur quantity limit sab server se aate hain
+ * (`useCartPricing`). Store ka kaam bas itna hai ki lines localStorage
+ * mein safe rahein, taaki tab band karke wapas aane pe cart bacha rahe.
+ */
 type CartContextValue = {
   lines: CartLine[];
   /** Total items (quantities jodkar) — gift box ek item ginta hai */
   count: number;
-  /** Total rupees mein */
-  subtotal: number;
   addProduct: (slug: string, qty?: number) => void;
   /** Gift box — cart mein ek hi line banti hai, chahe usme 2 flavours hon */
   addGift: (slugs: string[], qty?: number) => void;
@@ -36,6 +36,13 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "tesu.cart.v2";
 
+/**
+ * Bahut bada number bhejne se rokne ke liye ek moti si had.
+ * ASLI limit server pe hai (`cart.max_qty_per_product`) — ye sirf isliye hai
+ * ki koi localStorage mein 99999 daal ke bekaar request na bheje.
+ */
+const CLIENT_QTY_CEILING = 99;
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [ready, setReady] = useState(false);
@@ -45,7 +52,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // localStorage sirf browser mein hota hai, server pe nahi. Isliye cart
   // hamesha khaali render hota hai aur mount ke BAAD bharta hai — warna
   // server ka HTML aur client ka HTML alag ho jaate (hydration error).
-  // Yahi wajah hai ki `ready` flag bhi hai: usse pehle UI 0 items dikhata hai.
   //
   useEffect(() => {
     try {
@@ -68,10 +74,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lines, ready]);
 
-  /**
-   * Jo line pehle se hai uski qty badha do, warna nayi line jodo.
-   * Quantity limit se upar kabhi nahi jaati.
-   */
   const addLine = useCallback((incoming: CartLine) => {
     setLines((prev) => {
       const id = lineId(incoming);
@@ -79,11 +81,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (exists) {
         return prev.map((l) =>
           lineId(l) === id
-            ? { ...l, qty: Math.min(l.qty + incoming.qty, maxQty(l)) }
+            ? { ...l, qty: Math.min(l.qty + incoming.qty, CLIENT_QTY_CEILING) }
             : l,
         );
       }
-      return [...prev, { ...incoming, qty: Math.min(incoming.qty, maxQty(incoming)) }];
+      return [...prev, { ...incoming, qty: Math.min(incoming.qty, CLIENT_QTY_CEILING) }];
     });
   }, []);
 
@@ -102,7 +104,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       qty <= 0
         ? prev.filter((l) => lineId(l) !== id)
         : prev.map((l) =>
-            lineId(l) === id ? { ...l, qty: Math.min(qty, maxQty(l)) } : l,
+            lineId(l) === id ? { ...l, qty: Math.min(qty, CLIENT_QTY_CEILING) } : l,
           ),
     );
   }, []);
@@ -118,24 +120,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [lines],
   );
 
-  const subtotal = useMemo(
-    () => lines.reduce((sum, l) => sum + linePrice(l) * l.qty, 0),
-    [lines],
-  );
-
   const value = useMemo(
-    () => ({
-      lines,
-      count,
-      subtotal,
-      addProduct,
-      addGift,
-      setQty,
-      remove,
-      clear,
-      ready,
-    }),
-    [lines, count, subtotal, addProduct, addGift, setQty, remove, clear, ready],
+    () => ({ lines, count, addProduct, addGift, setQty, remove, clear, ready }),
+    [lines, count, addProduct, addGift, setQty, remove, clear, ready],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

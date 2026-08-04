@@ -38,28 +38,29 @@ export const socials = [
   { label: "Facebook", href: "TODO: https://facebook.com/..." },
 ] as const;
 
-/** Shipping aur payment ke rules */
-export const commerce = {
-  currency: "INR",
-  /**
-   * Flat shipping charge, rupees mein. 0 rakho to shipping hamesha free.
-   * TODO: asli rate confirm karna hai — abhi ye placeholder hai.
-   */
-  shippingFlat: 99,
-  /**
-   * Is amount se upar shipping free. null rakho to hamesha flat charge lagega.
-   * TODO: ye bhi confirm karna hai. Ek jar ₹800 ka hai, to 1500 ka matlab
-   * "do ya zyada jar lo to shipping free".
-   */
-  freeShippingAbove: 1500 as number | null,
-  /**
-   * Ek single product ki zyada se zyada kitni quantity ek order mein aa sakti hai.
-   * Ye stepper, cart aur server — teenon jagah lagti hai.
-   */
-  maxQtyPerProduct: 10,
-  /** Ek hi gift box kitni baar order ho sakta hai */
-  maxQtyPerGiftBox: 10,
-} as const;
+/* ═══════════════════════════════════════════════════════════
+   SHIPPING / PAYMENT KE RULES — AB YAHAN NAHI HAIN
+
+   Pehle yahan `commerce` naam ka block tha: shippingFlat, freeShippingAbove,
+   maxQtyPerProduct, maxQtyPerGiftBox.
+
+   Ab ye sab DATABASE mein hain aur admin portal se badalte hain, isliye
+   rate badalne ke liye deploy nahi karna padta:
+
+     shipping.flat_rate           →  ₹99 flat
+     shipping.free_above          →  ₹1500 se upar free
+     cart.max_qty_per_product     →  ek product ki max quantity
+     cart.max_qty_per_bundle      →  ek gift box ki max quantity
+     store.currency               →  INR
+
+   Site inhe API se leti hai:
+     • cart aur checkout ke totals  →  POST /api/cart/price
+     • checkout form ke rules       →  GET  /api/reference/checkout-form
+     • stepper ki limit             →  product.maxPurchaseQty
+
+   Yahan dobara mat likhna — do jagah ho gaye to kabhi na kabhi alag ho
+   jaayenge, aur tab site kuch aur dikhayegi jabki charge kuch aur hoga.
+   ═══════════════════════════════════════════════════════════ */
 
 /**
  * Kaunse hisse abhi live hain.
@@ -240,6 +241,8 @@ export const shopCopy = {
   added: "Added",
   soldOut: "Sold out",
   onlyNAvailable: (n: number) => `Only ${n} available`,
+  /** Jab backend tak na pahuncha jaa sake — khaali grid se behtar hai ki wajah likhi ho */
+  unavailable: "Our shop is briefly unavailable. Please try again in a moment.",
 } as const;
 
 export const cartCopy = {
@@ -295,7 +298,12 @@ export const orderConfirmedCopy = {
   title: "Order confirmed",
   heading: "Thank you",
   line: "We have received your order. A confirmation email is on its way.",
-  reference: "Payment reference",
+  /**
+   * Pehle yahan Razorpay ki payment id dikhti thi. Ab apna order number
+   * dikhta hai (TESU-25-26-0001) — customer ke liye bhi aasan hai aur
+   * support ke liye bhi, kyunki admin portal isi se dhoondhta hai.
+   */
+  reference: "Order number",
   questions: "Any questions? Write to us at",
   continueShopping: "Continue shopping",
 } as const;
