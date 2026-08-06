@@ -220,3 +220,15 @@
 .theme-tint.has-media {
   background-color: transparent;
 }
+
+/* Slider ki scrollbar chhupa deta hai — swipe waise hi chalta rehta hai.
+   Product gallery isi pe tiki hai: browser ka apna scroll-snap use hota hai
+   (native momentum aur touch feel ke liye), bas patti dikhni nahi chahiye. */
+@utility no-scrollbar {
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* purana Edge */
+
+  &::-webkit-scrollbar {
+    display: none;                /* Chrome, Safari */
+  }
+}

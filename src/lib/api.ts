@@ -15,13 +15,29 @@
  */
 
 /**
- * Backend ka URL.
+ * Backend ka URL — server aur browser ke liye ALAG.
  *
- * Local pe default localhost:5219 hai. Vercel pe `NEXT_PUBLIC_API_URL`
- * ZAROOR set karna hai (Settings → Environment Variables) — warna build
- * machine localhost pe connect karne ki koshish karegi, jahan kuch nahi hai.
+ *   Server pe (SSR, build)  →  API ka asli URL, seedha. Bech mein koi hop nahi.
+ *   Browser mein            →  `/backend/...`, yaani apni hi site.
+ *                              next.config.ts ka rewrite use API tak pahunchata hai.
+ *
+ * Browser ko same-origin rakhne ki wajah: seedha call karne pe CORS lagta hai,
+ * aur API ki allowed-origins list mein har domain likhna padta hai. tesuhoney.com
+ * us list mein nahi tha, isliye live site pe cart aur checkout block ho rahe the.
+ * Same-origin mein wo problem hoti hi nahi.
+ *
+ * Vercel pe `NEXT_PUBLIC_API_URL` set karna abhi bhi ZAROORI hai — rewrite ka
+ * destination wahin se banta hai.
  */
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5219";
+const SERVER_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5219";
+const BROWSER_BASE_URL = "/backend";
+
+/**
+ * Ye branch sirf fetch ka URL chunta hai — render hone wale HTML mein kahin nahi
+ * jaata, isliye hydration mismatch nahi hota.
+ */
+const BASE_URL =
+  typeof window === "undefined" ? SERVER_BASE_URL : BROWSER_BASE_URL;
 
 /** Backend down ho to page crash na ho — isse pakad ke handle karte hain */
 export class ApiError extends Error {

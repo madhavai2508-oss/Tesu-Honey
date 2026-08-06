@@ -24,7 +24,12 @@
 
 import { ApiError } from "@/lib/api";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5219";
+/*
+   Admin portal poora browser mein chalta hai, isliye same-origin `/backend`
+   se jaata hai — next.config.ts ka rewrite use asli API tak pahunchata hai.
+   Seedha API call karne pe CORS list mein har domain likhna padta.
+*/
+const BASE_URL = "/backend";
 
 const ACCESS_KEY = "tesu.admin.access";
 const REFRESH_KEY = "tesu.admin.refresh";

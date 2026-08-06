@@ -11,7 +11,8 @@
  * nahi aani chahiye.
  */
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5219";
+// Same-origin — dekho next.config.ts ka rewrite
+const BASE_URL = "/backend";
 const SESSION_KEY = "tesu.session";
 
 function sessionId(): string | null {
