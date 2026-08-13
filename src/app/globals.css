@@ -8,7 +8,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ═══════════════════════════════════════════════════════════════════
-   TESU — DESIGN TOKENS
+   DIHAT — DESIGN TOKENS
    Hester (hester-fluid-demo.squarespace.com) ke compiled CSS se
    nikaale gaye exact values. Poori site sirf in tokens pe chalti hai.
    ═══════════════════════════════════════════════════════════════════ */
@@ -18,7 +18,11 @@
      Site ka background HAMESHA white rehta hai. Gold sirf accent hai —
      logo, buttons, links. Koi cream, beige ya black background nahi.
 
-     --brand      Tesu logo ka gold (logo file se seedha sample kiya hua)
+     --brand      Gold accent. NOTE: ye purane tesu logo se sample kiya
+                  gaya tha. Naya dihat logo gehra hara hai, par palette
+                  jaan-bujh ke nahi badli — rang badalna alag kaam hai,
+                  naam badalne se bada. Jab palette dihat ke hare pe le
+                  jaani ho to yahi teen values badalni hain.
      --brand-deep Wahi gold, thoda gehra. Sirf wahan use hota hai jahan
                   uske upar safed text aata hai (buttons, links).
                   Kyun: white-on-#b78419 sirf 3.3:1 contrast deta hai,

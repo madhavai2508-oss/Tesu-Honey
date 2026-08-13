@@ -1,0 +1,9 @@
+# Purani product photos ka backup. `scripts/replace-product-images.mjs` inhe
+# banata hai taaki nayi photos galat nikal jaayein to wapas laayi ja sakein.
+#
+# Ye `public/` ke andar hain, matlab bina iske ye CDN pe chadh jaate aur
+# koi bhi inhe khol sakta — puraana branding bhi shaamil. Site inhe kahin
+# use nahi karti; product ki photo ka path database se aata hai.
+public/images/products/_backup
+public/images/_backup-logo
+src/app/_backup-icons

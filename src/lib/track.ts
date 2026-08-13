@@ -13,6 +13,9 @@
 
 // Same-origin — dekho next.config.ts ka rewrite
 const BASE_URL = "/backend";
+/* JAAN-BUJH KE "tesu." — storage ki chaabi hai, dikhne wala naam nahi.
+   Badalne pe har wapas aane wala visitor naya banda gina jaayega aur
+   analytics ke aankde toot jaayenge. Dekho `cart-store.tsx`. */
 const SESSION_KEY = "tesu.session";
 
 function sessionId(): string | null {

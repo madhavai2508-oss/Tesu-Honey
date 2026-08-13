@@ -44,7 +44,7 @@ export function ProductBuyRow({
   if (!inStock) {
     return (
       <div className={cn(centered && "flex justify-center", className)}>
-        <Button variant="tesu" size="tesu" disabled>
+        <Button variant="brand" size="brand" disabled>
           {shopCopy.soldOut}
         </Button>
       </div>
@@ -84,8 +84,8 @@ export function ProductBuyRow({
       </div>
 
       <Button
-        variant="tesu"
-        size="tesu"
+        variant="brand"
+        size="brand"
         className="flex-1"
         onClick={() => {
           addProduct(slug, current);

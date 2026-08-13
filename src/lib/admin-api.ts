@@ -17,7 +17,7 @@
  *  CSRF ka alag intezaam karna padega.
  *
  *  Abhi ke liye chhota access token + rotating refresh + server-side revoke
- *  (AdminRefreshTokens table) kaafi surakshit hai. Jab admin.tesuhoney.com
+ *  (AdminRefreshTokens table) kaafi surakshit hai. Jab admin.dihat.in
  *  alag domain pe jaayega, tab cookie wale tareeke pe shift karna chahiye.
  * ─────────────────────────────────────────────────────────────
  */
@@ -31,6 +31,9 @@ import { ApiError } from "@/lib/api";
 */
 const BASE_URL = "/backend";
 
+/* JAAN-BUJH KE "tesu." — dekho `cart-store.tsx`. Ye storage ki chaabiyan
+   hain, dikhne wale naam nahi. Badalne pe har logged-in admin turant logout
+   ho jaayega. Faayda kuch nahi, isliye rehne diya. */
 const ACCESS_KEY = "tesu.admin.access";
 const REFRESH_KEY = "tesu.admin.refresh";
 const USER_KEY = "tesu.admin.user";

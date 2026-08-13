@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  TESU — RECIPES
+ *  DIHAT — RECIPES
  * ─────────────────────────────────────────────────────────────
  *  Hester ke blog ki jagah yahan recipes hain.
  *  Nayi recipe add karne ke liye bas ek object daal do.

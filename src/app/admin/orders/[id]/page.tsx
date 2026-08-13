@@ -141,8 +141,8 @@ export default function AdminOrderDetailPage() {
               {order.allowedNextStatuses.map((next) => (
                 <Button
                   key={next}
-                  variant="tesu"
-                  size="tesu"
+                  variant="brand"
+                  size="brand"
                   disabled={busy}
                   onClick={() => moveTo(next)}
                 >

@@ -102,7 +102,7 @@ function OrdersList() {
             </option>
           ))}
         </select>
-        <Button type="submit" variant="tesu" size="tesu">
+        <Button type="submit" variant="brand" size="brand">
           Search
         </Button>
       </form>

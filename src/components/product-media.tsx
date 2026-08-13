@@ -8,16 +8,23 @@ import { cn } from "@/lib/utils";
 /**
  * Product ki photo — box se bottle mein badalti hui.
  *
- *  Desktop / laptop (bada screen + mouse)
- *      Box dikhta hai. Hover karte hi bottle aa jaata hai.
+ *  Jahan mouse hai (chhota laptop bhi)
+ *      Box dikhta hai. Hover karte hi bottle aa jaata hai. Hover hatte hi
+ *      wapas box. Bina hover kiye bottle KABHI nahi dikhti.
  *
- *  Mobile / tab
+ *  Touch, aur screen KHADI (portrait) ho
  *      Scroll ke saath badalta hai. Card jab screen ke neeche hota hai to
  *      poora box, screen ke beech mein aate hi upar aadhi bottle + neeche
  *      aadha box, aur upar pahunchte-pahunchte poori bottle.
  *
+ *  Touch, par screen CHAUDI (landscape) ho
+ *      Kuch nahi hota — sirf box. Chaudi screen pe apne aap chalta reveal
+ *      bina maange wale slider jaisa lagta hai, isliye wahan band hai.
+ *      Phone ghumate hi ye dono ke beech live badal jaata hai.
+ *
  *  Jinhone "reduce motion" on kiya hua hai
- *      Koi animation nahi — seedha bottle.
+ *      Mouse ho to hover pe bottle, par bina fade ke — turant.
+ *      Touch pe koi animation nahi, bas box.
  *
  *  Agar box ki photo abhi maujood nahi hai
  *      Sirf bottle dikhta hai. Box ki photo aate hi effect apne aap chalu
@@ -49,12 +56,34 @@ export function ProductMedia({
   const [started, setStarted] = useState(false);
   /** Pehli scroll pe jhatka na lage, uske liye chhoti si transition */
   const [smoothing, setSmoothing] = useState(false);
+  /** "reduce motion" wale users — inke liye fade hata dete hain */
+  const [reduced, setReduced] = useState(false);
+  /**
+   * Mouse card ke upar hai ya nahi.
+   *
+   * Ye JS se rakhte hain, Tailwind ke `group-hover:` se nahi. Wajah: Tailwind
+   * v4 har hover utility ko `@media (hover: hover)` mein lapet deta hai, aur
+   * wo query sirf MUKHYA input dekhti hai. Touchscreen wale Windows laptop pe
+   * mukhya input touch mana jaata hai — mouse laga hone ke bawajood — to wo
+   * poora block hi lagoo nahi hota aur hover chup-chaap mar jaata hai.
+   */
+  const [hovered, setHovered] = useState(false);
 
   // Kaunsa behaviour chalega — ye sirf ek baar, mount ke baad tay hota hai.
   // matchMedia server pe hota hi nahi, isliye ye mount ke baad hi ho sakta hai.
   useEffect(() => {
-    const bigScreenWithMouse = window.matchMedia(
-      "(hover: hover) and (pointer: fine) and (min-width: 1024px)",
+    /* `any-hover` / `any-pointer` — `hover` / `pointer` NAHI.
+       Bina "any" wale sawaal sirf MUKHYA input ke baare mein hote hain. Jis
+       Windows laptop mein touchscreen hai, wahan Chrome mukhya input touch
+       bataata hai — mouse laga hone ke bawajood. Us se `pointer: fine` false
+       aa jaata tha, mode "static" ban jaata tha, aur hover pe kuch nahi hota
+       tha. `any-*` poochta hai "kya kisi bhi input mein ye khoobi hai" —
+       mouse hai to haan, chahe touchscreen bhi ho.
+
+       (Pehle yahan `min-width: 1024px` bhi tha — wo bhi galat tha, chhote
+       laptop pe mouse hone par bhi scroll wala behaviour chal jaata tha.) */
+    const hasMouse = window.matchMedia(
+      "(any-hover: hover) and (any-pointer: fine)",
     ).matches;
 
     const reduceMotion = window.matchMedia(
@@ -62,9 +91,29 @@ export function ProductMedia({
     ).matches;
 
     // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only API; mount pe ek hi baar
-    setMode(
-      bigScreenWithMouse ? "hover" : reduceMotion ? "static" : "scroll",
-    );
+    setReduced(reduceMotion);
+
+    if (hasMouse) {
+      setMode("hover");
+      return;
+    }
+
+    /* Scroll wala reveal sirf KHADI (portrait) screen pe chalta hai.
+       Chaudi (landscape) screen pe wo bina maange chalne wale slider jaisa
+       lagta hai — user ne kuch kiya hi nahi, aur photo apne aap badal rahi
+       hoti hai. Wahan seedha box, aur bas.
+
+       Chaudai nahi, screen ka ANUPAAT dekhte hain — aur live dekhte hain:
+       phone khada hai to reveal chalega, wahi phone ghumate hi band ho
+       jaayega, page refresh kiye bina. */
+    const portrait = window.matchMedia("(orientation: portrait)");
+
+    const apply = () =>
+      setMode(reduceMotion || !portrait.matches ? "static" : "scroll");
+
+    apply();
+    portrait.addEventListener("change", apply);
+    return () => portrait.removeEventListener("change", apply);
   }, []);
 
   // Mobile/tab: scroll ke hisaab se progress
@@ -140,7 +189,18 @@ export function ProductMedia({
   }
 
   return (
-    <div ref={ref} className={cn("group relative h-full w-full", className)}>
+    <div
+      ref={ref}
+      className={cn("relative h-full w-full", className)}
+      /* pointerType dekhte hain: touch pe browser tap ke baad nakli
+         mouseenter bhejta hai, aur us se bottle chipak ke reh jaati. */
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setHovered(false);
+      }}
+    >
       {/* Neeche ki parat: box */}
       <Media
         src={box}
@@ -157,9 +217,17 @@ export function ProductMedia({
         aria-hidden
         className={cn(
           "absolute inset-0",
-          mode === "pending" && "opacity-0",
-          mode === "hover" &&
-            "opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100",
+          /* Scroll ke ALAWA har mode mein ek hi niyam: box dikhta hai, aur
+             mouse upar aate hi bottle.
+
+             `hovered` asli pointer events se aata hai, kisi media query se
+             nahi — isliye detection galat nikle tab bhi mouse wale user ko
+             hover milta hai, aur touch pe (jahan hover hota hi nahi) kuch
+             badalta nahi. */
+          mode !== "scroll" && (hovered ? "opacity-100" : "opacity-0"),
+          mode !== "scroll" &&
+            !reduced &&
+            "transition-opacity duration-500 ease-out",
           smoothing && "transition-[clip-path] duration-400 ease-out",
         )}
         style={

@@ -70,7 +70,7 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-tint p-6">
       <div className="w-full max-w-sm rounded-[6.8px] border border-black/10 bg-paper p-8">
-        <h1 className="text-h4">Tesu Admin</h1>
+        <h1 className="text-h4">Dihat Admin</h1>
 
         {mustChange ? (
           <>
@@ -95,7 +95,7 @@ export default function AdminLoginPage() {
                 autoComplete="new-password"
               />
               {error && <p className="text-body-sm text-destructive">{error}</p>}
-              <Button type="submit" variant="tesu" size="tesu" disabled={busy} className="mt-2">
+              <Button type="submit" variant="brand" size="brand" disabled={busy} className="mt-2">
                 {busy ? "Saving…" : "Save and continue"}
               </Button>
             </form>
@@ -119,7 +119,7 @@ export default function AdminLoginPage() {
               autoComplete="current-password"
             />
             {error && <p className="text-body-sm text-destructive">{error}</p>}
-            <Button type="submit" variant="tesu" size="tesu" disabled={busy} className="mt-2">
+            <Button type="submit" variant="brand" size="brand" disabled={busy} className="mt-2">
               {busy ? "Signing in…" : "Sign in"}
             </Button>
           </form>

@@ -34,6 +34,14 @@ type CartContextValue = {
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
+/**
+ * JAAN-BUJH KE "tesu." — rebrand ke baad bhi nahi badla.
+ *
+ * Ye localStorage ki chaabi hai, koi dikhne wala naam nahi. Isse badalte hi
+ * har us customer ka cart khaali ho jaata jiska saamaan abhi browser mein
+ * pada hai — unke liye bina wajah cart udd jaata. Naam se koi farak nahi
+ * padta; ye kisi ko dikhta nahi.
+ */
 const STORAGE_KEY = "tesu.cart.v2";
 
 /**

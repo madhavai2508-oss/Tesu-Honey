@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  TESU — PRODUCTS
+ *  DIHAT — PRODUCTS
  * ─────────────────────────────────────────────────────────────
  *  Products ab YAHAN NAHI hain — wo database mein hain aur API se aate hain.
  *

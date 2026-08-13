@@ -243,7 +243,7 @@ export default function AdminProductEditPage() {
               hint="Band karo to product site se hat jaayega, par purane orders waise ke waise rahenge."
             />
 
-            <Button type="submit" variant="tesu" size="tesu" disabled={busy} className="mt-2 self-start">
+            <Button type="submit" variant="brand" size="brand" disabled={busy} className="mt-2 self-start">
               {busy ? "Saving…" : isNew ? "Create product" : "Save details"}
             </Button>
           </form>
@@ -297,7 +297,7 @@ export default function AdminProductEditPage() {
                   hint="On karo to stock 0 hone par bhi order liya jaayega."
                 />
 
-                <Button type="submit" variant="tesu" size="tesu" disabled={busy} className="mt-2 self-start">
+                <Button type="submit" variant="brand" size="brand" disabled={busy} className="mt-2 self-start">
                   {busy ? "Saving…" : "Save stock"}
                 </Button>
               </>

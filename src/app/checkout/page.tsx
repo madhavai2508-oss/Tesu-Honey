@@ -378,8 +378,8 @@ export default function CheckoutPage() {
 
             <Button
               type="submit"
-              variant="tesu"
-              size="tesu"
+              variant="brand"
+              size="brand"
               className="mt-4 w-full md:w-auto md:self-start"
               disabled={status === "working" || !ready || !cart}
             >

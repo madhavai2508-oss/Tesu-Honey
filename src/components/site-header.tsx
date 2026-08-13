@@ -108,8 +108,13 @@ export function SiteHeader() {
           </nav>
 
           {/* ---- Logo, theek beech mein ----
-              Wordmark crop (flame + "tesu"). Poore logo mein
-              "FROM THE FOREST OF INDIA" wali line header mein padhi nahi jaati.
+              Poora logo — "dihat" + "ROOTED IN RURAL INDIA" tagline ke saath.
+
+              Logo ki height thodi badhayi hai (56 → 68px desktop). Poore logo
+              ki adhi height tagline le jaati hai, to purane 56px pe "dihat"
+              wordmark se kaafi chhota pad jaata. Header 96px ka hai, isliye
+              68px aaram se aa jaata hai. Sirf wordmark chahiye ho to
+              `dihat-wordmark.png` maujood hai.
 
               Ise absolutely center kiya hai, flex se nahi. Flex mein logo
               tabhi center aata jab dono taraf ka content bilkul barabar
@@ -122,14 +127,19 @@ export function SiteHeader() {
             className="absolute left-1/2 -translate-x-1/2"
           >
             <Image
-              src="/images/logo-wordmark.png"
+              /* Naya naam jaan-bujh ke. Purani file ko overwrite karte to URL
+                 wahi rehta, aur browser/CDN puraana logo cache se dikhate
+                 rehte. Naam badalne se har cache bypass ho jaata hai. */
+              src="/images/dihat-logo.png"
               alt={brand.name}
-              width={500}
-              height={246}
+              // Asli file ka naap — isse next/image sahi aspect ratio
+              // rakhta hai aur page khulte waqt jagah nahi khiskti
+              width={1032}
+              height={400}
               priority
               // Mobile pe thoda chhota, kyunki wahan header mein hamburger
               // aur cart ke beech kam jagah hoti hai
-              className="h-11 w-auto md:h-14"
+              className="h-14 w-auto md:h-[68px]"
             />
           </Link>
 

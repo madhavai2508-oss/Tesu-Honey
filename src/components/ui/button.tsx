@@ -23,19 +23,19 @@ const buttonVariants = cva(
          * (.theme-white / .theme-bright / .theme-tint), isliye ek hi
          * variant har background pe sahi dikhta hai.
          */
-        tesu:
+        brand:
           "bg-[var(--section-btn-bg,var(--brand))] text-[var(--section-btn-fg,var(--paper))] hover:opacity-80",
         /** Wahi button, sirf outline mein */
-        tesuOutline:
+        brandOutline:
           "border-current bg-transparent text-[var(--section-fg,var(--ink))] hover:bg-[var(--section-fg,var(--ink))] hover:text-[var(--section-bg,var(--paper))]",
       },
       size: {
         default:
           "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         /** Hester spec: padding 1.2em × 2.004em, radius 6.8px, weight 500, tracking .02em, no CAPS */
-        tesu:
+        brand:
           "h-auto rounded-[6.8px] px-[2.004em] py-[1.2em] text-body leading-[1.2] font-medium tracking-[0.02em] normal-case",
-        "tesu-sm":
+        "brand-sm":
           "h-auto rounded-[6.8px] px-[2.004em] py-[1.2em] text-body-sm leading-[1.2] font-medium tracking-[0.02em] normal-case",
         xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",

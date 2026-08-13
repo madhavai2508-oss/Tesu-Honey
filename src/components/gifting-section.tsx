@@ -127,8 +127,8 @@ export function GiftingSection({ products }: { products: Product[] }) {
               )}
 
               <Button
-                variant="tesu"
-                size="tesu"
+                variant="brand"
+                size="brand"
                 className="mt-8"
                 disabled={!complete}
                 onClick={() => {

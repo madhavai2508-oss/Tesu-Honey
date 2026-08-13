@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  TESU — SITE CONTENT
+ *  DIHAT — SITE CONTENT
  * ─────────────────────────────────────────────────────────────
  *  Poori website ka saara text, image aur link SIRF is file mein hai.
  *  Kuch bhi badalna ho to yahin badlo — code ko haath lagane ki zarurat nahi.
@@ -14,21 +14,21 @@
 
 export const brand = {
   /** Header aur footer mein dikhne wala naam */
-  name: "Tesu",
+  name: "Dihat",
   /** Browser tab ka title */
-  title: "Tesu",
+  title: "Dihat",
   /** SEO description — 150-160 characters. (Logo aur label se liya hua draft.) */
   description:
-    "Raw, unfiltered single-origin honey from the forests of India. 100% natural, no added sugar, sustainably sourced.",
-  /** Live domain — deploy ke baad confirm karna (email domain se liya hua) */
-  url: "https://tesuhoney.com",
+    "Raw, unfiltered single-origin honey, rooted in rural India. 100% natural, no added sugar, sustainably sourced.",
+  /** Live domain */
+  url: "https://dihat.in",
 } as const;
 
 export const contact = {
   // TODO: street address abhi nahi mila — sirf city line hai
   addressLines: ["Indore, Madhya Pradesh 452010"],
   phone: "+91 0000000000", // TODO: asli number
-  email: "hello@tesuhoney.com",
+  email: "sales@dihat.in",
   /** WhatsApp number — country code ke saath, bina + aur space ke. Khaali chhodo to hide ho jaayega. */
   whatsapp: "",
 } as const;
@@ -100,7 +100,7 @@ export const home = {
   hero: {
     wide: "/images/bottle-banner-wide.webp",
     tall: "/images/bottle-banner-tall.webp",
-    alt: "A jar of Tesu Tulsi honey beside a rakhi",
+    alt: "A jar of Dihat Tulsi honey beside a rakhi",
     href: "/shop",
     eyebrow: "This Raksha Bandhan",
     heading: "A Bond as Sweet as Honey",
@@ -120,7 +120,7 @@ export const home = {
   imageBreak: {
     wide: "/images/break-wide.webp",
     tall: "/images/break-tall.webp",
-    alt: "All four Tesu honeys — Acacia, Barseem, Multifloral and Tulsi",
+    alt: "All four Dihat honeys — Acacia, Barseem, Multifloral and Tulsi",
   },
 
   /** 4. GALLERY — theek 4 photos, koi caption nahi */
@@ -187,20 +187,20 @@ export const gifting = {
  * DRAFT copy.
  *
  * Ye sab aapke bottle label (RAW, SINGLE ORIGIN, 100% Natural, No Added
- * Sugar, Unfiltered, Sustainably Sourced), logo ki line "from the forest
- * of India", aur homepage ki "Harvested by a Padma Shri awardee" se banaya
+ * Sugar, Unfiltered, Sustainably Sourced), logo ki line "ROOTED IN RURAL
+ * INDIA", aur homepage ki "Harvested by a Padma Shri awardee" se banaya
  * hai — koi nayi baat apne se nahi jodi. Apne shabdon mein badal lena.
  */
 export const story = {
   heading: "Our Story",
   /** 2 paragraph, har ek ~50-60 shabd. Ye bade size (23.8px) mein dikhenge. */
   intro: [
-    "Tesu started with one stubborn idea — that honey should reach you exactly as the bees made it. Nothing heated, nothing filtered, nothing added. We work with beekeepers across India's forests and collect each variety in its own season, in small batches.",
+    "Dihat started with one stubborn idea — that honey should reach you exactly as the bees made it. Nothing heated, nothing filtered, nothing added. We work with beekeepers across India's forests and collect each variety in its own season, in small batches.",
     "Every jar is single origin. Tulsi from basil groves, Acacia from the foothills, Barseem from clover fields, and Multifloral from whatever the forest happens to be flowering that month.",
   ],
   imageWide: "/images/story-wide.webp",
   imageTall: "/images/story-tall.webp",
-  imageAlt: "Tesu honey jars with the blossoms each variety comes from",
+  imageAlt: "Dihat honey jars with the blossoms each variety comes from",
   /**
    * Ye Hester ka signature move hai — ek poora vaakya heading ke size mein.
    * Yahan brand ki sabse strong baat likhni hai. Lamba ho sakta hai.

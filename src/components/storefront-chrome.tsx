@@ -6,10 +6,11 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
 /**
- * Storefront ka header aur footer — par admin portal pe nahi.
+ * Storefront ka header aur footer — par admin portal aur /new pe nahi.
  *
- * /admin ka apna alag shell hai (sidebar, admin nav). Uske upar dukaan wala
- * header aur footer bekaar lagta hai aur jagah khaata hai.
+ * /admin ka apna alag shell hai (sidebar, admin nav). /new redesign
+ * sandbox hai — apni editorial nav banayega, purana gold/Poppins header
+ * uske design language se match hi nahi karta.
  *
  * Ye kaam route groups (app/(storefront), app/(admin)) se bhi ho sakta tha,
  * par uske liye maujooda app ki poori structure badalni padti. Pathname dekh
@@ -17,9 +18,10 @@ import { SiteFooter } from "@/components/site-footer";
  */
 export function StorefrontChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith("/admin") ?? false;
+  const isBareShell =
+    pathname?.startsWith("/admin") || pathname?.startsWith("/new");
 
-  if (isAdmin) {
+  if (isBareShell) {
     return <>{children}</>;
   }
 

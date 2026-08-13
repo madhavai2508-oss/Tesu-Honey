@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  TESU API CLIENT
+ *  DIHAT API CLIENT
  * ─────────────────────────────────────────────────────────────
  *  Ye file .NET backend se baat karti hai.
  *
@@ -235,7 +235,7 @@ export async function safeRead<T>(
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     console.warn(
-      `[tesu] ${label} API se nahi aaya (${BASE_URL}): ${reason}. ` +
+      `[dihat] ${label} API se nahi aaya (${BASE_URL}): ${reason}. ` +
         `Khaali content ke saath aage badh rahe hain. ` +
         `Deploy pe ye dikhe to NEXT_PUBLIC_API_URL check karo aur API chalu hai ya nahi.`,
     );

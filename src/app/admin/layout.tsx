@@ -73,7 +73,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="hidden w-60 shrink-0 flex-col border-r border-black/10 bg-paper md:flex">
         <div className="border-b border-black/10 px-6 py-5">
           <Link href="/admin" className="text-h4">
-            Tesu
+            Dihat
           </Link>
           <p className="mt-0.5 text-body-sm opacity-50">Admin</p>
         </div>

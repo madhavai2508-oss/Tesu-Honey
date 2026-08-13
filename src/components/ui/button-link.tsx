@@ -11,8 +11,8 @@ type ButtonLinkProps = ComponentProps<typeof Link> &
 /** Button jaisa dikhne wala link. Navigation ke liye ise use karo, Button ko nahi. */
 export function ButtonLink({
   className,
-  variant = "tesu",
-  size = "tesu",
+  variant = "brand",
+  size = "brand",
   ...props
 }: ButtonLinkProps) {
   return (

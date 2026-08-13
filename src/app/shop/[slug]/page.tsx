@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 
 import { Container, Section } from "@/components/section";
 import { ProductBuyRow } from "@/components/product-buy-row";
-import { ProductGallery, type GallerySlide } from "@/components/product-gallery";
+import { ProductCompare } from "@/components/product-compare";
 import { TrackProductView } from "@/components/track-product-view";
 import { formatPrice } from "@/content/products";
 import { shopCopy } from "@/content/site";
-import { api, ApiError, type ApiProduct } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -23,33 +23,6 @@ export async function generateStaticParams() {
   } catch {
     return [];
   }
-}
-
-/**
- * Slider ke slides. Box pehle — customer ko pack hi pehle milta hai.
- * Jis photo ka URL nahi hai wo apne aap nikal jaati hai, isliye ek hi photo
- * wale product pe slider ki jagah seedhi photo dikhti hai.
- */
-function buildSlides(product: ApiProduct): GallerySlide[] {
-  const slides: GallerySlide[] = [];
-
-  if (product.images.box) {
-    slides.push({
-      src: product.images.box,
-      alt: `${product.name} packaging`,
-      label: "Outside",
-    });
-  }
-
-  if (product.images.bottle) {
-    slides.push({
-      src: product.images.bottle,
-      alt: product.name,
-      label: "Inside",
-    });
-  }
-
-  return slides;
 }
 
 /** Product mila to wapas, warna null — 404 ke liye */
@@ -85,14 +58,18 @@ export default async function ProductPage({ params }: Params) {
       <Container>
         <div className="grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-20">
           {/* ---- Photos ----
-              Slider: box (bahar se) pehle, phir bottle (andar kya hai).
-              Box pehle isliye ki customer ko wahi milta hai — pack khulne se
-              pehle wahi haath mein aata hai.
+              Bahar–andar slider: baayein box, daayein bottle, beech mein
+              kheenchne wali line.
 
-              Yahan box→bottle wala hover/scroll effect JAAN-BUJH KE nahi hai
-              (wo shop grid pe hai). Product page pe user dono cheezein
-              saaf-saaf dekhna chahta hai, isliye slider. */}
-          <ProductGallery slides={buildSlides(product)} />
+              Yahan shop grid wala hover effect JAAN-BUJH KE nahi hai. Grid pe
+              user bas jhaank raha hota hai, isliye wahan hover kaafi hai;
+              product page pe wo tay kar raha hota hai, aur uske liye dono
+              cheezein ek saath, ek hi paimane pe dikhni chahiye. */}
+          <ProductCompare
+            outside={product.images.box ?? ""}
+            inside={product.images.bottle ?? ""}
+            alt={product.name}
+          />
 
           {/* ---- Details ---- */}
           <div className="md:pt-10">

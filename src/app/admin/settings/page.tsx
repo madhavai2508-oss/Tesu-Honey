@@ -140,7 +140,7 @@ export default function AdminSettingsPage() {
         subtitle="Ye sab turant live ho jaata hai — deploy ki zarurat nahi"
         action={
           changed.length > 0 && (
-            <Button variant="tesu" size="tesu" disabled={busy} onClick={save}>
+            <Button variant="brand" size="brand" disabled={busy} onClick={save}>
               {busy ? "Saving…" : `Save ${changed.length} change${changed.length === 1 ? "" : "s"}`}
             </Button>
           )

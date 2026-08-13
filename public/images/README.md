@@ -60,8 +60,18 @@ Har banner ke do version hain — desktop (16:9) aur mobile (9:16):
 | `break-wide.webp` / `break-tall.webp` | Homepage ka image break (chaaron jars) |
 | `story-wide.webp` / `story-tall.webp` | Our Story page |
 | `gallery-1..4.webp` | Homepage ke neeche 4-photo grid, 1100×1100 |
-| `logo.png` | Poora logo (flame + tesu + tagline) |
-| `logo-wordmark.png` | Sirf flame + "tesu" — header mein isi ka use hai |
+| `dihat-logo.png` | Poora logo — "dihat" + "ROOTED IN RURAL INDIA". **Header mein isi ka use hai** |
+| `dihat-wordmark.png` | Sirf "dihat", bina tagline ke — abhi kahin use nahi, chahiye to maujood hai |
+
+> Poora logo use ho raha hai, isliye header mein logo ki height 68px hai
+> (56px nahi). Aadhi height tagline le jaati hai — 56px pe "dihat" itna
+> chhota pad jaata ki wordmark se halka lagne lagta.
+>
+> Logo badlo to **naya naam** rakhna, purani file ko overwrite mat karna.
+> Overwrite karne pe URL wahi rehta hai, aur browser/CDN puraana logo cache
+> se dikhate rehte hain — live site pe wo hafton chal sakta hai. Yahi hua
+> tha jab tesu se dihat pe aaye: file badal di thi, par header mein purana
+> logo hi dikh raha tha.
 
 ---
 

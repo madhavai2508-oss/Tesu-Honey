@@ -74,7 +74,7 @@ export default function AdminProductsPage() {
         action={
           canManage && (
             <Link href="/admin/products/new">
-              <Button variant="tesu" size="tesu">
+              <Button variant="brand" size="brand">
                 Add product
               </Button>
             </Link>
@@ -98,7 +98,7 @@ export default function AdminProductsPage() {
           placeholder="Search by name or slug"
           className="w-full max-w-xs rounded-[6.8px] border border-black/15 bg-paper px-4 py-2.5 text-body-sm outline-none focus:border-black"
         />
-        <Button type="submit" variant="tesu" size="tesu">
+        <Button type="submit" variant="brand" size="brand">
           Search
         </Button>
       </form>
