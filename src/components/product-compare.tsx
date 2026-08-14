@@ -199,12 +199,17 @@ export function ProductCompare({
           className={cn(
             "absolute top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2",
             "touch-none items-center justify-center rounded-full",
-            "border border-black/10 bg-paper/90 backdrop-blur",
+            "border border-black/10 bg-white backdrop-blur",
             "transition-shadow focus-visible:outline-none focus-visible:ring-2",
             "focus-visible:ring-brand focus-visible:ring-offset-2",
             dragging ? "shadow-md" : "shadow-sm",
           )}
-          style={{ left: `${pos}%` }}
+          /* Teer ka rang PAKKA kaala.
+             Pehle `currentColor` tha, jo parent se rang leta tha —
+             aur nayi site ke product page pe panel ka text cream hai,
+             to safed gole pe cream teer bilkul gayab ho jaate the.
+             Ab handle apna rang khud tay karta hai. */
+          style={{ left: `${pos}%`, color: "#000000" }}
         >
           {/* Do teer — ek baayein, ek daayein */}
           <svg

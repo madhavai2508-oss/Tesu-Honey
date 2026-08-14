@@ -8,6 +8,19 @@ const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5219";
 
 const nextConfig: NextConfig = {
   /**
+   * Build output ka folder.
+   *
+   * Do dev server ek saath chalane ke liye zaroori hai: purani LIVE
+   * site port 3000 pe, aur nayi site port 4000 pe. Dono ek hi project
+   * se chalte hain, par agar dono `.next` use karein to ek doosre ki
+   * build files pe likhte rehte hain aur dono tootne lagte hain.
+   *
+   * 4000 wala server `NEXT_DIST_DIR=.next-4000` ke saath chalta hai.
+   * Kuch set na ho to normal `.next` — yaani purana behaviour waisa hi.
+   */
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+
+  /**
    * Browser se aane wali API calls apni hi site ke through jaati hain.
    *
    * Pehle browser seedha tesu-api.indusanalytics.co.in ko call karta tha, aur

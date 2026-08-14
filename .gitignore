@@ -15,6 +15,13 @@
 
 # next.js
 /.next/
+# Doosre dev server ka build folder (port 4000 — dekho next.config.ts).
+# Ise ignore karna ZAROORI hai: Tailwind apna content scan gitignore ke
+# hisaab se karta hai, aur bina iske wo is folder ki compiled BINARY
+# files ko bhi padhta hai. Usme se ulta-seedha byte "class" jaisa lagta
+# hai (jaise `max-w-[var(--Z\7 ...-max)]`) aur globals.css hi kharab ho
+# jaati hai — poori site 500 dene lagti hai.
+/.next-*
 /out/
 
 # production

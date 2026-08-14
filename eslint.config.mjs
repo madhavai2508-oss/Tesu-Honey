@@ -9,6 +9,12 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Doosre dev server ka build folder (port 4000 — dekho
+    // next.config.ts ka `distDir`). ESLint apni ignore list rakhta hai,
+    // .gitignore nahi padhta — isliye ise yahan alag se likhna padta
+    // hai, warna lint compiled build files ko check karne lagta hai
+    // aur sau-do-sau jhoothe errors deta hai.
+    ".next-*/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

@@ -40,6 +40,7 @@ export function ProductMedia({
   sizes,
   priority,
   className,
+  crossfade = false,
 }: {
   box: string;
   bottle: string;
@@ -47,6 +48,17 @@ export function ProductMedia({
   sizes?: string;
   priority?: boolean;
   className?: string;
+  /**
+   * Bottle dikhte waqt box ko bhi GAYAB kar do.
+   *
+   * Default `false` — purani live site ke liye, jahan dono photos ka
+   * background safed hai aur bottle box ko waise hi poora dhak deti
+   * hai. Wahan box hataane ki zaroorat nahi.
+   *
+   * Nayi site (port 4000) TRANSPARENT photos use karti hai; wahan box
+   * bottle ke kinaron se jhaankta reh jaata tha, isliye wahan `true`.
+   */
+  crossfade?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>("pending");
@@ -131,17 +143,34 @@ export function ProductMedia({
       const vh = window.innerHeight;
       const centerY = rect.top + rect.height / 2;
 
-      // Poora effect screen ke NEECHE waale aadhe hisse mein hi hota hai,
-      // aur beech tak pahunchte-pahunchte khatam ho jaata hai:
-      //
-      //   card ka center screen ke bilkul neeche  → 0    (poora box)
-      //   neeche ke aadhe hisse ke beech mein     → 0.5  (aadhi bottle)
-      //   card ka center screen ke beech mein     → 1    (poori bottle)
-      //   uske upar                               → 1    (bottle hi rehti hai)
-      //
-      // Isi wajah se neeche `vh / 2` se divide kiya hai — pehle poori vh se
-      // hota tha, tab effect upar ke aadhe hisse tak khinchta rehta tha.
-      const raw = (vh - centerY) / (vh / 2);
+      /*
+         Poora badlav ek patti ke andar hota hai — 42% se 12% ke
+         beech. Us patti ke bahar kuch nahi badalta:
+
+           card ka center 100%–42% pe  → 0    (poora box)
+           42%                         → 0    yahin se shuru
+           27%                         → 0.5  (aadhi bottle)
+           12%                         → 1    yahin poori khul jaati hai
+           12%–0% pe                   → 1    (poori bottle, tiki hui)
+
+         Patti UPAR khiskayi gayi hai (pehle 75%→25% thi). Wajah: nav
+         se "our honeys" dabane pe section screen ke bilkul upar aa
+         jaata hai aur PEHLA card ~28% pe khada hota hai. Purani patti
+         mein wo jagah "94% khula" thi — yaani landing hote hi pehla
+         card jar dikhata tha aur baaki sab dabbe. Ek hi kataar mein do
+         alag cheezein, jo toota hua lagta tha.
+
+         Aakhri lakeer sabse zaroori hai: reveal card ke screen se
+         BAHAR jaane se pehle hi khatam ho jaata hai, aur uske baad
+         poori bottle upar ke chauthai hisse tak dikhti rehti hai.
+
+         Pehle ye 50%→0% pe khatam hota tha, yaani poori bottle theek
+         us pal banti thi jab card upar se nikal raha hota tha — aankh
+         ko wo dikhti hi nahi thi.
+      */
+      const START = vh * 0.42; // yahan se badalna shuru
+      const SPAN = vh * 0.3; // itni doori mein poora ho jaata hai
+      const raw = (START - centerY) / SPAN;
       setProgress(Math.min(1, Math.max(0, raw)));
     };
 
@@ -202,15 +231,41 @@ export function ProductMedia({
       }}
     >
       {/* Neeche ki parat: box */}
-      <Media
-        src={box}
-        alt={alt}
-        fill
-        sizes={sizes}
-        priority={priority}
-        onMissing={() => setBoxMissing(true)}
-        className="object-contain"
-      />
+      <div
+        className={cn(
+          "absolute inset-0",
+          /* crossfade ke bina box hamesha poora dikhta rehta hai —
+             purani site ke liye theek, kyunki wahan dono photos ka
+             background SAFED hai aur bottle box ko poora dhak deti hai.
+
+             Nayi site pe photos TRANSPARENT hain, to box bottle ke
+             charo taraf se jhaankne lagta tha. Isliye crossfade mein
+             box bhi gayab hota hai — hover pe fade, aur scroll mein
+             ulti clip (jitna bottle khulti hai, utna box kat-ta hai). */
+          crossfade &&
+            mode !== "scroll" &&
+            (hovered ? "opacity-0" : "opacity-100"),
+          crossfade &&
+            mode !== "scroll" &&
+            !reduced &&
+            "transition-opacity duration-500 ease-out",
+        )}
+        style={
+          crossfade && mode === "scroll"
+            ? { clipPath: `inset(${progress * 100}% 0 0 0)` }
+            : undefined
+        }
+      >
+        <Media
+          src={box}
+          alt={alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          onMissing={() => setBoxMissing(true)}
+          className="object-contain"
+        />
+      </div>
 
       {/* Upar ki parat: bottle */}
       <div

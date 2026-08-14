@@ -130,12 +130,12 @@ export function SiteHeader() {
               /* Naya naam jaan-bujh ke. Purani file ko overwrite karte to URL
                  wahi rehta, aur browser/CDN puraana logo cache se dikhate
                  rehte. Naam badalne se har cache bypass ho jaata hai. */
-              src="/images/dihat-logo.png"
+              src="/images/dihat-logo-v2.png"
               alt={brand.name}
               // Asli file ka naap — isse next/image sahi aspect ratio
               // rakhta hai aur page khulte waqt jagah nahi khiskti
-              width={1032}
-              height={400}
+              width={1600}
+              height={620}
               priority
               // Mobile pe thoda chhota, kyunki wahan header mein hamburger
               // aur cart ke beech kam jagah hoti hai

@@ -160,7 +160,22 @@ async function call<T>(path: string, init: RequestInit = {}, retry = true): Prom
     },
   });
 
-  if (res.status === 401 && retry) {
+  /* Login aur refresh KHUD auth ke darwaze hain — inka 401 ka matlab
+     "token purana ho gaya" nahi hota, "galat email/password" hota hai.
+     Inhe neeche wale refresh-retry se bahar rakhna zaroori hai.
+
+     Pehle aisa nahi tha, aur nateeja ye tha: galat password daalne pe
+     client refresh ki koshish karta (jo hai hi nahi), fail hota, aur
+     user ko "Session expired. Please sign in again." dikhata — jabki
+     koi session tha hi nahi. Server saaf-saaf "Email or password is
+     incorrect." bhej raha tha, wo message raaste mein hi gum ho jaata
+     tha. Isi tarah account lock hone ka message (423) bhi kabhi nahi
+     pahunchta tha. */
+  const isAuthEntry =
+    path.startsWith("/api/admin/auth/login") ||
+    path.startsWith("/api/admin/auth/refresh");
+
+  if (res.status === 401 && retry && !isAuthEntry) {
     // Token expire hua hoga — ek baar refresh karke dobara bhejo
     if (await tryRefresh()) return call<T>(path, init, false);
 
@@ -169,15 +184,32 @@ async function call<T>(path: string, init: RequestInit = {}, retry = true): Prom
   }
 
   if (!res.ok) {
-    let message = "Something went wrong.";
+    let message = "";
     let fieldErrors: Record<string, string[]> | undefined;
     try {
       const body = await res.json();
-      message = body.detail ?? body.error ?? body.title ?? message;
+      message = body.detail ?? body.error ?? body.title ?? "";
       fieldErrors = body.errors;
     } catch {
       /* JSON nahi tha */
     }
+
+    /* Yahan pahunche matlab jawab API ka likha hua nahi tha — beech ke
+       kisi server ne bheja: IIS ka error page, Vercel ka 502, ya proxy
+       ka timeout. Un sab mein body HTML hoti hai, JSON nahi.
+
+       Pehle aise mein sirf "Something went wrong." dikhta tha. Jab API
+       start hone se pehle hi crash ho gayi (IIS ka "HTTP Error 500.30 —
+       ASP.NET Core app failed to start" wala page), to login screen pe
+       bas wahi ek line thi — na ye pata chalta ki password galat hai,
+       na ye ki API hi band padi hai. Status code ekmatra suraag hai,
+       isliye ab wo message mein saath jaata hai. */
+    if (!message) {
+      message =
+        `The server did not respond properly (HTTP ${res.status}). ` +
+        "The API may be down — try again in a minute.";
+    }
+
     throw new ApiError(message, res.status, fieldErrors);
   }
 
