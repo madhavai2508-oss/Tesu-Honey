@@ -1,0 +1,451 @@
+/* ─────────────────────────────────────────────────────────────
+   SHOP FOUNDATION — the e-commerce half of the site
+   ─────────────────────────────────────────────────────────────
+   Product cards, cart, checkout and orders share this file: one font,
+   one set of surfaces, one button, one stepper, one field.
+
+   SCOPE. Everything below hangs off `.dn-shop`, a class that goes on
+   the shop pages' root (`<main>` or the product section). The landing
+   hero, our-story and the header keep the brand serif; only the shop
+   switches to Inter. Nothing here touches `.dihat-new` globally except
+   the font and motion tokens.
+
+   HOW THE FONT SWAP WORKS. The old shop CSS and inline styles all read
+   `var(--dn-font-display)` / `var(--dn-font-body)`. Inside `.dn-shop`
+   those two variables are re-pointed at Inter, so every existing rule
+   switches without being edited. Page titles opt back into the brand
+   serif with `.sx-title` (`--dn-font-brand`).
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new {
+  --dn-font-brand: var(--font-cormorant), Georgia, serif;
+  --dn-font-ui: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Motion: one curve, three speeds. Short enough that nothing ever
+     makes a buyer wait; long enough to be seen. */
+  --sx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sx-fast: 160ms;
+  --sx-base: 260ms;
+  --sx-slow: 480ms;
+}
+
+.dihat-new .dn-shop {
+  --dn-font-display: var(--dn-font-ui);
+  --dn-font-body: var(--dn-font-ui);
+  font-family: var(--dn-font-ui);
+  /* Lining + tabular figures: prices line up in a column and never turn
+     into the serif's old-style "1 5 0" shapes. */
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+
+  /* ---- Surfaces ---- */
+  --sx-ink: #2a2118;
+  --sx-ink-2: #52443a; /* body copy, 8.6:1 on the page background */
+  --sx-ink-3: #75675b; /* hints and meta, 4.9:1 */
+  --sx-bg: var(--dn-bg);
+  --sx-card: #fbf7f0;
+  --sx-card-hi: #fffdf9;
+  --sx-line: color-mix(in srgb, var(--sx-ink) 12%, transparent);
+  --sx-line-strong: color-mix(in srgb, var(--sx-ink) 28%, transparent);
+
+  /* ---- Colour roles (all from the Dihat palette) ---- */
+  --sx-action: var(--dn-olive); /* #34360e — the one button colour */
+  --sx-action-hi: #484b17;
+  --sx-on-action: #f8f2e7;
+  --sx-gold: #a9822f; /* gold darkened to read as text/border on cream */
+  --sx-good: var(--dn-tulsi);
+  --sx-bad: #a8341f;
+
+  /* ---- Shape ---- */
+  --sx-r-sm: 10px;
+  --sx-r: 14px;
+  --sx-r-lg: 20px;
+  --sx-shadow: 0 1px 2px rgb(42 33 24 / 0.05), 0 10px 28px -16px rgb(42 33 24 / 0.28);
+  --sx-shadow-hi: 0 2px 4px rgb(42 33 24 / 0.06), 0 18px 40px -18px rgb(42 33 24 / 0.38);
+
+  color: var(--sx-ink);
+}
+
+/* The site-wide heading rule sets its own face; inside the shop, headings
+   follow the shop font. `:where` keeps this at the shop's own specificity
+   so `.sx-title` below can still win. */
+.dihat-new .dn-shop :where(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+}
+
+/* Brand serif for page titles only */
+.dihat-new .sx-title {
+  font-family: var(--dn-font-brand);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
+}
+
+.dihat-new .dn-shop :focus-visible {
+  outline: 2px solid var(--sx-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ── Surface ─────────────────────────────────────────────────── */
+.dihat-new .sx-card {
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+}
+
+/* ── Button ──────────────────────────────────────────────────── */
+.dihat-new .sx-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px; /* touch target */
+  padding: 0 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--sx-r);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--sx-fast) var(--sx-ease),
+    background-color var(--sx-fast) ease,
+    border-color var(--sx-fast) ease,
+    box-shadow var(--sx-base) var(--sx-ease),
+    color var(--sx-fast) ease;
+}
+.dihat-new .sx-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.dihat-new .sx-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dihat-new .sx-btn-primary {
+  background: var(--sx-action);
+  color: var(--sx-on-action);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 6px 16px -8px rgb(52 54 14 / 0.7);
+}
+.dihat-new .sx-btn-primary:hover:not(:disabled) {
+  background: var(--sx-action-hi);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset, 0 10px 22px -10px rgb(52 54 14 / 0.8);
+}
+.dihat-new .sx-btn-primary.is-done {
+  background: var(--sx-good);
+}
+.dihat-new .sx-btn-ghost {
+  background: transparent;
+  border-color: var(--sx-line-strong);
+  color: var(--sx-ink);
+}
+.dihat-new .sx-btn-ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sx-ink) 6%, transparent);
+  border-color: var(--sx-ink-2);
+}
+.dihat-new .sx-btn-block {
+  width: 100%;
+}
+.dihat-new .sx-btn-lg {
+  min-height: 52px;
+  font-size: var(--dn-fs-base);
+}
+
+/* A small spinner for "working" buttons — transform only, so it stays
+   smooth while the page is busy. */
+.dihat-new .sx-spin {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sx-spin 0.7s linear infinite;
+}
+@keyframes sx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Quantity stepper ────────────────────────────────────────────
+   One look for every stepper in the shop. The markup comes from
+   `QtyStepper` (`.dn-qty*`) and the cart row; both are styled here. */
+.dihat-new .dn-shop .dn-qty,
+.dihat-new .sx-stepper {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 2px;
+  background: var(--sx-card-hi);
+  border: 1px solid var(--sx-line-strong);
+  border-radius: var(--sx-r);
+}
+.dihat-new .dn-shop .dn-qty-btn,
+.dihat-new .sx-stepper button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sx-ink);
+  font-family: var(--dn-font-ui);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--sx-fast) ease, transform var(--sx-fast) var(--sx-ease);
+}
+.dihat-new .dn-shop .dn-qty-btn:hover:not(:disabled),
+.dihat-new .sx-stepper button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sx-ink) 8%, transparent);
+}
+.dihat-new .dn-shop .dn-qty-btn:active:not(:disabled),
+.dihat-new .sx-stepper button:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.dihat-new .dn-shop .dn-qty-btn:disabled,
+.dihat-new .sx-stepper button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.dihat-new .dn-shop .dn-qty-num,
+.dihat-new .sx-stepper output {
+  min-width: 2.2ch;
+  text-align: center;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+
+/* ── Badge ───────────────────────────────────────────────────── */
+.dihat-new .sx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.dihat-new .sx-badge-good {
+  background: var(--sx-good);
+  color: #f4eade;
+}
+.dihat-new .sx-badge-soft {
+  background: color-mix(in srgb, var(--sx-ink) 8%, transparent);
+  color: var(--sx-ink-2);
+}
+.dihat-new .sx-badge-gold {
+  background: color-mix(in srgb, var(--dn-gold) 22%, transparent);
+  color: #6b5018;
+}
+
+/* ── Filter chip ─────────────────────────────────────────────── */
+.dihat-new .sx-chip {
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid var(--sx-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sx-ink-2);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--sx-fast) ease, color var(--sx-fast) ease,
+    border-color var(--sx-fast) ease, transform var(--sx-fast) var(--sx-ease);
+}
+.dihat-new .sx-chip:hover {
+  border-color: var(--sx-ink-2);
+}
+.dihat-new .sx-chip:active {
+  transform: scale(0.96);
+}
+.dihat-new .sx-chip[aria-pressed="true"] {
+  background: var(--sx-ink);
+  border-color: var(--sx-ink);
+  color: var(--dn-bg);
+}
+
+/* ── Form field ──────────────────────────────────────────────────
+   A visible label that sits inside the box and floats up once the
+   field has a value — so a field is never a placeholder-only guess,
+   and a filled field still says what it is. */
+.dihat-new .sx-field {
+  position: relative;
+}
+.dihat-new .sx-field input,
+.dihat-new .sx-field select,
+.dihat-new .sx-field textarea {
+  width: 100%;
+  min-height: 54px;
+  padding: 1.35rem 0.9rem 0.45rem;
+  border: 1px solid var(--sx-line-strong);
+  border-radius: var(--sx-r);
+  background: var(--sx-card-hi);
+  color: var(--sx-ink);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-base);
+  line-height: 1.3;
+  outline: none;
+  transition: border-color var(--sx-fast) ease, box-shadow var(--sx-base) var(--sx-ease);
+}
+.dihat-new .sx-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.dihat-new .sx-field label {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: calc(100% - 1.8rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sx-ink-3);
+  font-size: var(--dn-fs-base);
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform var(--sx-base) var(--sx-ease), color var(--sx-fast) ease;
+}
+.dihat-new .sx-field textarea ~ label {
+  top: 1.7rem;
+}
+.dihat-new .sx-field input:focus ~ label,
+.dihat-new .sx-field input:not(:placeholder-shown) ~ label,
+.dihat-new .sx-field select ~ label,
+.dihat-new .sx-field textarea:focus ~ label,
+.dihat-new .sx-field textarea:not(:placeholder-shown) ~ label {
+  transform: translateY(-1.32rem) scale(0.78);
+}
+.dihat-new .sx-field input:focus,
+.dihat-new .sx-field select:focus,
+.dihat-new .sx-field textarea:focus {
+  border-color: var(--sx-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dn-gold) 30%, transparent);
+}
+.dihat-new .sx-field input:focus ~ label {
+  color: #6b5018;
+}
+.dihat-new .sx-field.is-invalid input,
+.dihat-new .sx-field.is-invalid select {
+  border-color: var(--sx-bad);
+}
+.dihat-new .sx-field-msg {
+  margin: 0.35rem 0.2rem 0;
+  font-size: var(--dn-fs-xs);
+  line-height: 1.4;
+  color: var(--sx-bad);
+}
+
+/* ── Motion helpers ──────────────────────────────────────────── */
+@keyframes sx-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes sx-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.dihat-new .sx-shake {
+  animation: sx-shake 0.42s var(--sx-ease);
+}
+
+/* Draws a check mark: set pathLength="1" on the path */
+@keyframes sx-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.dihat-new .sx-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sx-draw 0.5s 0.1s var(--sx-ease) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .sx-shake,
+  .dihat-new .sx-spin {
+    animation: none;
+  }
+  .dihat-new .sx-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .dihat-new .sx-btn,
+  .dihat-new .sx-chip,
+  .dihat-new .sx-field label {
+    transition: none;
+  }
+}
+
+/* ── Floating cart ───────────────────────────────────────────────
+   The header is not sticky, so once a shopper has scrolled down to the
+   products the bag icon is out of sight. This pill takes its place: it
+   appears when the header icon leaves the screen and the cart has
+   something in it, and it is where the jar flies to (`flyToCart`).
+   It stays mounted (only fades) so its position is always measurable. */
+.dihat-new .sx-fcart {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 48px;
+  padding: 0 1.1rem 0 0.9rem;
+  border-radius: 999px;
+  background: var(--dn-olive);
+  color: var(--sx-on-action, #f8f2e7);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 14px 34px -10px rgb(42 33 24 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.08) inset;
+  transform: translate(-50%, 0);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sx-base) var(--sx-ease), visibility 0s linear var(--sx-base),
+    background-color var(--sx-fast) ease;
+}
+.dihat-new .sx-fcart.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.dihat-new .sx-fcart:hover {
+  background: #484b17;
+}
+.dihat-new .sx-fcart-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--dn-gold);
+  color: #2a2118;
+  font-size: var(--dn-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.dihat-new .sx-fcart-go {
+  opacity: 0.85;
+}

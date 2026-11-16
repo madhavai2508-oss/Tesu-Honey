@@ -1,0 +1,555 @@
+/* ─────────────────────────────────────────────────────────────
+   CATALOG — "Our honeys": twelve single-jar product cards
+   ─────────────────────────────────────────────────────────────
+   Markup: `HoneyGiftSection` (section, filter, rows) and
+   `HoneyProductCard` (one card). Foundation tokens, buttons, stepper and
+   badges come from `shop.css`; this file is only the catalog layout.
+
+   Desktop: four cards a row, one row per jar size.
+   Tablet : two across.
+   Phone  : cards turn sideways — photo left, details right — so twelve
+            of them stay scannable instead of a twelve-screen scroll.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new .sx-catalog {
+  background: var(--dn-bg);
+  padding-block: clamp(2.5rem, 2rem + 4vw, 5.5rem);
+  scroll-margin-top: calc(var(--dn-header-h) + 12px);
+}
+.dihat-new .sx-catalog-wrap {
+  width: var(--dn-wrap);
+  margin-inline: auto;
+}
+
+/* ── Head: title + filter ─────────────────────────────────────── */
+.dihat-new .sx-catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+.dihat-new .sx-catalog-title {
+  margin: 0;
+  font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+  line-height: 1.05;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .sx-catalog-sub {
+  max-width: 34rem;
+  margin: 0.7rem 0 0;
+  font-size: var(--dn-fs-base);
+  line-height: 1.55;
+  color: var(--sx-ink-2);
+}
+.dihat-new .sx-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ── Shipping note ────────────────────────────────────────────── */
+.dihat-new .sx-ship {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r);
+}
+.dihat-new .sx-ship-label {
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+.dihat-new .sx-ship-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Rows ─────────────────────────────────────────────────────── */
+.dihat-new .sx-row {
+  margin-top: clamp(1.75rem, 3vw, 3rem);
+}
+.dihat-new .sx-row-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .sx-row-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--sx-line);
+}
+
+.dihat-new .sx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+@media (min-width: 640px) {
+  .dihat-new .sx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+@media (min-width: 1024px) {
+  .dihat-new .sx-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+/* ── Card ─────────────────────────────────────────────────────── */
+.dihat-new .sx-pcard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+  transition: transform var(--sx-base) var(--sx-ease), box-shadow var(--sx-base) var(--sx-ease),
+    border-color var(--sx-base) ease;
+}
+.dihat-new .sx-pcard:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sx-shadow-hi);
+  border-color: var(--sx-line-strong);
+}
+
+.dihat-new .sx-pcard-art {
+  position: relative;
+  aspect-ratio: 5 / 4.4;
+  background:
+    radial-gradient(90% 70% at 40% 100%, rgb(200 162 75 / 0.2), transparent 70%),
+    linear-gradient(#f8f0e3, #f1e5d2);
+}
+.dihat-new .sx-pcard-off {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+}
+.dihat-new .sx-pcard-stage {
+  position: absolute;
+  inset: 12% 5% 0 5%;
+}
+.dihat-new .sx-pcard-jar {
+  position: absolute;
+  left: 2%;
+  bottom: 0;
+  width: 64%;
+  height: 92%;
+  transition: transform 520ms var(--sx-ease);
+  transform-origin: 50% 100%;
+}
+.dihat-new .sx-pcard-flower {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transition: transform 640ms var(--sx-ease);
+}
+.dihat-new .sx-pcard:hover .sx-pcard-jar {
+  transform: translateY(-4px) scale(1.04) rotate(-1.2deg);
+}
+.dihat-new .sx-pcard:hover .sx-pcard-flower {
+  transform: rotate(3.5deg);
+}
+
+.dihat-new .sx-pcard-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem 1.1rem 1.1rem;
+}
+.dihat-new .sx-pcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.dihat-new .sx-pcard-name {
+  margin: 0;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .sx-pcard-desc {
+  margin: 0.4rem 0 0;
+  font-size: var(--dn-fs-sm);
+  line-height: 1.5;
+  color: var(--sx-ink-2);
+}
+
+/* Price: the selling price is the loudest thing; the old price is quiet */
+.dihat-new .sx-pcard-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  margin: 0.85rem 0 0;
+}
+.dihat-new .sx-price-now {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--sx-ink);
+}
+.dihat-new .sx-price-was {
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink-3);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.dihat-new .sx-price-unit {
+  flex-basis: 100%;
+  font-size: var(--dn-fs-xs);
+  color: var(--sx-ink-3);
+}
+
+.dihat-new .sx-pcard-buy {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.dihat-new .sx-pcard-soon {
+  margin: 0;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink-3);
+}
+
+/* ── Buy control ──────────────────────────────────────────────────
+   Add to cart, then a quantity stepper in the same place. Both are 44px
+   tall so the card does not change height when one replaces the other. */
+.dihat-new .sx-qtybar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: var(--sx-r);
+  background: var(--sx-action);
+  color: var(--sx-on-action);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 6px 16px -8px rgb(52 54 14 / 0.7);
+  animation: sx-pop-in var(--sx-base) var(--sx-ease);
+}
+.dihat-new .sx-qtybar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--dn-font-ui);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--sx-fast) ease, transform var(--sx-fast) var(--sx-ease);
+}
+.dihat-new .sx-qtybar button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.14);
+}
+.dihat-new .sx-qtybar button:active:not(:disabled) {
+  transform: scale(0.88);
+}
+.dihat-new .sx-qtybar button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.dihat-new .sx-qtybar-num {
+  min-width: 2ch;
+  text-align: center;
+  font-size: var(--dn-fs-base);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: sx-tick var(--sx-base) var(--sx-ease);
+}
+@keyframes sx-tick {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ── Phone: photo left, details right ─────────────────────────── */
+@media (max-width: 639px) {
+  .dihat-new .sx-pcard {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+  }
+  .dihat-new .sx-pcard:hover {
+    transform: none;
+  }
+  .dihat-new .sx-pcard-art {
+    aspect-ratio: auto;
+    min-height: 100%;
+    border-right: 1px solid var(--sx-line);
+  }
+  .dihat-new .sx-pcard-stage {
+    inset: 14% 4% 0 4%;
+  }
+  .dihat-new .sx-pcard-jar {
+    left: 0;
+    width: 82%;
+    height: 78%;
+  }
+  .dihat-new .sx-pcard-flower {
+    width: 34%;
+    height: 80%;
+  }
+  .dihat-new .sx-pcard-body {
+    padding: 0.9rem 0.9rem 1rem;
+  }
+  .dihat-new .sx-pcard-head {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .sx-pcard,
+  .dihat-new .sx-pcard-jar,
+  .dihat-new .sx-pcard-flower {
+    transition: none;
+  }
+  .dihat-new .sx-pcard:hover,
+  .dihat-new .sx-pcard:hover .sx-pcard-jar,
+  .dihat-new .sx-pcard:hover .sx-pcard-flower {
+    transform: none;
+  }
+  .dihat-new .sx-qtybar,
+  .dihat-new .sx-qtybar-num {
+    animation: none;
+  }
+}
+
+/* The card's name is a link to the honey's page: looks like the title until hovered */
+.dihat-new .sx-pcard-link {
+  color: inherit;
+  text-decoration: none;
+}
+.dihat-new .sx-pcard-link:hover,
+.dihat-new .sx-pcard-link:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--dn-gold);
+  text-underline-offset: 4px;
+}
+
+/* ── Shop page heading ────────────────────────────────────────── */
+.dihat-new .sx-shophead {
+  background: var(--dn-bg);
+  padding-top: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+}
+.dihat-new .sx-shophead-eyebrow {
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7a5c18;
+}
+.dihat-new .sx-shophead-title {
+  margin-top: 0.6rem;
+  font-size: var(--dn-text-h1);
+  line-height: 1.05;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+.dihat-new .sx-shophead-sub {
+  margin-top: 1rem;
+  max-width: 60ch;
+  font-size: var(--dn-fs-lg);
+  line-height: 1.65;
+  color: var(--dn-ink-muted);
+}
+.dihat-new .sx-shophead-nav {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 0.5rem;
+}
+.dihat-new .sx-shophead-nav a {
+  padding-block: 0.35rem;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--dn-olive);
+  border-bottom: 1px solid color-mix(in srgb, var(--dn-olive) 35%, transparent);
+}
+.dihat-new .sx-shophead-nav a:hover {
+  border-bottom-color: var(--dn-olive);
+}
+
+/* ── Home: the honeys, described (no cart) ────────────────────── */
+.dihat-new .hs-grid {
+  margin-top: 2.2rem;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .dihat-new .hs-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1100px) {
+  .dihat-new .hs-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.dihat-new .hs-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--dn-divider);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.38);
+}
+.dihat-new .hs-art {
+  position: relative;
+  height: clamp(220px, 17vw, 260px);
+  background: color-mix(in srgb, var(--hs-c) 14%, #fbf8ef);
+}
+.dihat-new .hs-flower {
+  position: absolute;
+  left: 8%;
+  bottom: 0;
+  width: 34%;
+  height: 78%;
+}
+.dihat-new .hs-jar {
+  position: absolute;
+  right: 12%;
+  bottom: 6%;
+  width: 46%;
+  height: 86%;
+}
+.dihat-new .hs-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.2rem 1.2rem 1.4rem;
+}
+.dihat-new .hs-name {
+  font-family: var(--dn-font-brand);
+  font-size: var(--dn-text-h4);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .hs-name a:hover { color: var(--dn-olive-soft); }
+.dihat-new .hs-taste {
+  font-size: var(--dn-fs-md);
+  font-weight: 500;
+  color: var(--dn-olive-soft);
+}
+.dihat-new .hs-facts {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--dn-divider);
+}
+.dihat-new .hs-facts dt {
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dn-ink-muted);
+}
+.dihat-new .hs-facts dd {
+  margin-top: 2px;
+  font-size: var(--dn-fs-sm);
+  line-height: 1.5;
+  color: var(--dn-ink);
+}
+.dihat-new .hs-actions {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.dihat-new .hs-shop {
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--dn-olive);
+}
+.dihat-new .hs-shop:hover { text-decoration: underline; }
+
+/* On the merged Our honey page the honeys follow the page's own heading, so the section needs less air above. */
+.dihat-new .hs--bare {
+  padding-top: clamp(1rem, 0.5rem + 2vw, 2rem);
+}
+.dihat-new .hs-guide {
+  padding-top: clamp(2rem, 1.5rem + 3vw, 4rem);
+}
+
+/* The merged Our honey page runs the full content width: heading left, honeys across, guide as a grid. */
+.dihat-new .hs-head,
+.dihat-new .hs-guide {
+  width: var(--dn-wrap);
+  margin-inline: auto;
+}
+.dihat-new .hs-head .gd-lead,
+.dihat-new .hs-guide .gd-lead {
+  max-width: 62ch;
+}
+.dihat-new .hs-guide .gd-list {
+  margin-top: 1.6rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+
+/* Shop heading: words on the left, the four jars on the right (stacked on a phone). */
+.dihat-new .sx-shophead-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .dihat-new .sx-shophead-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 4vw, 5rem);
+  }
+}
+.dihat-new .sx-shophead-art {
+  position: relative;
+  isolation: isolate;
+}
+/* A soft warm glow behind the jars, so they sit on the page rather than float on it. */
+.dihat-new .sx-shophead-art::before {
+  content: "";
+  position: absolute;
+  inset: 8% 4% 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dn-gold) 30%, transparent), transparent 72%);
+}
+.dihat-new .sx-shophead-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 26px 26px rgb(42 33 24 / 0.2));
+}
+

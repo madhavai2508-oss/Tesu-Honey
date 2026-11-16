@@ -1,0 +1,410 @@
+/* ─────────────────────────────────────────────────────────────
+   INFO PAGES — /faq, /shipping-returns, /terms, /privacy, /contact
+   Ek hi editorial column, page ke #F4EADE pe. Koi bada card nahi —
+   sirf patli lakeerein, jaise footer.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new .dn-info {
+  background: var(--dn-bg);
+  color: var(--dn-ink);
+  padding: clamp(40px, 6vw, 96px) 16px clamp(48px, 6vw, 96px);
+}
+
+.dihat-new .dn-info__head,
+.dihat-new .dn-info__body,
+.dihat-new .dn-info__help {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.dihat-new .dn-info__eyebrow {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dn-ink-muted);
+}
+
+.dihat-new .dn-info__title {
+  margin-top: 14px;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h1);
+  font-weight: 500;
+  line-height: 1.04;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+
+.dihat-new .dn-info__rule {
+  display: block;
+  width: 44px;
+  height: 1px;
+  margin: clamp(18px, 2vw, 28px) 0;
+  background: var(--dn-olive-soft);
+}
+
+.dihat-new .dn-info__intro {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-lg);
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--dn-ink-muted);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.dihat-new .dn-info__updated {
+  margin-top: 12px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-xs);
+  /* `--dn-ink-faint` is a 12% tint for borders; as text it was invisible (1.25:1) */
+  color: #75675b;
+}
+
+.dihat-new .dn-info__body {
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+/* ── Prose ── */
+
+.dihat-new .dn-info__prose {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-base);
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--dn-ink-soft);
+}
+
+.dihat-new .dn-info__prose > * + * {
+  margin-top: 0.85em;
+}
+
+.dihat-new .dn-info__prose ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.dihat-new .dn-info__prose li + li {
+  margin-top: 0.35em;
+}
+
+.dihat-new .dn-info__prose li::marker {
+  color: var(--dn-olive-soft);
+}
+
+.dihat-new .dn-info__prose strong {
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+
+.dihat-new .dn-info__prose a,
+.dihat-new .dn-info__toc a {
+  color: var(--dn-hero-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--dn-hero-ink) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.dihat-new .dn-info__prose a:hover,
+.dihat-new .dn-info__toc a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ── Policy sections ── */
+
+.dihat-new .dn-info__toc {
+  padding: 20px 0;
+  border-block: 1px solid var(--dn-divider);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+}
+
+.dihat-new .dn-info__toc ol {
+  columns: 2;
+  column-gap: 32px;
+  list-style: decimal-leading-zero;
+  padding-left: 2em;
+  color: var(--dn-ink-faint);
+}
+
+.dihat-new .dn-info__toc li {
+  break-inside: avoid;
+  padding: 3px 0;
+}
+
+.dihat-new .dn-info__section {
+  padding-top: clamp(30px, 3.4vw, 46px);
+  scroll-margin-top: 96px;
+}
+
+.dihat-new .dn-info__h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 12px;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h3);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--dn-hero-ink);
+}
+
+.dihat-new .dn-info__num {
+  font-style: italic;
+  font-size: 0.75em;
+  color: var(--dn-olive-soft);
+}
+
+/* ── FAQ ── */
+
+.dihat-new .dn-faq__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dihat-new .dn-faq__chip {
+  padding: 7px 16px;
+  border: 1px solid var(--dn-border);
+  border-radius: 999px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  color: var(--dn-hero-ink);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.dihat-new .dn-faq__chip:hover {
+  background: color-mix(in srgb, var(--dn-olive) 7%, transparent);
+  border-color: var(--dn-border-strong);
+}
+
+.dihat-new .dn-faq__group {
+  padding-top: clamp(36px, 4vw, 56px);
+  scroll-margin-top: 96px;
+}
+
+.dihat-new .dn-faq__group-title {
+  margin-bottom: 8px;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h3);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--dn-olive-soft);
+}
+
+.dihat-new .dn-faq__item {
+  border-bottom: 1px solid var(--dn-divider);
+}
+
+.dihat-new .dn-faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dn-hero-ink);
+}
+
+.dihat-new .dn-faq__q::-webkit-details-marker {
+  display: none;
+}
+
+.dihat-new .dn-faq__q:focus-visible {
+  outline: 2px solid var(--dn-olive-soft);
+  outline-offset: 4px;
+}
+
+/* Plus jo khulne pe minus ban jaata hai */
+.dihat-new .dn-faq__icon {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.dihat-new .dn-faq__icon::before,
+.dihat-new .dn-faq__icon::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.25s ease;
+}
+
+.dihat-new .dn-faq__icon::after {
+  transform: rotate(90deg);
+}
+
+.dihat-new .dn-faq__item[open] .dn-faq__icon::after {
+  transform: rotate(0deg);
+}
+
+.dihat-new .dn-faq__a {
+  padding: 0 34px 22px 0;
+}
+
+/* ── Contact ── */
+
+.dihat-new .dn-contact__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--dn-divider);
+  border: 1px solid var(--dn-divider);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dihat-new .dn-contact__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(22px, 2.4vw, 32px);
+  background: var(--dn-bg);
+}
+
+.dihat-new .dn-contact__card svg {
+  width: 22px;
+  height: 22px;
+  color: var(--dn-olive-soft);
+}
+
+.dihat-new .dn-contact__label {
+  margin-top: 6px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dn-ink-muted);
+}
+
+.dihat-new .dn-contact__value {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dn-hero-ink);
+  overflow-wrap: anywhere;
+}
+
+.dihat-new a.dn-contact__value:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dihat-new .dn-contact__note {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--dn-ink-muted);
+}
+
+.dihat-new .dn-contact__note a {
+  color: var(--dn-hero-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dihat-new .dn-contact__topics {
+  margin-top: clamp(36px, 4vw, 56px);
+}
+
+/* ── Help strip (har page ke neeche) ── */
+
+.dihat-new .dn-info__help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: clamp(48px, 6vw, 88px);
+  padding: clamp(22px, 2.6vw, 34px);
+  border-radius: 6px;
+  background: var(--dn-olive);
+  color: #f4eade;
+}
+
+.dihat-new .dn-info__help-title {
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h3);
+  font-weight: 500;
+}
+
+.dihat-new .dn-info__help-copy {
+  margin-top: 2px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-base);
+  opacity: 0.8;
+}
+
+.dihat-new .dn-info__help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dihat-new .dn-info__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 4px;
+  background: #f4eade;
+  color: var(--dn-olive);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+.dihat-new .dn-info__btn:hover {
+  opacity: 0.88;
+}
+
+.dihat-new .dn-info__btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.dihat-new .dn-info__btn--ghost {
+  background: transparent;
+  color: #f4eade;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #f4eade 45%, transparent);
+}
+
+@media (max-width: 640px) {
+  .dihat-new .dn-info__toc ol {
+    columns: 1;
+  }
+
+  .dihat-new .dn-contact__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dihat-new .dn-info__help-actions,
+  .dihat-new .dn-info__btn {
+    width: 100%;
+  }
+
+  .dihat-new .dn-info__btn {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .dn-faq__icon::before,
+  .dihat-new .dn-faq__icon::after {
+    transition: none;
+  }
+}

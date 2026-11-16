@@ -1,0 +1,138 @@
+/* ─────────────────────────────────────────────────────────────
+   GIFT BOX — shared by the corporate-gifting pop-up (`gifting-popup.css`)
+   and the shop's gift-pack dialog (`gifts.css`).
+   Markup: `gifting/components/form/GiftBox.tsx`. No variables needed from
+   the parent: the spring/ease fall back to their own values.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── The box ──────────────────────────────────────────────────── */
+.gs-box {
+  position: relative;
+}
+.gs-box__tray {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgb(200 162 75 / 0.85);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f1e6d3, #e1ccaa);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.65),
+    inset 0 -14px 22px rgb(90 64 56 / 0.16),
+    0 24px 36px -16px rgb(0 0 0 / 0.65);
+}
+/* a thin gold rule inside the rim, like a tray's edge */
+.gs-box__tray::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(200 162 75 / 0.5);
+  border-radius: 15px;
+  pointer-events: none;
+}
+.gs-slot {
+  position: relative;
+  aspect-ratio: 1 / 0.9;
+  border-radius: 13px;
+  background: rgb(255 253 249 / 0.5);
+  box-shadow: inset 0 3px 8px rgb(90 64 56 / 0.14);
+}
+.gs-slot__jar {
+  position: absolute;
+  inset: 8% 6% 4%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  object-position: center bottom;
+  /* empty compartment: the jar is only a ghost of itself */
+  opacity: 0.14;
+  filter: grayscale(1) brightness(1.15);
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+.gs-slot.is-on .gs-slot__jar {
+  opacity: 1;
+  filter: drop-shadow(0 10px 8px rgb(60 40 20 / 0.35));
+  animation: gs-drop 0.7s var(--gs-spring, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+}
+@keyframes gs-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-56px) scale(0.84) rotate(-5deg);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+/* The ribbon tied round the box once the request is in */
+.gs-box__ribbon {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.gs-box__ribbon span {
+  position: absolute;
+  background: linear-gradient(90deg, #a9822f, #e6c56a 50%, #a9822f);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  transition: transform 0.8s var(--gs-ease, cubic-bezier(0.2, 0.7, 0.2, 1)) 0.25s;
+}
+.gs-box__ribbon span:first-child {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 14px;
+  margin-top: -7px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.gs-box__ribbon span:last-child {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 14px;
+  margin-left: -7px;
+  background: linear-gradient(180deg, #a9822f, #e6c56a 50%, #a9822f);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.gs-box.is-sealed .gs-box__ribbon span {
+  transform: none;
+}
+
+/* The compact box: one row of four, for the strip under the header */
+.gs-box--compact {
+  width: 132px;
+  flex: none;
+}
+.gs-box--compact .gs-box__tray {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 5px;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -6px 10px rgb(90 64 56 / 0.14);
+}
+.gs-box--compact .gs-box__tray::before {
+  display: none;
+}
+.gs-box--compact .gs-slot {
+  aspect-ratio: 1 / 1.35;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.gs-box--compact .gs-slot__jar {
+  inset: 4% 0 0;
+  width: 100%;
+  height: 96%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-slot.is-on .gs-slot__jar {
+    animation: none;
+  }
+  .gs-slot__jar,
+  .gs-box__ribbon span {
+    transition: none;
+  }
+}

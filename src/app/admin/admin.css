@@ -1,0 +1,284 @@
+/* ─────────────────────────────────────────────────────────────
+   DIHAT ADMIN — TYPE & DENSITY LAYER
+   ─────────────────────────────────────────────────────────────
+   Everything is scoped inside `.dihat-admin` (layout.tsx puts the class
+   on the wrapper), so the storefront's own tokens are left exactly as
+   they were.
+
+   NO COLOUR IS CHANGED HERE. The gold accent, the white card, the light
+   grey background — all of them are the same `globals.css` tokens as
+   before (--brand, --paper, --brand-tint). This file only does TYPE,
+   SPACING and SURFACE.
+
+   WHAT CHANGED, AND WHY:
+
+   1. FONT. The storefront runs on Poppins Light (300) at a line-height
+      of 1.8. That is a scale built for marketing copy: long, airy,
+      light. Applied to the admin it doubled the height of every table
+      row and left the numbers looking thin. The admin now uses General
+      Sans (400/500/600 — three real weights, the brand's own UI face)
+      with Fraunces, the brand display face, for page titles.
+
+   2. SIZE. The entire portal previously ran on two sizes: body-sm
+      (15.3px) and h4 (20.4px). "Today's orders" and its 0 therefore
+      looked nearly identical — there was no hierarchy at all. The scale
+      now runs from 11px to 28px.
+
+   3. DENSITY. Line-height 1.8 → 1.45 for data and 1.15 for numbers.
+      More rows fit on a screen, and each row is read at a glance.
+
+   Sizes are in `rem` because `html` is set to 17px (globals.css) —
+   writing px would ignore browser zoom and the reader's own font-size
+   setting. The true pixel value is noted in a comment beside each.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-admin {
+  /* ---- Fonts ---------------------------------------------------- */
+  --ad-font-ui: var(--font-general-sans), ui-sans-serif, system-ui, sans-serif;
+  --ad-font-display: var(--font-fraunces), Georgia, serif;
+
+  /* ---- Type scale (17px base) ----------------------------------- */
+  --ad-fs-2xs: 0.647rem; /* 11px — badge, tiny meta */
+  --ad-fs-xs: 0.706rem; /* 12px — table headers, uppercase labels */
+  --ad-fs-sm: 0.765rem; /* 13px — hints, secondary meta */
+  --ad-fs-md: 0.824rem; /* 14px — table cells, dense body */
+  --ad-fs-base: 0.882rem; /* 15px — default UI text */
+  --ad-fs-lg: 1.059rem; /* 18px — card / section headings */
+  --ad-fs-xl: 1.294rem; /* 22px — big numbers in cards */
+  --ad-fs-2xl: 1.647rem; /* 28px — page title, stat value */
+
+  /* ---- Ink levels — opacities of --ink, never a new colour ------- */
+  --ad-ink: var(--ink);
+  --ad-ink-muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  --ad-ink-faint: color-mix(in srgb, var(--ink) 45%, transparent);
+
+  /* ---- Surfaces & lines ----------------------------------------- */
+  --ad-canvas: var(--brand-tint);
+  --ad-surface: var(--paper);
+  --ad-line: color-mix(in srgb, var(--ink) 9%, transparent);
+  --ad-line-strong: color-mix(in srgb, var(--ink) 16%, transparent);
+
+  /* A faint ink wash for hover — gold is never used on hover, or it
+     collides with the active nav item. */
+  --ad-hover: color-mix(in srgb, var(--ink) 4%, transparent);
+
+  --ad-radius: 10px;
+  --ad-radius-sm: 7px;
+
+  /* Very light shadows. The card is not meant to lift off the page,
+     only to separate from the background — and the border already does
+     most of that. */
+  --ad-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent);
+  --ad-shadow-lifted:
+    0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 12px 28px -18px color-mix(in srgb, var(--ink) 30%, transparent);
+
+  font-family: var(--ad-font-ui);
+  font-size: var(--ad-fs-base);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ad-ink);
+  letter-spacing: -0.003em;
+
+  /* Tabular figures everywhere — otherwise digits shift about within a
+     column and ₹1,240 will not line up above ₹980. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* globals.css gives every h1–h6 Poppins Medium at line-height 1.4. That
+   has to be reset inside the admin, or both the heading face and its
+   leading revert to the marketing scale. */
+.dihat-admin :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--ad-font-ui);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+
+/* ---- Text roles ------------------------------------------------- */
+
+/* The page name. This is the only place the brand's display face
+   appears — enough to make the admin feel like Dihat. Data is never set
+   in a serif. */
+.ad-title {
+  font-family: var(--ad-font-display);
+  font-size: var(--ad-fs-2xl);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.ad-h2 {
+  font-size: var(--ad-fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+/* Small uppercase label — stat cards, table headers, form groups. The
+   tracking matters: caps set tight read as one clump. */
+.ad-label {
+  font-size: var(--ad-fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ad-ink-muted);
+}
+
+.ad-meta {
+  font-size: var(--ad-fs-sm);
+  line-height: 1.5;
+  color: var(--ad-ink-muted);
+}
+
+.ad-faint {
+  color: var(--ad-ink-faint);
+}
+
+/* Large numbers — the dashboard stats. Leading is pulled in so the
+   number reads as one block with its label. */
+.ad-num {
+  font-size: var(--ad-fs-2xl);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-num-sm {
+  font-size: var(--ad-fs-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Surfaces ---------------------------------------------------- */
+
+.ad-card {
+  background: var(--ad-surface);
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-radius);
+  box-shadow: var(--ad-shadow);
+}
+
+/* ---- Table ------------------------------------------------------- */
+
+.ad-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--ad-fs-md);
+}
+
+.ad-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ad-surface);
+  border-bottom: 1px solid var(--ad-line-strong);
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  white-space: nowrap;
+  font-size: var(--ad-fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ad-ink-muted);
+}
+
+.ad-table tbody td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--ad-line);
+  vertical-align: middle;
+}
+
+.ad-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ad-table tbody tr {
+  transition: background-color 140ms ease-out;
+}
+
+.ad-table tbody tr:hover {
+  background: var(--ad-hover);
+}
+
+/* Money, quantity, dates — all to the right. The eye runs down a single
+   edge and the totals compare themselves. */
+.ad-table .ad-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Buttons ----------------------------------------------------- */
+
+/*
+   The shared <Button> belongs to the storefront: `size="brand"` carries
+   1.2em × 2.004em of padding at 17px, which comes out around 60px tall.
+   That is a hero CTA's measure ("Shop the honey"), and in the admin the
+   same button stood twice the height of the 40px search box beside it
+   (see the old login screenshot, where "Sign in" dominates the card).
+
+   The component itself is left alone — it is correct on the storefront.
+   Only inside the admin is it sized like a control: 40px, matching the
+   inputs and selects. The variant keeps its own colour, so the gold is
+   untouched.
+*/
+.dihat-admin [data-slot="button"] {
+  height: 40px;
+  padding-block: 0;
+  padding-inline: 0.95rem;
+  font-size: var(--ad-fs-md);
+  line-height: 1;
+  letter-spacing: 0;
+  border-radius: var(--ad-radius-sm);
+}
+
+/* ---- Skeleton ---------------------------------------------------- */
+
+/* The shape of a row before its data arrives. Better than an empty card
+   or a lone "Loading…": the layout claims its space up front, so nothing
+   jumps when the data lands. */
+.ad-skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink) 6%, transparent) 25%,
+    color-mix(in srgb, var(--ink) 11%, transparent) 50%,
+    color-mix(in srgb, var(--ink) 6%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: ad-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ad-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---- Focus ------------------------------------------------------- */
+
+/* One focus ring for the whole portal, drawn in the existing gold
+   accent — no new colour. */
+.dihat-admin :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: var(--ad-radius-sm);
+}
+
+/* ---- Motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-admin *,
+  .dihat-admin *::before,
+  .dihat-admin *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

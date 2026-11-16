@@ -1,0 +1,406 @@
+/* ─────────────────────────────────────────────────────────────
+   GIFT PACKS — the four box cards and the "choose your honeys" dialog
+   ─────────────────────────────────────────────────────────────
+   Markup: `GiftCollectionsSection`, `GiftPackCard`, `GiftPackDialog`.
+   The cards reuse the catalog card (`.sx-pcard`); this file is the dialog
+   and the few things a pack card needs on top.
+
+   The dialog is a small version of the corporate-gifting studio: on a
+   desktop the olive rail on the left shows the gift box filling up as the
+   buyer taps honeys; on a phone the same box folds into a strip on top.
+   The box itself (`.gs-box`) comes from `gift-box.css`.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Pack card extras ─────────────────────────────────────────── */
+.dihat-new .sx-pack-art {
+  position: absolute;
+  inset: 8% 6% 2%;
+}
+.dihat-new .sx-pack-grid {
+  margin-top: clamp(1.25rem, 2vw, 2rem);
+}
+.dihat-new .sx-pack-link {
+  font-weight: 600;
+  color: var(--sx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--sx-gold);
+}
+.dihat-new .sx-pack-link:hover {
+  text-decoration-color: var(--sx-ink);
+}
+/* Two buttons stacked: side by side, "Choose honeys" does not fit a narrow card */
+.dihat-new .sx-pack-buy {
+  display: grid;
+  gap: 0.5rem;
+}
+/* The description takes the spare height, so price and buttons line up across cards */
+.dihat-new .sx-pack-grid .sx-pcard-desc {
+  flex: 1;
+}
+.dihat-new .sx-pcard-price .sx-price-from {
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  color: var(--sx-ink-3);
+}
+
+/* ── Dialog shell ─────────────────────────────────────────────── */
+.dihat-new .sx-gd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(20 15 10 / 0.55);
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+  animation: sx-gd-fade 220ms ease both;
+}
+.dihat-new .sx-gd {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(880px, 100%);
+  margin: auto;
+  background: var(--sx-card-hi);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 40px 90px -30px rgb(12 8 4 / 0.7);
+  animation: sx-gd-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.dihat-new .sx-gd:focus {
+  outline: none;
+}
+.dihat-new .sx-gd button:focus-visible {
+  outline: 2px solid var(--sx-gold);
+  outline-offset: 2px;
+}
+.dihat-new .sx-gd-x {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--sx-ink-2);
+  background: color-mix(in srgb, var(--sx-ink) 6%, transparent);
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* On a phone the close button sits on the dark strip */
+@media (max-width: 779px) {
+  .dihat-new .sx-gd-x {
+    color: #f4eade;
+    background: rgb(255 255 255 / 0.16);
+  }
+  .dihat-new .sx-gd-x:hover {
+    background: rgb(255 255 255 / 0.26);
+  }
+}
+.dihat-new .sx-gd-x:hover {
+  background: color-mix(in srgb, var(--sx-ink) 12%, transparent);
+  transform: rotate(90deg);
+}
+
+/* ── Rail (desktop) and strip (phone): the live box ───────────── */
+.dihat-new .sx-gd-rail {
+  display: none;
+}
+.dihat-new .sx-gd-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 3.5rem 1rem 1.1rem;
+  background: linear-gradient(165deg, #3e4012, #25270a);
+  color: #f4eade;
+}
+.dihat-new .sx-gd-strip .gs-box {
+  flex: none;
+}
+.dihat-new .sx-gd-strip-text {
+  min-width: 0;
+}
+.dihat-new .sx-gd-count {
+  margin: 0;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: #ecd9a4;
+}
+.dihat-new .sx-gd-names {
+  margin: 0.2rem 0 0;
+  font-size: var(--dn-fs-xs);
+  line-height: 1.4;
+  color: rgb(244 234 222 / 0.78);
+}
+
+/* ── Main pane ────────────────────────────────────────────────── */
+.dihat-new .sx-gd-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.25rem 1.1rem 1.1rem;
+}
+.dihat-new .sx-gd-title {
+  margin: 0;
+  padding-right: 2.5rem;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .sx-gd-sub {
+  margin: 0.35rem 0 0;
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink-2);
+}
+.dihat-new .sx-gd-all {
+  align-self: flex-start;
+  margin-top: 1rem;
+  min-height: 36px;
+  padding: 0 0.9rem;
+  border: 1px dashed var(--sx-line-strong);
+  border-radius: 999px;
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  color: var(--sx-ink);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.dihat-new .sx-gd-all:hover {
+  background: color-mix(in srgb, var(--sx-ink) 6%, transparent);
+  border-color: var(--sx-ink-2);
+}
+.dihat-new .sx-gd-all[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--sx-action);
+  background: color-mix(in srgb, var(--sx-action) 10%, transparent);
+}
+.dihat-new .sx-gd-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── One honey ────────────────────────────────────────────────── */
+.dihat-new .sx-gd-honey {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.55rem 0.8rem 0.55rem 0.55rem;
+  text-align: left;
+  color: var(--sx-ink);
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r);
+  cursor: pointer;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 160ms ease,
+    box-shadow 220ms ease,
+    background-color 160ms ease;
+}
+.dihat-new .sx-gd-honey:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--sx-line-strong);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .sx-gd-honey:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.dihat-new .sx-gd-honey[aria-pressed="true"] {
+  border-color: var(--sx-action);
+  background: var(--sx-card-hi);
+  box-shadow: 0 0 0 1px var(--sx-action), var(--sx-shadow);
+}
+.dihat-new .sx-gd-honey:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dihat-new .sx-gd-jar {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: linear-gradient(#f8f0e3, #f1e5d2);
+}
+.dihat-new .sx-gd-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.dihat-new .sx-gd-name {
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.dihat-new .sx-gd-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-2);
+}
+.dihat-new .sx-gd-price s {
+  font-size: var(--dn-fs-xs);
+  color: var(--sx-ink-3);
+}
+.dihat-new .sx-gd-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  border: 1.5px solid var(--sx-line-strong);
+  border-radius: 50%;
+  color: transparent;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.dihat-new .sx-gd-honey[aria-pressed="true"] .sx-gd-tick {
+  border-color: var(--sx-action);
+  background: var(--sx-action);
+  color: var(--sx-on-action);
+  animation: sx-gd-tick 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Foot ─────────────────────────────────────────────────────── */
+.dihat-new .sx-gd-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+.dihat-new .sx-gd-foot .sx-qtybar {
+  flex: none;
+  width: 136px;
+}
+.dihat-new .sx-gd-foot .sx-btn {
+  flex: 1;
+}
+.dihat-new .sx-gd-hint {
+  margin: 0.7rem 0 0;
+  text-align: center;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-3);
+}
+
+@keyframes sx-gd-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sx-gd-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+@keyframes sx-gd-tick {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+@media (min-width: 520px) {
+  .dihat-new .sx-gd-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dihat-new .sx-gd-main {
+    padding: 1.6rem 1.6rem 1.4rem;
+  }
+}
+
+@media (min-width: 780px) {
+  .dihat-new .sx-gd {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .dihat-new .sx-gd-strip {
+    display: none;
+  }
+  .dihat-new .sx-gd-rail {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 2.2rem 1.6rem;
+    color: #f4eade;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgb(200 162 75 / 0.22), transparent 70%),
+      linear-gradient(165deg, #3e4012, #25270a);
+  }
+  .dihat-new .sx-gd-eyebrow {
+    margin: 0;
+    font-size: var(--dn-fs-2xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(244 234 222 / 0.7);
+  }
+  .dihat-new .sx-gd-main {
+    padding: 2rem 2rem 1.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .sx-gd-backdrop,
+  .dihat-new .sx-gd,
+  .dihat-new .sx-gd-honey[aria-pressed="true"] .sx-gd-tick {
+    animation: none;
+  }
+  .dihat-new .sx-gd-honey,
+  .dihat-new .sx-gd-x {
+    transition: none;
+  }
+  .dihat-new .sx-gd-honey:hover:not(:disabled),
+  .dihat-new .sx-gd-x:hover {
+    transform: none;
+  }
+}
+
+/* ── Sold-out box ─────────────────────────────────────────────── */
+.dihat-new .sx-pcard--soldout:hover {
+  transform: none;
+  box-shadow: var(--sx-shadow);
+  border-color: var(--sx-line);
+}
+.dihat-new .sx-pcard--soldout .sx-pack-art {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.dihat-new .sx-pack-sold {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--sx-ink);
+  color: #f8f2e7;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* On a phone the photo column is narrow: the label goes under the box, not over "1 jar" */
+@media (max-width: 639px) {
+  .dihat-new .sx-pack-sold {
+    top: auto;
+    right: 50%;
+    bottom: 0.6rem;
+    transform: translateX(50%);
+    white-space: nowrap;
+  }
+}

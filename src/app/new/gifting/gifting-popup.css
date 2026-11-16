@@ -1,0 +1,853 @@
+/* ─────────────────────────────────────────────────────────────
+   "PLAN MY CORPORATE GIFT" — the gift studio
+   ─────────────────────────────────────────────────────────────
+   The pop-up, redesigned around one idea: the visitor FILLS A GIFT BOX.
+
+   - On a desktop the pop-up is two panes. The olive rail on the left holds
+     the box (four compartments, one per honey) and the plan so far; it
+     changes as the visitor answers. The right pane holds the questions.
+   - The questions are not lists of pills any more. Step 1 is a builder
+     (tap the honey jars), the quantity is a scale, the delivery date has
+     quick picks, and the experience choices are icon cards.
+   - On a phone the rail folds into a strip under the header (the same box,
+     small), so the box is never out of sight.
+
+   Loaded after `gifting-form.css` and overriding it where it must. The
+   boldness is spent in ONE place — the box in the rail. Everything else is
+   quiet: ivory cards, olive for "chosen", gold only as a ring or a tick.
+   ───────────────────────────────────────────────────────────── */
+
+.dg-form.gs {
+  --gs-olive: #34360e;
+  --gs-olive-deep: #25270a;
+  --gs-gold: #c8a24b;
+  --gs-gold-deep: #a9822f;
+  --gs-card: #fffdf9;
+  --gs-line: color-mix(in srgb, var(--dn-ink) 14%, transparent);
+  --gs-line-strong: color-mix(in srgb, var(--dn-ink) 30%, transparent);
+  --gs-muted: #5c4d3f;
+  --gs-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --gs-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ── Shell ────────────────────────────────────────────────────── */
+.gs-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--dn-bg);
+}
+.gs-rail {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .dg-form.gs {
+    --dg-form-pad: 2.25rem;
+
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    width: min(1060px, calc(100vw - 48px));
+    height: min(690px, 92vh);
+    max-height: none;
+    border-radius: 26px;
+  }
+
+  .gs-rail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 26px 24px 20px;
+    overflow: hidden;
+    color: #f4eade;
+    background:
+      radial-gradient(120% 60% at 25% -8%, rgb(200 162 75 / 0.34), transparent 62%),
+      linear-gradient(168deg, #3b3d11, #25270a 90%);
+  }
+  /* A faint honeycomb, so the rail is not a flat block of green */
+  .gs-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: radial-gradient(circle at 50% 50%, transparent 55%, #fff 56%, #fff 60%, transparent 61%);
+    background-size: 28px 32px;
+    mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  }
+  .gs-rail > * {
+    position: relative;
+    z-index: 1;
+  }
+  .gs-strip {
+    display: none !important;
+  }
+}
+
+.gs-rail__eyebrow {
+  margin: 0;
+  font-family: var(--dn-font-brand);
+  font-size: 1.65rem;
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.1;
+  color: #f4eade;
+}
+.gs-rail__now {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ecd9a4;
+  animation: gs-swap 0.35s var(--gs-ease);
+}
+.gs-rail__foot {
+  margin: auto 0 0;
+  font-size: var(--dn-fs-xs);
+  line-height: 1.5;
+  color: rgb(244 234 222 / 0.72);
+}
+.gs-rail__foot a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── The plan so far (rail) ───────────────────────────────────── */
+.gs-summary {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgb(244 234 222 / 0.16);
+}
+.gs-summary__row {
+  display: grid;
+  gap: 2px;
+}
+.gs-summary dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgb(244 234 222 / 0.6);
+}
+.gs-summary__tick {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgb(244 234 222 / 0.35);
+  border-radius: 50%;
+  color: transparent;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
+    transform 0.4s var(--gs-spring);
+}
+.gs-summary__row.is-done .gs-summary__tick {
+  border-color: var(--gs-gold);
+  background: var(--gs-gold);
+  color: #25270a;
+  transform: scale(1.12);
+}
+.gs-summary dd {
+  margin: 0 0 0 23px;
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgb(244 234 222 / 0.5);
+  animation: gs-swap 0.35s var(--gs-ease);
+}
+.gs-summary__row.is-done dd {
+  color: #f4eade;
+}
+@keyframes gs-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ── Header: back, trail, close ───────────────────────────────── */
+.gs-main .dg-form__head {
+  border-bottom: 0;
+  padding-bottom: 0.15rem;
+}
+.gs-trail {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gs-trail li {
+  display: flex;
+  align-items: center;
+}
+.gs-trail li:not(:last-child)::after {
+  content: "";
+  width: clamp(14px, 3.2vw, 40px);
+  height: 2px;
+  margin-inline: 4px;
+  border-radius: 2px;
+  background: var(--gs-line-strong);
+  transition: background-color 0.4s ease;
+}
+.gs-trail li.is-done:not(:last-child)::after {
+  background: var(--gs-olive);
+}
+.gs-trail__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  color: var(--gs-muted);
+}
+button.gs-trail__btn {
+  cursor: pointer;
+}
+button.gs-trail__btn:hover .gs-trail__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gs-trail__dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--gs-line-strong);
+  border-radius: 50%;
+  font-size: var(--dn-fs-2xs);
+  font-variant-numeric: tabular-nums;
+  background: var(--gs-card);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease,
+    transform 0.4s var(--gs-spring);
+}
+.gs-trail li.is-done .gs-trail__dot {
+  border-color: var(--gs-olive);
+  background: var(--gs-olive);
+  color: #f8f2e7;
+}
+.gs-trail li.is-current .gs-trail__dot {
+  border-color: var(--gs-olive);
+  background: var(--gs-olive);
+  color: #f8f2e7;
+  box-shadow: 0 0 0 4px rgb(200 162 75 / 0.34);
+  transform: scale(1.08);
+}
+.gs-trail li.is-current .gs-trail__btn {
+  color: var(--dn-hero-ink);
+}
+.gs-sealed {
+  flex: 1;
+  text-align: center;
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  color: #2e4a35;
+}
+@media (max-width: 719px) {
+  .gs-trail__name {
+    display: none;
+  }
+  .gs-trail li.is-current .gs-trail__name {
+    display: inline;
+  }
+  .gs-trail li:not(:last-child)::after {
+    width: 16px;
+  }
+}
+
+/* ── The strip (phones and tablets) ───────────────────────────── */
+.gs-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0.35rem var(--dg-form-pad) 0;
+  padding: 10px 14px 10px 10px;
+  border: 1px solid var(--gs-line);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3b3d11, #25270a);
+}
+.gs-strip p {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ecd9a4;
+  animation: gs-swap 0.35s var(--gs-ease);
+}
+
+/* ── Body and foot ────────────────────────────────────────────── */
+.gs-main .dg-form__heading {
+  font-size: clamp(1.7rem, 1.4rem + 1.2vw, 2.25rem);
+}
+.gs-main .dg-form__foot {
+  align-items: center;
+}
+.gs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 14px 0 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--gs-muted);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.gs-back:hover {
+  background: color-mix(in srgb, var(--dn-ink) 7%, transparent);
+  color: var(--dn-hero-ink);
+}
+@media (max-width: 719px) {
+  .gs-main .dg-form__foot {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .gs-main .dg-form__foot .dg-form__action {
+    flex: 1;
+    width: auto;
+  }
+  .gs-main .dg-form__foot .dg-form__promise {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+
+/* ── Step 1: the builder ──────────────────────────────────────── */
+.gs-honeys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 0.9rem;
+}
+@media (min-width: 560px) {
+  .gs-honeys {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.gs-honey {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px 14px;
+  border: 1.5px solid var(--gs-line-strong);
+  border-radius: 20px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 12%, #fffdf9), #fffdf9 72%);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s var(--gs-spring), box-shadow 0.3s ease, border-color 0.2s ease,
+    background-color 0.3s ease;
+}
+.gs-honey__art {
+  position: relative;
+  width: 100%;
+  height: 118px;
+}
+.gs-honey__flower {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: 100%;
+  opacity: 0.92;
+  transform-origin: 50% 100%;
+  transition: transform 0.6s var(--gs-ease);
+}
+.gs-honey__jar {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: 90%;
+  transform: translateX(-66%);
+  filter: drop-shadow(0 8px 6px rgb(60 40 20 / 0.28));
+  transition: transform 0.5s var(--gs-spring);
+}
+.gs-honey__name {
+  margin-top: 8px;
+  font-size: var(--dn-fs-md);
+  font-weight: 700;
+  color: var(--dn-hero-ink);
+}
+.gs-honey__note {
+  margin-top: 2px;
+  font-size: var(--dn-fs-2xs);
+  line-height: 1.4;
+  color: var(--gs-muted);
+}
+.gs-honey__tick {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--gs-olive);
+  color: var(--gs-gold);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s ease, transform 0.4s var(--gs-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gs-honey:hover {
+    transform: translateY(-3px);
+    border-color: var(--gs-gold-deep);
+    box-shadow: 0 16px 26px -20px rgb(42 33 24 / 0.55);
+  }
+  .gs-honey:hover .gs-honey__flower {
+    transform: rotate(3deg);
+  }
+}
+.gs-honey[aria-checked="true"] {
+  border-color: var(--gs-olive);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 24%, #fffdf9), #fffdf9 78%);
+  box-shadow: 0 0 0 3px rgb(200 162 75 / 0.42), 0 18px 28px -20px rgb(42 33 24 / 0.6);
+}
+.gs-honey[aria-checked="true"] .gs-honey__jar {
+  transform: translateX(-66%) translateY(-7px) scale(1.06);
+}
+.gs-honey[aria-checked="true"] .gs-honey__tick {
+  opacity: 1;
+  transform: none;
+}
+.gs-builder__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+.gs-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px dashed var(--gs-gold-deep);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+    transform 0.2s var(--gs-spring);
+}
+.gs-all:hover {
+  background: rgb(200 162 75 / 0.16);
+}
+.gs-all:active {
+  transform: scale(0.96);
+}
+.gs-all.is-on {
+  border-style: solid;
+  border-color: var(--gs-olive);
+  background: var(--gs-olive);
+  color: #f8f2e7;
+}
+.gs-builder__now {
+  margin: 0;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+
+/* ── Step 2: the quantity scale ───────────────────────────────── */
+.gs-qty__group {
+  display: grid;
+  gap: 16px;
+  margin-top: 0.75rem;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--gs-line);
+  border-radius: 22px;
+  background: var(--gs-card);
+  box-shadow: 0 10px 24px -20px rgb(42 33 24 / 0.5);
+}
+.gs-qty__readout {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 52px;
+}
+.gs-qty__num {
+  font-family: var(--dn-font-ui);
+  font-size: clamp(2.1rem, 1.6rem + 2vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--dn-hero-ink);
+  animation: gs-roll 0.4s var(--gs-ease);
+}
+@keyframes gs-roll {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.gs-qty__unit {
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--gs-muted);
+}
+.gs-scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-top: 2px;
+}
+.gs-scale__line {
+  position: absolute;
+  top: 12px;
+  left: 10%;
+  right: 10%;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--gs-line);
+}
+.gs-scale__line > span {
+  display: block;
+  width: calc(var(--fill, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gs-olive), var(--gs-gold));
+  transition: width 0.7s var(--gs-spring);
+}
+.gs-scale__node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--dn-font-ui);
+  cursor: pointer;
+}
+.gs-scale__dot {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--gs-line-strong);
+  border-radius: 50%;
+  background: var(--gs-card);
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.45s var(--gs-spring),
+    box-shadow 0.3s ease;
+}
+.gs-scale__node:has(~ .gs-scale__node[aria-checked="true"]) .gs-scale__dot {
+  border-color: var(--gs-olive);
+  background: var(--gs-olive);
+}
+.gs-scale__node[aria-checked="true"] .gs-scale__dot {
+  border-color: var(--gs-gold);
+  background: var(--gs-olive);
+  transform: scale(1.28);
+  box-shadow: 0 0 0 6px rgb(200 162 75 / 0.3);
+}
+.gs-scale__label {
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--gs-muted);
+  white-space: nowrap;
+}
+.gs-scale__node[aria-checked="true"] .gs-scale__label {
+  color: var(--dn-hero-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gs-scale__node:hover .gs-scale__dot {
+    transform: scale(1.14);
+  }
+  .gs-scale__node[aria-checked="true"]:hover .gs-scale__dot {
+    transform: scale(1.28);
+  }
+}
+
+/* ── Chips (undecided, and similar one-offs) ──────────────────── */
+.gs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--gs-line-strong);
+  border-radius: 999px;
+  background: var(--gs-card);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+    transform 0.2s var(--gs-spring);
+}
+.gs-chip:active {
+  transform: scale(0.96);
+}
+.gs-chip[aria-checked="true"] {
+  border-color: var(--gs-olive);
+  background: var(--gs-olive);
+  color: #f8f2e7;
+}
+.gs-chip__tick {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--gs-line-strong);
+  border-radius: 50%;
+  color: transparent;
+  transition: all 0.25s var(--gs-spring);
+}
+.gs-chip[aria-checked="true"] .gs-chip__tick {
+  border-color: var(--gs-gold);
+  background: var(--gs-gold);
+  color: #25270a;
+}
+
+/* ── Icon cards ───────────────────────────────────────────────── */
+.gs-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 0.75rem;
+}
+@media (min-width: 640px) {
+  .gs-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gs-cards.gs-cards--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.gs-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 9px 36px 9px 10px;
+  border: 1.5px solid var(--gs-line-strong);
+  border-radius: 16px;
+  background: var(--gs-card);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--dn-hero-ink);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.2s ease,
+    transform 0.25s var(--gs-spring), box-shadow 0.3s ease;
+}
+.gs-card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgb(200 162 75 / 0.2);
+  color: var(--gs-olive);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.4s var(--gs-spring);
+}
+.gs-card__label {
+  min-width: 0;
+}
+.gs-card__tick {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--gs-gold);
+  color: #25270a;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s ease, transform 0.4s var(--gs-spring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gs-card:hover {
+    border-color: var(--gs-gold-deep);
+    transform: translateY(-2px);
+  }
+}
+.gs-card[aria-checked="true"] {
+  border-color: var(--gs-olive);
+  background: var(--gs-olive);
+  color: #f8f2e7;
+  box-shadow: 0 12px 20px -14px rgb(52 54 14 / 0.9);
+}
+.gs-card[aria-checked="true"] .gs-card__icon {
+  background: rgb(244 234 222 / 0.16);
+  color: var(--gs-gold);
+  transform: rotate(-6deg) scale(1.06);
+}
+.gs-card[aria-checked="true"] .gs-card__tick {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Step 2: delivery date ────────────────────────────────────── */
+.gs-picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0.75rem;
+}
+.gs-pick {
+  display: grid;
+  gap: 1px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--gs-line-strong);
+  border-radius: 16px;
+  background: var(--gs-card);
+  font-family: var(--dn-font-ui);
+  text-align: left;
+  color: var(--dn-hero-ink);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.2s ease,
+    transform 0.25s var(--gs-spring);
+}
+.gs-pick__label {
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+}
+.gs-pick__date {
+  font-size: var(--dn-fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--gs-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gs-pick:hover {
+    border-color: var(--gs-gold-deep);
+    transform: translateY(-2px);
+  }
+}
+.gs-pick[aria-pressed="true"] {
+  border-color: var(--gs-olive);
+  background: var(--gs-olive);
+  color: #f8f2e7;
+}
+.gs-pick[aria-pressed="true"] .gs-pick__date {
+  color: #ecd9a4;
+}
+.gs-daterow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.gs-daterow .dg-input {
+  flex: 1 1 11rem;
+  width: auto;
+  margin-top: 0;
+}
+.gs-daterow .gs-chip {
+  justify-self: auto;
+}
+
+/* ── Motion: cards arrive one after another ───────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .gs-honey,
+  .gs-card,
+  .gs-pick {
+    animation: gs-rise 0.5s var(--gs-ease) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+  }
+}
+@keyframes gs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-slot.is-on .gs-slot__jar,
+  .gs-qty__num,
+  .gs-summary dd,
+  .gs-rail__now,
+  .gs-strip p {
+    animation: none;
+  }
+  .gs-honey,
+  .gs-honey__jar,
+  .gs-honey__tick,
+  .gs-card,
+  .gs-card__icon,
+  .gs-card__tick,
+  .gs-scale__dot,
+  .gs-scale__line > span,
+  .gs-trail__dot,
+  .gs-summary__tick,
+  .gs-box__ribbon span {
+    transition: none;
+  }
+}
+
+/* A short laptop screen: the rail's footer is the first thing to go */
+@media (min-width: 900px) and (max-height: 760px) {
+  .gs-rail__foot {
+    display: none;
+  }
+}
+
+/* ── Success on a desktop ─────────────────────────────────────────
+   The sealed box in the rail IS the picture of the gift, so the white
+   product photo beside the confirmation would only repeat it. What is left
+   is the tick, as a badge above the reference. (On a phone there is no rail,
+   so the photo stays.) */
+@media (min-width: 900px) {
+  .dg-success__gift {
+    width: auto;
+    margin-bottom: 1rem;
+    aspect-ratio: auto;
+    background: none;
+    box-shadow: none;
+  }
+  .dg-success__gift img {
+    display: none;
+  }
+  .dg-success__mark {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 56px;
+    height: 56px;
+  }
+}

@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Site light-only hai (Hester ki tarah). `dark:` classes ko OS ke dark mode
+   se de-link kar diya hai — wo sirf tab chalengi jab `.dark` class lagegi,
+   jo hum kabhi nahi lagate. */
+@custom-variant dark (&:is(.dark *));
+
+/* ═══════════════════════════════════════════════════════════════════
+   DIHAT — DESIGN TOKENS
+   Hester (hester-fluid-demo.squarespace.com) ke compiled CSS se
+   nikaale gaye exact values. Poori site sirf in tokens pe chalti hai.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ---- Brand colours ---------------------------------------------
+     Site ka background HAMESHA white rehta hai. Gold sirf accent hai —
+     logo, buttons, links. Koi cream, beige ya black background nahi.
+
+     --brand      Gold accent. NOTE: ye purane tesu logo se sample kiya
+                  gaya tha. Naya dihat logo gehra hara hai, par palette
+                  jaan-bujh ke nahi badli — rang badalna alag kaam hai,
+                  naam badalne se bada. Jab palette dihat ke hare pe le
+                  jaani ho to yahi teen values badalni hain.
+     --brand-deep Wahi gold, thoda gehra. Sirf wahan use hota hai jahan
+                  uske upar safed text aata hai (buttons, links).
+                  Kyun: white-on-#b78419 sirf 3.3:1 contrast deta hai,
+                  jo WCAG AA (4.5:1) se kam hai. #8a6314 pe 5.2:1 milta hai.
+     --brand-tint Bilkul halka neutral grey — sirf placeholder aur hover
+                  surfaces ke liye. Jaan-bujh ke neutral rakha hai taaki
+                  beige/cream na lage.
+  ------------------------------------------------------------------ */
+  --brand: #b78419;
+  --brand-deep: #8a6314;
+  /* Halka honey gold — buttons aur selected tags. Iske upar text HAMESHA
+     gehra (--ink) rehta hai, safed nahi: safed sirf 2:1 contrast deta hai
+     (padha hi nahi jaayega), jabki gehre text pe 10:1 milta hai. */
+  --brand-light: #e8bc54;
+  --brand-tint: #f6f6f6;
+  --ink: #111111;
+  --paper: #ffffff;
+
+  /* ---- Layout (Hester: maxPageWidth 1400px, pagePadding 4vw) ---- */
+  --page-max: 1400px;
+  --page-pad: 4vw;
+
+  /* ---- Button (Hester ka exact spec) ---------------------------- */
+  --btn-radius: 6.8px;
+  --btn-pad-y: 1.2em;
+  --btn-pad-x: 2.004em;
+  --btn-weight: 500;
+  --btn-tracking: 0.02em;
+
+  /* ---- shadcn/ui variables, Hester palette pe retune ------------ */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-deep);
+  --primary-foreground: var(--paper);
+  --secondary: var(--brand-tint);
+  --secondary-foreground: var(--ink);
+  --muted: var(--brand-tint);
+  --muted-foreground: color-mix(in srgb, var(--ink) 55%, transparent);
+  --accent: var(--brand-tint);
+  --accent-foreground: var(--ink);
+  --destructive: #b3261e;
+  --border: color-mix(in srgb, var(--ink) 12%, transparent);
+  --input: color-mix(in srgb, var(--ink) 20%, transparent);
+  --ring: var(--brand);
+  --radius: 6.8px;
+}
+
+@theme inline {
+  /* ---- Typography: Poppins, aur sirf Poppins -------------------- */
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  /* Hester type scale @ 17px base.
+     Desktop pe exact Hester values, mobile pe clamp se scale down. */
+  --text-h1: clamp(2.4rem, 6vw, 4rem); /* 68px */
+  --text-h1--line-height: 1.4;
+  --text-h2: clamp(2rem, 4.2vw, 2.8rem); /* 47.6px */
+  --text-h2--line-height: 1.4;
+  --text-h3: clamp(1.7rem, 3.3vw, 2.2rem); /* 37.4px */
+  --text-h3--line-height: 1.4;
+  --text-h4: 1.2rem; /* 20.4px */
+  --text-h4--line-height: 1.4;
+  --text-body: 1rem; /* 17px */
+  --text-body--line-height: 1.8;
+  --text-body-lg: clamp(1.15rem, 2vw, 1.4rem); /* 23.8px */
+  --text-body-lg--line-height: 1.8;
+  --text-body-sm: 0.9rem; /* 15.3px */
+  --text-body-sm--line-height: 1.8;
+  --text-meta: 1rem; /* 17px */
+  --text-meta--line-height: 1.2;
+
+  /* ---- Colours ---- */
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-light: var(--brand-light);
+  --color-brand-tint: var(--brand-tint);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+
+  /* ---- shadcn mappings ---- */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  /* Hester ka base font size 17px hai, 16px nahi.
+     Isse saara rem-based spacing bhi proportionally scale hota hai. */
+  html {
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-weight: 300; /* Poppins Light — Hester ka body weight */
+    font-size: 1rem;
+    line-height: 1.8;
+    letter-spacing: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 500; /* Poppins Medium */
+    line-height: 1.4;
+    letter-spacing: 0;
+    text-transform: none; /* Hester mein kahin CAPS nahi hai */
+  }
+
+  ::selection {
+    background-color: var(--brand);
+    color: var(--paper);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SECTION THEMES
+   Hester har section ko ek theme deta hai aur colours us theme se
+   inherit hote hain. Wahi system yahan port kiya hai.
+
+     .theme-white   — safed background, kaala text, gold button   ← default
+     .theme-bright  — SIRF photo ke upar. Iska apna background kabhi
+                      dikhna nahi chahiye (`hasMedia` ke saath hi use karo),
+                      warna page ka background white nahi rahega.
+     .theme-tint    — bilkul halka neutral grey. Kabhi-kabhaar hi use karna.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.theme-white {
+  --section-bg: var(--paper);
+  --section-fg: var(--ink);
+  /* Halke gold buttons, gehre text ke saath. (--brand-deep text-links ke
+     liye bacha ke rakha hai, jahan chhote text pe contrast zaroori hai.) */
+  --section-btn-bg: var(--brand-light);
+  --section-btn-fg: var(--ink);
+  --section-line: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.theme-bright {
+  --section-bg: var(--brand);
+  --section-fg: var(--paper);
+  --section-btn-bg: var(--paper);
+  --section-btn-fg: var(--brand-deep);
+  --section-line: color-mix(in srgb, #fff 30%, transparent);
+}
+
+.theme-tint {
+  --section-bg: var(--brand-tint);
+  --section-fg: var(--ink);
+  --section-btn-bg: var(--brand-light);
+  --section-btn-fg: var(--ink);
+  --section-line: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.theme-white,
+.theme-bright,
+.theme-tint {
+  background-color: var(--section-bg);
+  color: var(--section-fg);
+}
+
+/* Jab section ke peeche photo ho, background transparent rakho
+   taaki photo dikhe — par text colour theme se hi aaye. */
+.theme-bright.has-media,
+.theme-white.has-media,
+.theme-tint.has-media {
+  background-color: transparent;
+}
+
+/* Slider ki scrollbar chhupa deta hai — swipe waise hi chalta rehta hai.
+   Product gallery isi pe tiki hai: browser ka apna scroll-snap use hota hai
+   (native momentum aur touch feel ke liye), bas patti dikhni nahi chahiye. */
+@utility no-scrollbar {
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* purana Edge */
+
+  &::-webkit-scrollbar {
+    display: none;                /* Chrome, Safari */
+  }
+}

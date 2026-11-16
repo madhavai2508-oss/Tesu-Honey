@@ -1,0 +1,1982 @@
+/* ─────────────────────────────────────────────────────────────
+   DIHAT /new — DESIGN TOKENS
+   ─────────────────────────────────────────────────────────────
+   Poori site ke `globals.css` se bilkul ALAG. Sab kuch `.dihat-new`
+   class ke andar scoped hai (layout.tsx isse root wrapper pe lagata
+   hai) — isliye live site (dihat.in) ke tokens ko chhuta bhi nahi.
+
+   `--dn-*` prefix isliye taaki kabhi bhi confusion na ho ki ye purane
+   `--brand` / `--ink` / `--paper` (Tesu-era, globals.css) hain ya naye.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new {
+  /* ---- Palette — user ne diye hue hex, seedha ---------------- */
+  --dn-tulsi: #2e4a35;
+  --dn-acacia: #efe3d1;
+  --dn-multiflora: #b25e3c;
+  --dn-barseem: #5a4038;
+  --dn-gold: #c8a24b;
+
+  /* ---- Neutrals ----------------------------------------------
+     Background parchment/cream — kabhi pure white nahi.
+     Ink warm dark brown — kabhi pure black nahi. */
+  --dn-bg: #f4eade;
+  --dn-ink: #2a2118;
+  --dn-ink-soft: color-mix(in srgb, var(--dn-ink) 65%, transparent);
+  --dn-ink-faint: color-mix(in srgb, var(--dn-ink) 12%, transparent);
+
+  /* Catalogue-style hairline borders — value strip aur product cards.
+     Jaan-bujh ke patli aur halki: is design mein border "dabba" nahi
+     banata, bas cheezon ko halke se ek saath baandhta hai. */
+  --dn-border: color-mix(in srgb, var(--dn-ink) 24%, transparent);
+  --dn-border-strong: color-mix(in srgb, var(--dn-ink) 45%, transparent);
+  --dn-divider: color-mix(in srgb, var(--dn-ink) 18%, transparent);
+  /* Line-art ki syahi — hero ke engraving se milti-julti */
+  --dn-line: #554334;
+
+  /* ---- HERO ke apne rang ------------------------------------
+     Background --dn-bg (#f4eade) pehle se BILKUL wahi hai jo hero
+     spec maangta hai — isliye koi naya background token nahi. */
+  /* Gehra warm charcoal — pure black nahi */
+  --dn-hero-ink: #28251f;
+  /* Gehra olive — CTA aur divider */
+  --dn-olive: #34360e;
+  /* Halka olive/antique gold — "india." aur scroll indicator */
+  --dn-olive-soft: #6d6a33;
+
+  /* Gold sirf trim/accent ke liye — hairline, hover, chhote nishaan.
+     Kabhi background nahi (brief: "restrained antique gold"). */
+  --dn-gold-line: color-mix(in srgb, var(--dn-gold) 55%, transparent);
+
+  /* Nav ka "aap yahan hain" rang — muted antique gold.
+     `--dn-gold` (#c8a24b) khud is parchment pe 2.1:1 pe aata hai;
+     20px ke nav link ke liye wo padhne layak nahi hai. Ye gehra
+     roop 5.1:1 deta hai — wahi gold, bas asli screen ke liye. */
+  --dn-nav-active: #7a5f28;
+
+  background: var(--dn-bg);
+  color: var(--dn-ink);
+
+  /* ---- Type scale ----------------------------------------------
+     Fraunces sirf headline/statement ke liye. General Sans baaki sab
+     kuch. Dono kabhi mix nahi hote ek hi text block mein. */
+  /* Landing page classical Garamond use karta hai (reference ke
+     hisaab se). Wapas Fraunces pe jaana ho to sirf ye ek line badlo:
+     var(--font-fraunces) kar do. */
+  --dn-font-display: var(--font-cormorant), Georgia, serif;
+  /* One text face across the whole shop: Inter. (This used to be General Sans, which left a
+     third typeface on labels, the cart badge and the gifting page next to Inter and Cormorant.) */
+  --dn-font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Reference ke ink/button tone — bhoore-kaale, pure black nahi.
+     #5a4939 se gehra kiya gaya: Cormorant patli serif hai, aur us
+     halke bhoore mein chhota text "extra-light" lagta tha — padhne
+     mein zor lagta, khaaskar dhoop mein ya saste screen pe. */
+  --dn-ink-muted: #493a2c;
+  --dn-button: #3b2b1f;
+  --dn-button-text: #f5efe5;
+
+  --dn-text-hero: clamp(2.75rem, 3.2rem + 3vw, 6rem);
+  --dn-text-h1: clamp(2.25rem, 2rem + 2.4vw, 4rem);
+  --dn-text-h2: clamp(1.75rem, 1.5rem + 1.6vw, 2.75rem);
+  --dn-text-statement: clamp(1.5rem, 1.3rem + 1.2vw, 2.25rem);
+  --dn-text-eyebrow: 0.8rem;
+  --dn-text-body-lg: clamp(1.05rem, 1rem + 0.3vw, 1.25rem);
+  --dn-text-body: 1rem;
+  --dn-text-meta: 0.875rem;
+
+  /* ---- Text sizes (Inter) --------------------------------------
+     The whole shop reads from these six steps. Before this there were 21 different Inter sizes
+     and 37 different Cormorant sizes on desktop alone (14.9px, 15.3px, 15.9px, 16.2px ...).
+     Headings stay on the display tokens above (hero, h1, h2, statement).
+     The root font size is 17px (globals.css), so these rem steps render as
+     12.8 / 13.8 / 14.9 / 15.9 / 17 / 19.1px. */
+  --dn-fs-2xs: 0.75rem;     /* 12  badges, tiny legal print */
+  --dn-fs-xs: 0.8125rem;    /* 13  captions, meta, eyebrows */
+  --dn-fs-sm: 0.875rem;     /* 14  secondary text, helper copy */
+  --dn-fs-md: 0.9375rem;    /* 15  UI: links, buttons, form fields, card text */
+  --dn-fs-base: 1rem;       /* 16  paragraphs */
+  --dn-fs-lg: 1.125rem;     /* 18  intro paragraphs, card titles */
+  /* Display (Cormorant) sub-heading steps, between statement and body */
+  --dn-text-h3: clamp(1.5rem, 1.35rem + 0.7vw, 1.875rem);
+  --dn-text-h4: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+
+  /* ---- Spacing scale ---------------------------------------------
+     Editorial ke liye jaan-bujh ke bada — Hester ke 6.6vmax se zyada
+     "saans" leta hai. vmin isliye taaki wide screens par bhi section
+     na phail jaaye (vmax jaisa nahi). */
+  --dn-space-section: clamp(4rem, 3rem + 8vmin, 9rem);
+  --dn-space-section-sm: clamp(2.5rem, 2rem + 4vmin, 5rem);
+  --dn-space-gap-lg: clamp(2rem, 1.5rem + 3vw, 4rem);
+
+  /* ---- Product card ke andar ki naap ---------------------------
+     Ye TOKEN hain, seedhi value nahi, kyunki card ka text inline
+     style se lagta hai (Tailwind ke arbitrary values is project mein
+     teen baar chup-chaap fail ho chuke hain). Inline style ko koi
+     media query haraa nahi sakti — par uske andar rakhi CSS VARIABLE
+     ko badla jaa sakta hai. Isliye mobile pe niche wali media query
+     sirf in variables ko badalti hai aur poora card apne aap bada ho
+     jaata hai.
+
+     Neeche wali kam-se-kam value (clamp ka pehla hissa) BADI rakhi
+     hai. Wajah: `0.95vw` 15px tak tabhi pahunchta hai jab screen
+     1578px ho — yaani lagbhag har screen pe clamp ka MINIMUM hi
+     chalta tha. Purana minimum 12px tha, to 768px ke tablet pe naam
+     12px aata tha jabki 390px ke phone pe 15px. Screen badi hoti thi
+     aur text CHHOTA — ulta.
+
+     Asal baat ye hai ki card ki chaudai har jagah lagbhag ek si hai
+     (mobile 347px, tablet 328px, desktop 319px — kyunki khambe
+     badhte hain), isliye text bhi lagbhag ek sa hona chahiye. */
+  --dn-card-art-h: clamp(220px, 17vw, 360px);
+  --dn-card-name: var(--dn-fs-md);
+  --dn-card-desc: var(--dn-fs-sm);
+  --dn-card-price: var(--dn-fs-sm);
+
+  /* ---- Discount ---------------------------------------------
+     The struck-through price and the savings tag.
+
+     The green is not a new colour: it is `--dn-tulsi` (#2e4a35),
+     already in the palette. A market-stall green (#22c55e) would
+     look imported on this parchment page; tulsi green belongs to the
+     same world and carries the meaning just as clearly.
+
+     THE TAG IS FILLED, NOT OUTLINED. It used to be tulsi at 12% — a
+     pale wash with a hairline round it, which on a warm cream card is
+     very close to no tag at all. A shopper scanning four cards did not
+     see there was a discount. Solid tulsi with the page's own cream
+     lettering reads at a glance and still belongs to the palette;
+     8.2:1, so the number is genuinely legible and not just visible.
+
+     The struck-through price is deliberately light. It is meant to
+     be seen, not read — the selling price always stays darkest. */
+  --dn-strike: color-mix(in srgb, var(--dn-ink) 45%, transparent);
+  --dn-save-bg: var(--dn-tulsi);
+  --dn-save-fg: var(--dn-bg);
+
+  /* ---- Hero copy ---------------------------------------------
+     These are TOKENS rather than values written into the markup for the
+     reason set out above the card sizes: the hero text is styled with
+     inline `style` attributes, and no media query can beat an inline
+     style — but it CAN change a variable the inline style reads. So the
+     sizes live here, and the layout-2 block near the bottom of this file
+     enlarges them without HeroContent knowing anything about it. */
+  --dn-nav-link: var(--dn-fs-md);
+  --dn-nav-gap: clamp(18px, 2vw, 36px);
+
+  /* Chhota kiya gaya — 44/82 do chhote vaakyon ("Pure honey. / Pure
+     India.") ke liye naapa gaya tha. Ab headline ek poora vaakya hai
+     aur uske baad payoff; usi size pe wo teen lambi lakeerein ban ke
+     artwork ki jagah kha jaata tha. */
+  --dn-hero-h1: clamp(32px, 4.1vw, 96px);
+  /* Likhi hui line-breaks ke NEECHE ka jaal — dekho HeroContent.tsx.
+     Font fallback ho ya koi untested width aa jaaye, to line yahan
+     wrap ho jaayegi; artwork ke neeche nahi ghusegi. Em mein hai,
+     isliye headline ke saath hi badhta-ghatta hai. */
+  --dn-hero-h1-measure: 11.5em;
+  --dn-hero-divider-gap: clamp(18px, 2.1vw, 30px);
+  --dn-hero-statement: clamp(15px, 0.86vw, 24px);
+  --dn-hero-statement-gap: clamp(14px, 1.5vw, 21px);
+  --dn-hero-cta: clamp(17px, 1vw, 28px);
+  --dn-hero-cta-gap: clamp(26px, 3vw, 42px);
+  --dn-hero-cta-pad-y: clamp(11px, 1.1vw, 15px);
+  --dn-hero-cta-pad-x: clamp(20px, 1.9vw, 28px);
+
+  /* ---- Layout ------------------------------------------------ */
+  /* Full-width layout: one side margin and one content width for the whole shop. The margin grows
+     gently with the screen; the content fills everything between the margins up to 2800px, so a
+     large monitor is used end to end and only an ultra-wide screen keeps its edges. */
+  --dn-gutter: clamp(1.25rem, 0.6rem + 3.4vw, 6rem);
+  --dn-wrap: min(100% - 2 * var(--dn-gutter), 2800px);
+  --dn-page-max: 2800px;
+  --dn-page-pad: clamp(1.25rem, 1rem + 3vw, 4rem);
+
+  font-family: var(--dn-font-body);
+
+  /* Base bhaar 400 se 500.
+     Jis text pe koi weight likha hi nahi hai wo browser ka 400 leta
+     tha, aur Cormorant 400 pe kaafi patli padti hai — cream background
+     pe wo "extra light" lagti thi aur padhne mein zor lagta tha.
+     Ab bina likhe wala text bhi 500 se shuru hota hai; jahan pehle se
+     500 likha tha wo 600 pe chala gaya. Dono font 600 tak load hain
+     (dekho `fonts.ts`), isliye 600 se aage nahi jaate — warna browser
+     apne aap moti nakli shakal bana deta hai (faux bold), jo bhaddi
+     lagti hai. */
+  font-weight: 500;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HONEY CARDS — mobile carousel
+   ─────────────────────────────────────────────────────────────
+   640px se neeche grid ki jagah horizontal scroll-snap carousel.
+   Ek card ~84% chaudai leta hai, isliye agla card thoda sa jhaankta
+   hai — usi "peek" se user ko pata chalta hai ki swipe hota hai.
+   Native CSS hai, koi carousel library nahi.
+
+   Ye Tailwind classes se nahi ho sakta tha kyunki `grid` ko poori
+   tarah `flex + overflow` mein badalna padta hai, aur scrollbar
+   chhupane ke liye vendor pseudo-element chahiye.
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .dihat-new .dn-cards {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* Card kinare tak scroll ho sake, par pehla card page ke
+       margin se aligned rahe */
+    padding-inline: 0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .dihat-new .dn-cards::-webkit-scrollbar {
+    display: none;
+  }
+  .dihat-new .dn-card-slot {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   OUR PROMISE — responsive
+   ─────────────────────────────────────────────────────────────
+   Desktop pe text baayein ~42% mein rehta hai aur artwork daayein
+   60% mein — dono kabhi overlap nahi karte.
+
+   Mobile pe 42% ka matlab hota 164px, jisme heading "honest / by /
+   nature. / made / with / care." bankar toot jaati thi. Isliye
+   wahan text poori chaudai leta hai, artwork chhota aur neeche
+   chala jaata hai, aur text ke neeche uske liye jagah chhodi jaati hai.
+
+   Ye Tailwind arbitrary values (`md:max-w-[42%]`) ki jagah yahan CSS
+   mein hai — naye arbitrary classes JIT scan pe depend karte hain,
+   aur ek baar wo silently generate na hone se hero ki spacing gir
+   chuki hai. Plain CSS hamesha lagti hai.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .dn-promise-text {
+  max-width: 100%;
+  /* Artwork ke liye neeche jagah */
+  padding-bottom: 46vw;
+}
+.dihat-new .dn-promise-art {
+  width: 94%;
+  height: 42%;
+}
+@media (min-width: 768px) {
+  .dihat-new .dn-promise-text {
+    max-width: min(560px, 42%);
+    padding-bottom: clamp(48px, 6vw, 90px);
+  }
+  .dihat-new .dn-promise-art {
+    width: 60%;
+    height: 92%;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   OUR HONEYS / GIFT COLLECTIONS — product row
+   ─────────────────────────────────────────────────────────────
+   Mobile     : ek ke neeche ek (poori chaudai)
+   640px+     : do kataarein
+   1024px+    : chaaron ek saath
+
+   Pehle mobile pe ye ek horizontal slider tha (scroll-snap, agla
+   card thoda jhaankta hua). User ne use hata ke seedha khada
+   (vertical) chaha — ab har card poori chaudai leta hai, jisse
+   dabba/jar bada dikhta hai aur koi cheez chhupi nahi rehti
+   (slider mein 2, 3, 4 number wale card aksar dekhe hi nahi jaate).
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .dn-honey-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .dihat-new .dn-honey-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .dihat-new .dn-honey-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   FOOTER — grid
+   ─────────────────────────────────────────────────────────────
+   Column widths reference se naape hue: brand sabse chaudi text
+   column, aur hive ka column usse bhi chauda (artwork ko jagah
+   chahiye). Sab barabar NAHI hain.
+
+   Yahan CSS mein isliye hai (Tailwind arbitrary values mein nahi):
+   is project mein naye arbitrary values kai baar JIT scan pe
+   generate hi nahi hue aur layout chup-chaap gir gaya.
+   ───────────────────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────
+   FOOTER GRID — chaar column, hive ke baad
+   ─────────────────────────────────────────────────────────────
+   Pehle paanch the: brand 19%, shop 12%, company 14.5%, help 16%, aur
+   beehive artwork baaki sab (~29%). Artwork hata diya gaya (dekho
+   `SiteFooter.tsx`), aur us 29% ko bas gayab kar dena galat hota —
+   chaaron column baayein sikud jaate aur daayein aadha footer khaali
+   pada rehta. Wahi "empty gap" jisse bachne ko kaha gaya tha.
+
+   Isliye jagah baanti gayi hai, chhodi nahi: brand ko 30% (wo teen
+   line ka text aur social icons rakhta hai), aur bachi hui jagah
+   teeno nav group mein BARABAR baant di gayi — `1fr 1fr 1fr`.
+
+   Ek paanchvi khaali column bhi try kiya gaya tha. Wo galat tha:
+   saari bachi jagah ek jagah jama ho ke daayein 340px ka gaddha bana
+   deti thi — theek wahi "awkward blank column" jisse bachna tha.
+   `1fr` teen baar likhne se wahi jagah teeno ke BEECH baant jaati
+   hai, aur footer poori chaudai pe tika rehta hai.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .dn-footer-grid {
+  display: grid;
+  /* Mobile: brand poori chaudai, phir teeno nav group 2 columns mein.
+     Sab ek ke neeche ek rakhne pe footer 1100px+ lamba ho jaata tha —
+     bina kuch tode, bas bahut lamba. */
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(28px, 3vw, 44px);
+  align-items: start;
+}
+.dihat-new .dn-footer-grid > :first-child {
+  grid-column: span 2;
+}
+@media (min-width: 640px) {
+  .dihat-new .dn-footer-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .dihat-new .dn-footer-grid > :first-child {
+    grid-column: span 3;
+  }
+}
+@media (min-width: 1024px) {
+  .dihat-new .dn-footer-grid {
+    grid-template-columns: 30% 1fr 1fr 1fr;
+    gap: clamp(16px, 2vw, 34px);
+  }
+  /* Desktop pe brand apni ek hi column mein wapas */
+  .dihat-new .dn-footer-grid > :first-child {
+    grid-column: auto;
+  }
+}
+
+/* Footer links — hover pe gehra + patli underline */
+.dihat-new .dn-foot-link {
+  transition: color 180ms ease;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+}
+.dihat-new .dn-foot-link:hover {
+  color: var(--dn-ink);
+  border-bottom-color: currentColor;
+}
+
+/* ---- Footer text ---------------------------------------------------------
+   Inter, from the shared size tokens. No serif: the footer has no headline. */
+.dihat-new .dn-ft {
+  background: var(--dn-bg);
+  color: var(--dn-ink-muted);
+  font-family: var(--dn-font-body);
+}
+.dihat-new .dn-ft__wrap {
+  width: var(--dn-wrap);
+  margin-inline: auto;
+  padding-top: clamp(40px, 4vw, 64px);
+  padding-bottom: clamp(20px, 2vw, 28px);
+}
+.dihat-new .dn-ft__title {
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ft__about {
+  margin-top: 16px;
+  max-width: 30ch;
+  font-size: var(--dn-fs-md);
+  line-height: 1.7;
+}
+.dihat-new .dn-ft__list {
+  margin-top: 14px;
+  display: grid;
+  gap: 4px;
+}
+.dihat-new .dn-ft__link {
+  display: inline-block;
+  padding-block: 4px;
+  font-size: var(--dn-fs-md);
+  line-height: 1.4;
+}
+.dihat-new .dn-ft__contact {
+  margin-top: 24px;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  font-size: var(--dn-fs-md);
+}
+.dihat-new .dn-ft__contact .dn-ft__title {
+  margin-bottom: 6px;
+}
+.dihat-new .dn-ft__contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  font-weight: 500;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ft__small {
+  margin-top: 4px;
+  font-size: var(--dn-fs-sm);
+  font-style: normal;
+  line-height: 1.6;
+}
+.dihat-new .dn-ft__social {
+  margin-top: 18px;
+  display: flex;
+  gap: 20px;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ft__social a {
+  transition: opacity 0.2s ease;
+}
+.dihat-new .dn-ft__social a:hover {
+  opacity: 0.6;
+}
+.dihat-new .dn-ft__bottom {
+  margin-top: clamp(28px, 3vw, 44px);
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--dn-hero-ink) 14%, transparent);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  font-size: var(--dn-fs-xs);
+  line-height: 1.6;
+}
+
+/* View-all button — hover pe bhar jaata hai */
+.dihat-new .dn-viewall:hover {
+  background: var(--dn-button, #3b2b1f) !important;
+  color: var(--dn-button-text, #f5efe5) !important;
+}
+
+/* ── Product card ke chhote buttons ────────────────────────────────
+   Yahan plain CSS hai, Tailwind ke arbitrary values nahi. Is project
+   mein `px-[clamp(...)]` jaisi classes teen baar chup-chaap generate
+   hone se reh chuki hain (JIT scan), aur nateeja हमेशा ek hi hota
+   hai — style lagti hi nahi aur galti dikhti bhi nahi. Card ke andar
+   ki har naap isliye seedhi CSS mein hai. */
+.dihat-new .dn-card-btn {
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-md);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: clamp(8px, 0.75vw, 11px) clamp(12px, 1.05vw, 17px);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+  cursor: pointer;
+}
+
+/* Bhara hua — "add to cart" */
+.dihat-new .dn-card-btn-solid {
+  background: var(--dn-hero-ink);
+  color: var(--dn-bg);
+}
+.dihat-new .dn-card-btn-solid:hover {
+  opacity: 0.85;
+}
+
+/* Khaali — "order now". Ek hi card pe do bhare hue pill bahut
+   shor machate hain; doosra halka rehta hai. */
+.dihat-new .dn-card-btn-ghost {
+  background: transparent;
+  color: var(--dn-hero-ink);
+  border: 1px solid var(--dn-ink-faint);
+}
+.dihat-new .dn-card-btn-ghost:hover {
+  background: var(--dn-hero-ink);
+  color: var(--dn-bg);
+  border-color: var(--dn-hero-ink);
+}
+.dihat-new .dn-card-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── − 1 + stepper ─────────────────────────────────────────────── */
+.dihat-new .dn-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--dn-ink-faint);
+  border-radius: 999px;
+  font-family: var(--dn-font-display);
+  flex: none;
+}
+.dihat-new .dn-qty-btn {
+  padding: clamp(6px, 0.6vw, 9px) clamp(9px, 0.85vw, 13px);
+  font-size: var(--dn-fs-lg);
+  line-height: 1;
+  color: var(--dn-hero-ink);
+  background: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.dihat-new .dn-qty-btn:hover:not(:disabled) {
+  opacity: 0.55;
+}
+.dihat-new .dn-qty-btn:disabled {
+  opacity: 0.22;
+  cursor: not-allowed;
+}
+.dihat-new .dn-qty-num {
+  min-width: 1.1em;
+  text-align: center;
+  font-size: var(--dn-fs-base);
+  font-variant-numeric: tabular-nums;
+  color: var(--dn-hero-ink);
+}
+
+
+/* ── Gift box ka popup ─────────────────────────────────────────────
+   Panel site ka apna cream (`--dn-bg`) hai — reference gehra tha, par
+   user ne kaha ki yahan bhi hamara wahi background chalega.
+
+   Ek cheez dhyaan se badalni padi: ACCENT ka rang.
+   Gehre panel pe `--dn-gold` (#c8a24b) khoob chamakta tha. Cream pe
+   wahi gold lagbhag 2:1 pe aa jaata hai — yaani chhota text (daam)
+   padhne layak hi nahi bachta, khaaskar dhoop mein ya saste screen pe.
+   Isliye popup ka accent gold ko ink mein dubo ke banaya hai: dikhta
+   wahi purana kaansa/gold hai, par contrast ~5:1 — aaram se padha
+   jaata hai.
+
+   Rang yahin `--pk-*` mein hain, site ke tokens mein nahi — ye sirf
+   is popup ki baat hai. Panel dobara gehra karna ho to sirf ye chaar
+   line badalni hain, baaki poora popup waisa ka waisa chalega. */
+.dihat-new .dn-modal-backdrop {
+  --pk-panel: var(--dn-bg);
+  --pk-line: var(--dn-border);
+  --pk-text: var(--dn-hero-ink);
+  --pk-muted: var(--dn-ink-soft);
+  /* Gold + ink — cream pe padhne layak, par rang gold hi rehta hai */
+  --pk-accent: color-mix(in srgb, var(--dn-gold) 42%, var(--dn-ink));
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  /* Scrim ab pehle se zyada zaroori hai: cream panel cream page pe
+     baith raha hai, to alag dikhane ka poora kaam scrim aur parchhai
+     ka hai. Gehre panel ke waqt ye kaam khud rang kar deta tha. */
+  background: rgba(20, 15, 10, 0.5);
+  /* Chhoti screen pe popup lamba ho sakta hai — backdrop khud scroll kare,
+     panel ke andar do-do scrollbar na banein */
+  overflow-y: auto;
+}
+.dihat-new .dn-modal {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border-radius: 4px;
+  background: var(--pk-panel);
+  color: var(--pk-text);
+  padding: clamp(20px, 2.4vw, 32px);
+  box-shadow: 0 30px 70px rgba(12, 8, 4, 0.55);
+}
+.dihat-new .dn-modal:focus {
+  outline: none;
+}
+.dihat-new .dn-modal-x {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--pk-muted);
+  background: none;
+  cursor: pointer;
+}
+.dihat-new .dn-modal-x:hover {
+  color: var(--pk-text);
+}
+.dihat-new .dn-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.dihat-new .dn-modal-thumb {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+}
+.dihat-new .dn-modal-title {
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h4);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--pk-text);
+}
+.dihat-new .dn-modal-sub {
+  margin-top: 3px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pk-muted);
+}
+
+/* ---- "SELECT PRODUCTS *  (choose multiple)" ---- */
+.dihat-new .dn-pick-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: clamp(20px, 2vw, 28px);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pk-text);
+}
+.dihat-new .dn-pick-req {
+  color: var(--pk-accent);
+}
+.dihat-new .dn-pick-note {
+  font-size: var(--dn-fs-sm);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--pk-muted);
+}
+
+/* ---- Do kaataron ka grid ---- */
+.dihat-new .dn-pick-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+/* Choose-all poori chaudai leta hai — wo chaaron ka ek saath jawab
+   hai, isliye baaki cards ke bagal mein nahi, unke upar. */
+.dihat-new .dn-pick-wide {
+  grid-column: 1 / -1;
+}
+
+.dihat-new .dn-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 10px 12px;
+  border: 1px solid var(--pk-line);
+  border-radius: 3px;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.dihat-new .dn-pick:hover {
+  border-color: color-mix(in srgb, var(--pk-accent) 55%, transparent);
+}
+
+/* Asli checkbox chhupa hai, hataya nahi.
+   Hataने se keyboard aur screen reader dono ka control chala jaata.
+   Chhupa hua input abhi bhi Tab se milta hai, Space se chalta hai, aur
+   "checked" bolta hai — dikhne wala kaam border/tick sambhal lete hain. */
+.dihat-new .dn-pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Keyboard wale user ko dikhna chahiye ki abhi kaunsa card chuna hua hai */
+.dihat-new .dn-pick:has(input:focus-visible) {
+  outline: 2px solid var(--pk-accent);
+  outline-offset: 2px;
+}
+/* Chuna hua card — accent border aur zara sa bhara background.
+   Background `color-mix` se banta hai, pakke rgba() se nahi: cream
+   panel pe wo purana `rgba(200,162,75,.1)` lagbhag dikhta hi nahi tha,
+   kyunki gold aur cream dono halke hain. */
+.dihat-new .dn-pick:has(input:checked) {
+  border-color: var(--pk-accent);
+  background: color-mix(in srgb, var(--pk-accent) 9%, transparent);
+}
+/* Naap poori — bacha hua card ab chuna nahi jaa sakta */
+.dihat-new .dn-pick-off {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+.dihat-new .dn-pick-off:hover {
+  border-color: var(--pk-line);
+}
+
+.dihat-new .dn-pick-thumb {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 40px;
+}
+.dihat-new .dn-pick-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.dihat-new .dn-pick-name {
+  font-family: var(--dn-font-body);
+  font-weight: 600;
+  font-size: var(--dn-fs-md);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--pk-text);
+}
+.dihat-new .dn-pick-price {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  letter-spacing: 0.02em;
+  color: var(--pk-accent);
+}
+/* Chuna hua card ek chhota tick bhi dikhata hai — rang ke bharose
+   akela nahi chhodte. Rang na dikhne wale (colour-blind) user ke liye
+   border ka gold aur background ka farak kaafi nahi hota. */
+.dihat-new .dn-pick-tick {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--dn-fs-base);
+  color: var(--pk-accent);
+  opacity: 0;
+}
+.dihat-new .dn-pick:has(input:checked) .dn-pick-tick {
+  opacity: 1;
+}
+
+/* ---- Ginti + button ---- */
+/* ---- "Add more?" confirm ----
+   Narrower than the gift picker, which is a chooser; this only asks a
+   question, so it is sized to the sentence rather than to a grid. */
+.dihat-new .dn-confirm {
+  max-width: 400px;
+  padding: clamp(20px, 2.2vw, 30px);
+}
+.dihat-new .dn-confirm-title {
+  font-family: var(--dn-font-display);
+  font-weight: 600;
+  font-size: var(--dn-text-h4);
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-confirm-body {
+  margin-top: clamp(8px, 0.9vw, 12px);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  line-height: 1.55;
+  color: var(--dn-ink-muted);
+}
+.dihat-new .dn-confirm-body strong {
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-confirm-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: clamp(18px, 2vw, 26px);
+}
+
+.dihat-new .dn-modal-foot {
+  margin-top: clamp(18px, 1.8vw, 26px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Stepper popup ke andar gehre roop mein */
+.dihat-new .dn-modal .dn-qty {
+  border-color: var(--pk-line);
+}
+.dihat-new .dn-modal .dn-qty-btn,
+.dihat-new .dn-modal .dn-qty-num {
+  color: var(--pk-text);
+}
+.dihat-new .dn-modal-cta {
+  flex: 1;
+  border-radius: 3px;
+  padding: clamp(11px, 0.95vw, 14px) 18px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  /* Site ke baaki buttons jaisa — gehri ink pe cream text.
+     Cream panel pe gold ka bhara hua button halka pad jaata tha aur
+     "yahi dabana hai" wali baat kho jaati thi. */
+  background: var(--dn-hero-ink);
+  color: var(--dn-bg);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.dihat-new .dn-modal-cta:hover:not(:disabled) {
+  opacity: 0.85;
+}
+.dihat-new .dn-modal-cta:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.dihat-new .dn-modal-hint {
+  margin-top: 10px;
+  text-align: center;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+  letter-spacing: 0.06em;
+  color: var(--pk-muted);
+}
+
+@media (max-width: 420px) {
+  /* Bahut chhoti screen pe do kaatarein tang pad jaati hain —
+     naam aur daam dono ek line mein nahi aate */
+  .dihat-new .dn-pick-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   MOBILE / VERTICAL — card ka text bada
+   ─────────────────────────────────────────────────────────────
+   Card ab poori chaudai leta hai (pehle slider mein 78%, desktop pe
+   chauthai). Utni jagah mein 12px ka naam aur 11px ka daam bemaani
+   chhote lagte the — jagah padi rehti thi aur padhne mein zor lagta.
+
+   Desktop ki naap nahi chhedi: wahan chaar card ek kataar mein hain
+   aur wahi size theek hai. Ye sirf ek-khambe wale roop ke liye hai.
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .dihat-new {
+    --dn-card-art-h: 240px;
+    --dn-card-name: var(--dn-fs-md);
+    --dn-card-desc: var(--dn-fs-sm);
+    --dn-card-price: var(--dn-fs-sm);
+  }
+
+  /* Button aur stepper bhi saath badhein, warna text ke bagal mein
+     wo bacche jaise dikhte hain — aur 44px se chhota tap target
+     ungli ke liye waise bhi chhota hai */
+  .dihat-new .dn-card-btn {
+    font-size: var(--dn-fs-base);
+    padding: 12px 20px;
+  }
+  .dihat-new .dn-qty-btn {
+    padding: 10px 14px;
+    font-size: var(--dn-fs-base);
+  }
+  .dihat-new .dn-qty-num {
+    font-size: var(--dn-fs-lg);
+    min-width: 1.4em;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MOBILE — text baayein, buttons daayein
+   ─────────────────────────────────────────────────────────────
+   Desktop pe `.dn-card-foot` kuch nahi karta: sab kuch ek ke neeche
+   ek rehta hai, jaisa tha. Card wahan patla hai (chaar ek kataar
+   mein), to text ke bagal mein button ke liye jagah hai hi nahi.
+
+   Mobile pe card poori chaudai leta hai. Wahan text ke daayein badi
+   khaali jagah bachti thi, aur buttons uske NEECHE ek poori kataar
+   aur le lete the — yaani jagah do jagah barbaad. Ab dono bagal-bagal.
+
+   Buttons apne khambe mein KHADE (column) hain, bagal-bagal nahi:
+   ginti (~90px) + "Add to cart" (~110px) ek line mein 200px maangte
+   hain, aur utna dene par text ke liye kuch nahi bachta.
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 639px) {
+  /* On a card that carries a price, the two columns are bottom-aligned
+     so the last thing in each — the price row, and the "Add to cart"
+     button — sit on one line. Centred, the price hung 17px below the
+     button and the two read as unrelated.
+
+     `:has()` keeps this to the honey cards. The gift card has no price
+     row, so its text column is the shorter of the two, and bottom
+     aligning it is what put its buttons up level with the heading —
+     which is why this block centres by default. */
+  .dihat-new .dn-card-foot:has(.dn-card-price-row) {
+    align-items: flex-end;
+  }
+
+  .dihat-new .dn-card-foot {
+    display: flex;
+    /* Beech se aligned, neeche se nahi.
+       `flex-end` tab theek tha jab text buttons se lamba hota. Gift
+       card pe ulta hai — do buttons ka khamba do line ke text se
+       lamba hai, to neeche se align karne pe "Add to cart" upar
+       shirshak ke barabar ja pahunchta tha aur "Order now" akela
+       neeche. Ab dono buttons ek jodi ki tarah text ke beech mein
+       rehte hain. */
+    align-items: center;
+    gap: 12px;
+  }
+  .dihat-new .dn-card-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .dihat-new .dn-card-buy {
+    flex: none;
+    /* Upar wala margin ab bekaar hai — button text ke saath neeche se
+       aligned hai, uske neeche nahi */
+    margin-top: 0 !important;
+  }
+  .dihat-new .dn-card-buyrow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  /* Khambe mein dono barabar chaude dikhein */
+  .dihat-new .dn-card-buyrow .dn-qty {
+    justify-content: center;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ANCHOR PE UTARNE KI JAGAH
+   ─────────────────────────────────────────────────────────────
+   Nav se "#honeys" ya "#gifts" dabane pe browser section ko bilkul
+   screen ke upar chipka deta hai. Us haalat mein pehla card itna
+   upar aa jaata hai ki wo box→jar wali patti ke andar ghus jaata
+   hai — landing hote hi wo aadha khula dikhta, jabki neeche wale
+   sab band. Wahi "weirdness" thi.
+
+   `scroll-margin-top` browser ko thoda pehle rukne ko kehta hai, to
+   section screen ke 18% neeche utarta hai aur saare card patti ke
+   BAAHAR (band) rehte hain. Uske baad scroll karne pe hi khulna
+   shuru hota hai — ek-ek karke, ek jaisa.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new #our-honeys,
+.dihat-new #gift-packs {
+  scroll-margin-top: 18vh;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PRICE — struck-through price and savings tag
+   ─────────────────────────────────────────────────────────────
+   Three parts, always in this order:
+
+     ₹599 (struck through)   ₹399 (selling)   [ 33% off ]
+
+   The order is deliberate. The eye travels from the left: old price
+   first, then the new one, so the saving reads itself. Reversed, the
+   customer has to read the line twice.
+
+   The struck-through price never appears alone. With no `compareAt`,
+   only the selling price prints and the tag is dropped as well (see
+   `PriceTag.tsx`) — an invented saving is never shown.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .dn-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 clamp(6px, 0.5vw, 9px);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-card-price);
+  letter-spacing: 0.02em;
+}
+
+.dihat-new .dn-price-was {
+  color: var(--dn-strike);
+  text-decoration: line-through;
+  /* A thin rule — a heavy one makes the number unreadable */
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0;
+  font-weight: 400;
+}
+
+.dihat-new .dn-price-now {
+  /* Bigger and darker than everything beside it. The filled green tag
+     is loud by design, and the selling price has to stay the loudest
+     thing in the row — it is the number the shopper is actually being
+     asked to agree to. */
+  color: var(--dn-ink);
+  font-size: 1.16em;
+  font-weight: 700;
+}
+
+.dihat-new .dn-price-save {
+  /* Keeps the tag from dropping onto a line of its own */
+  white-space: nowrap;
+  border-radius: 999px;
+  background: var(--dn-save-bg);
+  color: var(--dn-save-fg);
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.36em 0.66em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  /* The row is baseline-aligned, which is right for the two numbers —
+     they should sit on one line. It is wrong for the pill: a baseline
+     puts the TEXT inside the pill on that line, so the pill's own
+     padding hangs below it and the tag rides low against the price.
+
+     Centring it on the line instead lines the pill up with the number
+     it belongs to, whatever size either of them is. There used to be a
+     `translateY(0.1em)` nudge doing this by hand; it was measured
+     against the old outline tag and was left behind when the tag became
+     solid, larger and heavier — it was pushing the pill further out,
+     not correcting it. */
+  align-self: center;
+}
+
+/* The card's price row keeps the spacing the old single-line price
+   had, so nothing below it shifts. */
+.dihat-new .dn-card-price-row {
+  margin-top: clamp(8px, 0.8vw, 12px);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HONEY TREE — the ambient hero illustration
+   ─────────────────────────────────────────────────────────────
+   The SVG carries a viewBox and no width/height, which is what makes
+   it responsive: it takes the width it is given and works out its own
+   height from the 1536 × 1024 ratio. Nothing here overrides
+   preserveAspectRatio, so the tree can never be stretched.
+
+   The artwork's own background plate is #f4eade — the same colour as
+   `--dn-bg`. That is why the illustration has no visible edge: where
+   the picture ends, the page carries on in the same colour.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .dn-honey-tree {
+  width: 100%;
+  height: 100%;
+}
+
+/* The frame gives the artwork a definite box on all four sides, and
+   `preserveAspectRatio` (left at its default of xMidYMid meet) fits the
+   drawing inside it and centres it on both axes. That is what puts the
+   tree in the middle of the gap rather than against one edge of it, and
+   it is also why the tree can never be stretched: the SVG letterboxes
+   itself instead. */
+.dihat-new .dn-honey-tree svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HERO NAV — a row of links, or a hamburger and a stacked sheet
+   ─────────────────────────────────────────────────────────────
+   The switch is NOT a width breakpoint. A row of links fails when the
+   screen turns tall and narrow, not when it merely gets small: a phone
+   held sideways is 844 x 390 and has ample room for the bar, while the
+   same phone upright has none. So the rule follows the shape of the
+   viewport.
+
+   Read the query as: keep the desktop bar whenever the screen is at
+   least tablet-wide OR is landscape. Everything else — a narrow screen
+   in portrait, which is to say a phone held upright — gets the
+   hamburger. Tablets keep the bar in both orientations, since even
+   upright they are 768px across.
+
+   The comma is an OR. Both selectors flip together, so the bar and the
+   hamburger can never appear at once.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .dn-nav-inline {
+  display: none;
+  align-items: center;
+  justify-self: center;
+  gap: var(--dn-nav-gap);
+}
+
+/* Eight links need room: below 1180px (tablets, phones, small laptops) they live in the menu. */
+@media (min-width: 1180px) {
+  .dihat-new .dn-nav-inline {
+    display: flex;
+  }
+
+  .dihat-new .dn-hdr__icon.dn-nav-toggle {
+    display: none;
+  }
+}
+
+/* ---- The bar ------------------------------------------------------
+   One header for every page. Fixed to the top, cream, the same height
+   everywhere; a spacer of that height keeps page content below it. The
+   hairline and soft shadow appear only once the page has scrolled, so at the
+   very top (the home hero) the bar is invisible against the page. */
+.dihat-new {
+  /* Grows with the base font size, so the bar keeps its proportions on a large screen. */
+  --dn-header-h: calc(4.2rem + 0.2vw);
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .dihat-new {
+    --dn-header-h: 64px;
+  }
+}
+/* The base font size follows the screen: 17px up to a laptop, growing to 22px on a large monitor.
+   Everything sized in rem (text, spacing, the header) grows with it, which is what makes a wide
+   screen look full rather than shrunk. Scoped with :has() so the admin panel keeps its own size. */
+html:has(.dihat-new) {
+  font-size: clamp(17px, 11px + 0.45vw, 22px);
+}
+@media print {
+  html:has(.dihat-new) {
+    font-size: 17px;
+  }
+}
+
+/* Links to #sections should stop below the bar, not under it. */
+html:has(.dihat-new) {
+  scroll-padding-top: 88px;
+}
+
+.dihat-new .dn-hdr-spacer {
+  height: var(--dn-header-h);
+}
+.dihat-new .dn-hdr {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--dn-header-h);
+  background: var(--dn-bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.dihat-new .dn-hdr[data-scrolled] {
+  border-bottom-color: var(--dn-divider);
+  box-shadow: 0 8px 22px -16px rgb(42 33 24 / 0.4);
+}
+/* Same side margins as the footer, so the two line up. */
+.dihat-new .dn-hdr__inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  height: 100%;
+  width: var(--dn-wrap);
+  margin-inline: auto;
+}
+.dihat-new .dn-hdr__brand {
+  display: block;
+  line-height: 0;
+}
+.dihat-new .dn-hdr__brand img {
+  height: clamp(38px, 2.2rem + 0.4vw, 60px);
+  width: auto;
+}
+.dihat-new .dn-hdr__actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.dihat-new .dn-hdr__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--dn-hero-ink);
+  transition: background 0.2s ease;
+}
+.dihat-new .dn-hdr__icon:hover {
+  background: color-mix(in srgb, var(--dn-ink) 7%, transparent);
+}
+.dihat-new .dn-hdr__badge {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--dn-olive);
+  color: #f5efe5;
+  font-family: var(--dn-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+/* An empty cart shows no badge: a "0" on every page is noise. */
+.dihat-new .dn-hdr__badge[data-empty] {
+  display: none;
+}
+
+/* ---- A link in the bar ------------------------------------------
+   Inter. The gold underline marks the page you are on and grows in on hover. */
+.dihat-new .dn-nav-link {
+  position: relative;
+  display: block;
+  padding-block: 8px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-md);
+  font-weight: 500;
+  color: var(--dn-ink-muted);
+  transition: color 0.2s ease;
+}
+
+.dihat-new .dn-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--dn-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 200ms ease-out;
+}
+
+.dihat-new .dn-nav-link:hover {
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-nav-link:hover::after,
+.dihat-new .dn-nav-link[data-current]::after {
+  transform: scaleX(1);
+}
+
+.dihat-new .dn-nav-link[data-current] {
+  color: var(--dn-hero-ink);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MOBILE MENU — the full-screen panel
+   ─────────────────────────────────────────────────────────────
+   A page of its own, not a dropdown: a cream panel filling nearly the
+   whole screen, four links centred in the middle of it, a small X in
+   the corner, and a dark margin showing all round.
+
+   `100dvh` and not `100vh`. On a phone the address bar makes `vh`
+   taller than the screen actually is, so `100vh` would push the bottom
+   of the panel — and the last link in it — under the browser chrome.
+   `dvh` follows the bar as it comes and goes.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .dn-menu {
+  position: fixed;
+  inset: 0;
+  /* Over everything: the hero artwork, the sticky bits, the footer,
+     and the cart's own overlays. */
+  z-index: 200;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The dark ground the brief describes. This site's page background
+     is cream, so the dark has to be painted here — see MobileMenu.tsx. */
+  background: color-mix(in srgb, var(--dn-hero-ink) 62%, transparent);
+  animation: dn-menu-in 280ms ease-out both;
+}
+
+/* The panel is set like a page: head, middle, foot. `1fr` on the middle
+   row is what centres the links in the space actually LEFT OVER, so
+   they stay optically centred whether or not the foot is there. */
+.dihat-new .dn-menu-panel {
+  position: relative;
+  background: var(--dn-bg);
+  /* Nearly the whole viewport — the margin is what lets the ground
+     show, and it grows with the safe area so the panel clears a
+     notch and a home indicator. */
+  width: calc(100% - 2 * clamp(10px, 3.5vw, 22px));
+  height: calc(
+    100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+      - 2 * clamp(12px, 2.4vh, 26px)
+  );
+  margin-top: calc(env(safe-area-inset-top) / 2);
+  border-radius: 2px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(16px, 2.8vh, 26px) clamp(20px, 6vw, 34px)
+           clamp(18px, 3vh, 28px);
+  animation: dn-menu-panel-in 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* ---- Head: wordmark left, close right ---- */
+.dihat-new .dn-menu-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dihat-new .dn-menu-brand {
+  display: block;
+  /* Small on purpose. It is here to say whose menu this is, not to
+     be the loudest thing on the panel. */
+  width: clamp(74px, 22vw, 96px);
+  opacity: 0.9;
+}
+
+.dihat-new .dn-menu-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 44px of touch target, per the platform minimum. The negative
+     margin pulls the box back so the ICON still lines up with the
+     panel padding — otherwise the extra target area reads as a
+     misaligned X. */
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px -12px 0 0;
+  color: var(--dn-hero-ink);
+  transition: opacity 200ms ease;
+}
+
+.dihat-new .dn-menu-close:hover {
+  opacity: 0.6;
+}
+
+/* The links sit in the middle of the panel, not under the header —
+   the whole point of the format is the air around them. */
+.dihat-new .dn-menu-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.7vh, 28px);
+  text-align: center;
+  /* Eight links: centred when they fit, scrollable when they do not (a short phone). */
+  justify-content: safe center;
+  overflow-y: auto;
+  padding-block: 8px;
+}
+
+.dihat-new .dn-menu-link {
+  font-family: var(--dn-font-display);
+  font-size: clamp(25px, 6.6vw, 34px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--dn-hero-ink);
+  transition: opacity 200ms ease;
+  /* Each link arrives just after the one above it. 55ms is enough to
+     read as a sequence and short enough that the whole group has
+     settled well inside the brief's 250-450ms. */
+  animation: dn-menu-link-in 300ms ease-out both;
+  animation-delay: calc(120ms + var(--i) * 55ms);
+}
+
+/* Where you are — the muted gold the rest of the site uses for trim.
+   Not a pill, not an underline: just the colour. */
+.dihat-new .dn-menu-link[data-current] {
+  color: var(--dn-nav-active);
+}
+
+/* ---- Foot: cart and orders, deliberately quiet ----
+   Sans-serif and small, under a hairline. These are not navigation;
+   they are the two controls the panel covered up. */
+.dihat-new .dn-menu-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: clamp(14px, 2vh, 20px);
+  border-top: 1px solid color-mix(in srgb, var(--dn-hero-ink) 14%, transparent);
+}
+
+.dihat-new .dn-menu-foot-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  /* 44px tall for the thumb, without pushing the row taller */
+  min-height: 44px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+  letter-spacing: 0.02em;
+  color: var(--dn-ink-muted);
+  transition: color 200ms ease;
+}
+
+.dihat-new .dn-menu-foot-link:hover {
+  color: var(--dn-hero-ink);
+}
+
+@keyframes dn-menu-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes dn-menu-panel-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes dn-menu-link-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* No movement for anyone who has asked for none. The menu still
+   appears — it simply appears rather than arrives. The stagger has to
+   be flattened too, delay included: a link that is still waiting its
+   turn is invisible, so leaving the delays in place would make the
+   menu open half-empty for a third of a second. */
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .dn-menu,
+  .dihat-new .dn-menu-panel,
+  .dihat-new .dn-menu-link {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LAYOUT 2 — upright, but 768px or wider
+   ─────────────────────────────────────────────────────────────
+   Portrait tablets and squarish desktop windows. The nav is still a row
+   of links here; only the artwork has moved above the headline.
+
+   The hero copy was drawn for a wide screen, where it sits in the left
+   half of the composition. Given the full width of a tablet it reads
+   small and thinly spaced, with a great deal of air left over — which
+   also left the artwork letterboxed, floating well clear of the text
+   instead of sitting just above it.
+
+   So this block does two things at once. It enlarges the headline, the
+   statement and the button, and it opens the gaps between them —
+   especially before the button, which now stands well clear of the
+   line above it. The copy grows taller, the band above it shrinks by
+   the same amount, and the artwork closes the distance.
+
+   The gaps are in `vh` rather than `vw` on purpose: the slack being
+   taken up is vertical, so it should scale with the height of the
+   screen, not its width.
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 768px) and (orientation: portrait) {
+  .dihat-new {
+    /* The bar sits alone across the full width of a tablet, where 17px
+       reads as a caption rather than as navigation. */
+    --dn-nav-link: var(--dn-fs-lg);
+    --dn-nav-gap: clamp(30px, 4vw, 52px);
+
+    /* Wide-screen ki tarah yahan bhi chhota — teen lambi lakeerein
+       92px pe tablet ki poori chaudai bhar deti thin. */
+    --dn-hero-h1: clamp(40px, 6.4vw, 76px);
+    --dn-hero-divider-gap: clamp(22px, 2.6vh, 38px);
+    --dn-hero-statement: clamp(16px, 2vw, 20px);
+    --dn-hero-statement-gap: clamp(18px, 2.2vh, 30px);
+    --dn-hero-cta: clamp(19px, 2.3vw, 24px);
+    /* Zero, because the button no longer sits under the statement — it
+       sits beside it, and the row's own gap does the spacing. */
+    --dn-hero-cta-gap: 0px;
+    --dn-hero-cta-pad-y: clamp(14px, 1.7vw, 20px);
+    --dn-hero-cta-pad-x: clamp(30px, 3.6vw, 46px);
+  }
+
+  /* The statement holds the left, the button moves out to the right into
+     the empty half of the row. Bottoms are aligned rather than centres,
+     so the button sits on the same line the text rests on.
+
+     `flex-wrap` is the safety net: at the narrow end of this range the
+     two could still outgrow the row, and if they do the button drops
+     underneath with `row-gap` beneath it rather than squashing. */
+  .dihat-new .dn-hero-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(24px, 4vh, 44px) clamp(20px, 3vw, 48px);
+  }
+
+  /* Pulled in from the right rather than sitting hard against the
+     padding edge. `space-between` alone throws the button as far right
+     as it will go, which put it in the far corner and crowded the
+     "scroll to explore" rail running down that side of the hero. This
+     brings it back into the open space without moving it so far left
+     that it lands next to the statement again. */
+  .dihat-new .dn-hero-foot > a {
+    margin-right: clamp(20px, 5vw, 72px);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ARTWORK — FILL THE BOX AND CROP, ONCE THE SCREEN IS 4:3 OR TALLER
+   ─────────────────────────────────────────────────────────────
+   The drawing is 3:2 (viewBox 1536 x 1024). Fitted whole — the default
+   `xMidYMid meet` — it letterboxes inside any box that is not also 3:2,
+   and on a narrow screen that waste is most of the picture:
+
+     1024 x 768 (exactly 4:3)   631 x 685 slot, drawing only 631 x 421
+     390 x 844  (a phone)       390 x 376 slot, drawing only 390 x 260
+
+   At that size the tree is a small emblem floating in a lot of cream,
+   and none of the detail — the comb cells, the bees, the flowers —
+   reads at all.
+
+   So from 4:3 downwards the artwork stops fitting and starts COVERING:
+   it is scaled to fill the box on both axes and the overflow is clipped.
+   The tree gets big enough to read, and the crop is what gives the
+   composition its edge-to-edge, drawn-on-the-page feeling.
+
+   WHY THE RIGHT-HAND SIDE IS THE PART KEPT
+
+   `justify-content: flex-end` throws the overflow off the LEFT, so what
+   survives is the right of the drawing: the trunk lands against the
+   left edge, the hive sits just in from it, and the canopy fills the
+   rest. The hive is the whole point of the illustration, and it hangs
+   on the right-hand limb — centring the crop would cut it in half, and
+   keeping the left would lose it completely.
+
+   `align-items: flex-end` keeps the ground on the floor of the box, so
+   the grass and flowers stay in frame and the tree never floats.
+
+   HOW IT COVERS WITHOUT `preserveAspectRatio`
+
+   `slice` would do this in one word, but it is an SVG attribute, not a
+   property, so a media query cannot reach it — and hard-coding it would
+   crop the WIDE layout too, where fitting whole is correct.
+
+   Giving the <svg> element the artwork's own ratio does the same job
+   from CSS. Sized by height, the box comes out 1.5x as wide as it is
+   tall — wider than the slot — and `min-width` covers the opposite case.
+   Since the element then matches the viewBox exactly, `meet` has nothing
+   left to letterbox, and the clipping is done by the wrapper.
+   ───────────────────────────────────────────────────────────── */
+/* ─────────────────────────────────────────────────────────────
+   TOUCH LAYOUTS — every tablet, every phone
+   ─────────────────────────────────────────────────────────────
+   Two tests, because neither alone describes "a device you hold".
+
+   `max-aspect-ratio: 3/2` catches the shape: an iPad is 3:4 upright and
+   4:3 on its side, a phone is taller still. A laptop is 16:10 or wider,
+   so it falls out. The width cap then removes the large desktop windows
+   that happen to be squarish — 1354 and above is treated as a desktop
+   whatever its shape, and keeps the ranged-left composition: copy ranged
+   left, artwork beside it, headline back to three lines.
+
+   Everything a hand-held layout shares lives here. What is NOT shared —
+   how the artwork is cropped — is further down, split by width.
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 1353px) and (max-aspect-ratio: 3 / 2) {
+  /* ---- The first screen ends before the button ----
+     The hero is deliberately taller than the screen. Held at exactly
+     100dvh, the whole block — headline, statement and button — sat in
+     the bottom half and the artwork was squeezed into 42-52% of the
+     view: a small tree with a lot of empty paper around it, and the
+     call to action given away before the visitor had seen anything.
+
+     Overshooting the viewport moves the copy down past the fold, which
+     does two things at once. The button now has to be scrolled to. And
+     the artwork band, which is measured from the header down to wherever
+     the copy starts, grows by the same amount — so the tree gets bigger
+     without being cropped any harder.
+
+     `svh` — NOT `dvh`, which this was and which broke scrolling on iOS.
+
+     `dvh` tracks the viewport as the browser's toolbar slides away, so
+     anything sized in it RESIZES while you scroll. That changes the
+     height of the document under your finger, the browser clamps the
+     scroll position to the new height, and the page springs back instead
+     of moving. It was worst in an in-app browser — Instagram's — where
+     the chrome is taller and the jump bigger.
+
+     `svh` is the viewport with the toolbar SHOWN. It is the smallest of
+     the three and, crucially, it does not change while scrolling, so the
+     document height is fixed and nothing fights the scroll. Sizing to
+     the small viewport also assumes the worst case for the fold, which
+     is the right way round: the button stays below it whether the
+     toolbar is showing or not.
+
+     `vh` would be wrong the other way — it is the LARGEST viewport, so
+     with the toolbar shown the button would sit above the fold. */
+  .dihat-new [data-hero-section] {
+    /* WHERE THE FOLD HAS TO LAND
+       ──────────────────────────
+       Between the statement and the button. Not above the statement —
+       118dvh was a flat guess and at 1328 x 964 it took "ROOTED IN RURAL
+       INDIA" under with the button, leaving the first screen ending on a
+       bare headline.
+
+       The copy is pinned to the bottom of the hero, so the button's top
+       sits at `heroHeight − padding − buttonHeight`. Overshooting by
+       exactly that much puts the button's top on the fold; the last term
+       pushes it just past.
+
+       The button's height is not a token, so it is rebuilt here: about
+       31px of content — the arrow disc, which is taller than the text —
+       plus its own padding top and bottom.
+
+       The tolerance is the gap above the button: land anywhere inside it
+       and the statement is still on screen while the button is not.
+       That gap is set generously below for exactly that reason. */
+    min-height: calc(
+      100svh
+      + clamp(20px, 4vh, 56px)
+      + 31px
+      + 2 * var(--dn-hero-cta-pad-y)
+      + 20px
+    );
+  }
+
+  /* The portrait-tablet layout zeroes this, because there the button sat
+     BESIDE the statement and the row's own gap did the spacing. Stacked
+     again here, the gap has to come back — and it doubles as the margin
+     for error in the rule above, which is why it is not small. */
+  .dihat-new {
+    --dn-hero-cta-gap: clamp(36px, 5vh, 56px);
+  }
+
+  /* ---- Centred ----
+     On a narrow screen the copy has no second column to sit against, so
+     ranging it left leaves it hanging off one edge. Centred, it reads as
+     a title page. The desktop composition is untouched: there the text
+     holds the left half and the artwork answers it on the right. */
+  .dihat-new [data-hero-copy] {
+    text-align: center;
+    /* The base padding is 17vh, which on a tablet is 150px of nothing
+       under the button — and it was holding the button back above the
+       fold even after the hero was made taller. Trimming it moves the
+       copy down and hands the height to the artwork above. */
+    padding-bottom: clamp(20px, 4vh, 56px);
+  }
+
+  /* Two blocks here have a width of their own, and `text-align` cannot
+     move either: it centres what is INSIDE a box, not the box.
+
+     The headline is the one that matters. It carries a `max-width` of
+     11.5em to control its line breaks, and its lines very nearly fill
+     that — so with the box still pinned left, the whole headline read as
+     ranged left while the rule, the statement and the button below it
+     were all centred. Centring the box is what actually lines them up.
+
+     The rule under it is a fixed 38px block with the same problem. */
+  .dihat-new [data-hero-copy] h1,
+  .dihat-new [data-hero-copy] > span[aria-hidden] {
+    margin-inline: auto;
+  }
+
+  /* The measure exists to keep the headline clear of the artwork beside
+     it. Here the artwork is ABOVE, so there is nothing to keep clear of
+     and the cap only stopped the merged first line from fitting. Lifted
+     to the full column, it sets as one line wherever the width allows. */
+  .dihat-new {
+    --dn-hero-h1-measure: 100%;
+
+    /* Sized so the merged sentence actually fits on one line.
+       The portrait-tablet block sets this up to 76px, and at that size
+       "India is the world's #2 honey exporter." is wider than the column
+       — so it wrapped and came out as three lines again, which is the
+       thing the merge was meant to stop. Tuned against the real column
+       width at 580, 700, 780 and 959, with room to spare so a font
+       fallback cannot tip it over. */
+    --dn-hero-h1: clamp(30px, 5.1vw, 52px);
+  }
+
+  /* The statement and the button stack and centre. The portrait-tablet
+     layout sets them side by side with `space-between`, which would put
+     the button out at the right edge on its own. */
+  .dihat-new .dn-hero-foot {
+    display: block;
+  }
+
+  .dihat-new .dn-hero-foot > a {
+    margin-right: 0;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   THE WHOLE TREE — wherever the nav is still a row of links
+   ─────────────────────────────────────────────────────────────
+   The complement of the block above: 768 and wider, or turned on its
+   side. Where the links fit across the top, there is room for the whole
+   illustration too, and a bisected trunk would read as a mistake.
+
+   But "whole" was being taken to mean "the whole FILE", and the file is
+   mostly margin — empty paper left, right and under the drawing. Fitted
+   that way the tree came out small and floated in the middle of the
+   band with dead space above it and below it.
+
+   So the same trick as the phone rule, minus the crop: scale the INK,
+   not the file. The ink box here is the full canopy — left edge to
+   right edge, crown down to the ground line — and it happens to sit
+   dead centre of the file, which is why no horizontal offset is needed.
+
+   The two terms are cover-by-height, capped. Height wins normally, so
+   the tree fills the band top to bottom and the empty band goes away.
+   The cap stops it from growing so wide that the canopy loses more than
+   its outermost leaves — a symmetric trim of the tips, nothing like the
+   trunk cut on phones.
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 1353px) and (max-aspect-ratio: 3 / 2)
+   and ((min-width: 768px) or (orientation: landscape)) {
+  .dihat-new .dn-honey-tree {
+    position: relative;
+    overflow: hidden;
+    container-type: size;
+  }
+
+  .dihat-new .dn-honey-tree svg {
+    position: absolute;
+
+    --dn-tree-h: min(
+      var(--dn-tree-step),
+      calc(100cqh / var(--dn-tree-ink-h)),
+      calc(100cqw / var(--dn-tree-wide-w) / 1.5 * var(--dn-tree-wide-cap))
+    );
+
+    height: var(--dn-tree-h);
+    width: auto;
+    aspect-ratio: 1536 / 1024;
+
+    /* The canopy is centred in the file, so centring the file centres
+       the tree. */
+    left: 50%;
+    transform: translateX(-50%);
+
+    /* Ground line on the band's floor, as everywhere else. */
+    top: calc(100cqh - var(--dn-tree-ground) * var(--dn-tree-h));
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   THE FIRST SENTENCE CLOSES UP — but only where it fits
+   ─────────────────────────────────────────────────────────────
+   The headline carries a break after "world's" for the wide layout,
+   where the column is too narrow to hold the sentence in one line and
+   the browser's own break stranded "exporter." on a line by itself.
+
+   From 580px up there is room to set it as one line, so the break is
+   removed — `display: none` on a <br> leaves no trace in the text.
+
+   Below 580 it is kept. The sentence cannot fit on one line at that
+   width whatever we do, so hiding the break just hands the wrap back to
+   the browser, which strands "exporter." exactly as it did on the wide
+   layout. Better to break where the sentence pauses. */
+@media (min-width: 580px) and (max-width: 1353px) and (max-aspect-ratio: 3 / 2) {
+  .dihat-new .dn-hero-h1-break {
+    display: none;
+  }
+}
+
+/* THE HALF-CUT TREE — wherever the hamburger is.
+   ─────────────────────────────────────────────────────────────
+   This query is deliberately the exact inverse of the nav's, further up
+   this file: the row of links shows at `(min-width: 768px), (orientation:
+   landscape)`, so the hamburger shows at narrower-than-768 AND upright.
+   The tree is cut in the same breath.
+
+   Tying the two together is the point. They are both answers to "is
+   there room across the top of this screen", and when they were decided
+   separately — the nav by width and orientation, the tree by its own
+   pair of ratios — a 737 x 1019 window ended up with a hamburger above
+   an uncropped tree, which is the layout neither rule intended.
+
+   There is no upper bound here beyond the nav's. A half-cut tree was
+   tried on wider screens and it does not work: the crop shows barely
+   half the drawing's width, so in a wide band it either sits in the left
+   half with the right half bare, or — if made to fill — loses the whole
+   canopy off the top. Wide windows keep the whole tree. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .dihat-new .dn-honey-tree {
+    position: relative;
+    overflow: hidden;
+    /* Makes the band the unit of measure, so the rule below can read
+       both its width and its height. */
+    container-type: size;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     FIT THE TREE, NOT THE FILE
+     ─────────────────────────────────────────────────────────────
+     Every earlier attempt here scaled the FILE to the band, and every
+     one of them left a strip of nothing down the right-hand side. The
+     reason is that the file is bigger than the drawing inside it: past
+     the canopy on the right, and under the ground line at the bottom,
+     there is empty paper that belongs to the 3:2 export and to nothing
+     else. Fit the file and you are fitting that margin too.
+
+     So this works on the INK instead. The fractions at the bottom of
+     the file mark where the tree actually is, and the box they describe
+     — not the file's own box — is what gets scaled to fill the band.
+
+     WHICH LIMIT WINS
+
+     The first term sizes the drawing so the ink spans the band's width
+     exactly. That is what closes the right-hand strip, and on a phone
+     it is the term that applies.
+
+     The second is a brake. The band is not the same shape everywhere —
+     roughly 3:4 on a phone, but nearly square at 1024 x 768 — and on
+     the squarer ones filling the width would make the tree so tall that
+     a fifth of the canopy went off the top. The brake caps that loss
+     and gives back a little of the right-hand margin instead.
+     ───────────────────────────────────────────────────────────── */
+  .dihat-new .dn-honey-tree svg {
+    position: absolute;
+
+    /* CONTAIN — the drawing is never cropped beyond the trunk cut.
+       `max()` would fill the band, but it fills it by pushing the
+       overflow off an edge, and in a wide band that edge is the top of
+       the canopy: at 1328 x 964 it took 1011px off, leaving the trunk
+       base and the flowers and nothing else. `min()` stops at whichever
+       limit binds first. */
+    --dn-tree-h: min(
+      var(--dn-tree-step),
+      calc(100cqw / var(--dn-tree-ink-w) / 1.5),
+      calc(100cqh / var(--dn-tree-ink-h))
+    );
+
+    height: var(--dn-tree-h);
+    width: auto;
+    aspect-ratio: 1536 / 1024;
+
+    /* Across: the trunk's centre line lands on the band's left edge, so
+       half the trunk shows and the tree reads as carrying on off-frame
+       rather than standing in the picture with its roots on show. */
+    left: 0;
+    transform: translateX(calc(-1 * var(--dn-tree-trunk)));
+
+    /* Down: the ground line lands on the band's floor. Anchoring the
+       ground rather than an edge is what keeps the grass and flowers
+       put however the height above is decided — anything the scale adds
+       goes off the TOP, where it is only leaves. */
+    top: calc(100cqh - var(--dn-tree-ground) * var(--dn-tree-h));
+  }
+
+}
+
+/* ─────────────────────────────────────────────────────────────
+   STEPPED SIZES — the tree stops zooming
+   ─────────────────────────────────────────────────────────────
+   Everything above sizes the drawing from the viewport, so every pixel
+   of resize moved it: 409px tall at 360 wide, 443 at 390, 488 at 430,
+   565 at 500. On one phone that is invisible, but across devices it
+   means no two ever show the same picture, and dragging a window makes
+   the tree breathe in and out.
+
+   So the height is pinned to a FIXED number inside each band, and only
+   changes when the band changes. Within a band the drawing is identical
+   whatever the width does.
+
+   It goes into the same `min()` as the viewport terms rather than
+   replacing them, which makes it a ceiling and not a driver: on a short
+   window — a phone in an in-app browser — the fixed number would not
+   fit, and the drawing steps down to what the band can hold instead of
+   overflowing. Constant for any normal window; gives way only when the
+   screen genuinely cannot take it.
+
+   The bands follow real devices: small phones, standard phones, large
+   phones and small tablets, then the tablet widths.
+   ───────────────────────────────────────────────────────────── */
+
+/* ---- Bands, by real device width ----
+   CSS cannot see the make of a phone — there is no Samsung or iPhone
+   media feature, and the widths overlap anyway: an iPhone 15 and a Redmi
+   Note are both 393px across and are indistinguishable here. So the
+   bands are cut at the gaps BETWEEN the common widths instead, which
+   gets the same result device by device: each popular handset sits well
+   inside a band rather than near an edge, and every phone of a given
+   size shows exactly the same picture.
+
+   Widest-first, so the narrower query wins on cascade order.
+
+     481-767   large phones, folded-open Folds, iPad Mini (744)
+     420-480   iPhone Plus / Pro Max (428, 430)
+     400-419   iPhone XR / 11 (414), Galaxy A / Redmi (412)
+     385-399   iPhone 14 / 15 / Pro (390, 393), Xiaomi (393)
+     365-384   iPhone SE / mini (375), Galaxy S24 (384)
+      -364     Galaxy S21-S23, Poco, Redmi compact (360)
+   ---------------------------------------------------------------- */
+@media (max-width: 767px) and (orientation: portrait) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 640px; }
+}
+@media (max-width: 480px) and (orientation: portrait) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 530px; }
+}
+@media (max-width: 419px) and (orientation: portrait) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 505px; }
+}
+@media (max-width: 399px) and (orientation: portrait) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 490px; }
+}
+@media (max-width: 384px) and (orientation: portrait) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 462px; }
+}
+@media (max-width: 364px) and (orientation: portrait) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 450px; }
+}
+
+/* ---- Whole-tree zone: wherever the links still fit ----
+     768-819    iPad 9th/10th (768, 810), Galaxy Tab / Xiaomi Pad (800)
+     820-1023   iPad Air (820), iPad Pro 11 (834)
+     1024-1353  iPad Pro 12.9 (1024)
+   ---------------------------------------------------------------- */
+@media (max-width: 1353px) and (max-aspect-ratio: 3 / 2)
+   and ((min-width: 768px) or (orientation: landscape)) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 580px; }
+}
+@media (min-width: 820px) and (max-width: 1353px) and (max-aspect-ratio: 3 / 2) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 590px; }
+}
+@media (min-width: 1024px) and (max-width: 1353px) and (max-aspect-ratio: 3 / 2) {
+  .dihat-new .dn-honey-tree svg { --dn-tree-step: 600px; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   WHAT HAS TO FIT
+   ─────────────────────────────────────────────────────────────
+   ONE CUT, ON THE LEFT, AND NOWHERE ELSE.
+
+   The region that must be on screen is the drawing from the trunk's
+   centre line across to its own right edge, at its full height. So the
+   file's top, right and bottom edges all land inside the band, and the
+   only thing lost is the half of the tree to the left of the trunk.
+
+   That is why `ink-w` is 0.522 and not 0.446. 0.446 measured out to the
+   right edge of the CANOPY, which pushed the outermost leaves flush
+   against the side of the band and made the tree look cut off there.
+   Running to the file's edge instead keeps the margin the illustrator
+   drew, and the canopy ends in air.
+
+   `ink-h` is 1 and `ground` is 1 for the same reason: the whole height
+   is kept, anchored on the file's bottom edge rather than on the ground
+   line, so nothing is trimmed off the crown either.
+
+   `crop-cap` is 1, which turns the `min()` above into a contain rather
+   than a cover — the framing is allowed to leave a little air, but
+   never to crop. Raise it only if a cut top becomes preferable to that.
+   ───────────────────────────────────────────────────────────── */
+.dihat-new {
+  --dn-tree-trunk: 47.8%;
+  --dn-tree-ink-w: 0.522;
+  --dn-tree-ink-h: 1;
+  --dn-tree-ground: 1;
+  /* 1 would mean "never crop", and that was right when the only phone
+     in question was 430 wide. On a bigger phone the band gets wide
+     relative to its height, and a window showing 52% of the drawing
+     cannot fill it — the tree ended up in the left half with the right
+     half empty. 1.18 lets it grow past the band's height by up to 18%,
+     which fills the width; the cost comes off the crown, above the
+     branches, and at 430 the term never binds so that size is
+     unchanged. */
+  --dn-tree-crop-cap: 1.18;
+
+  /* Tablet-only. `wide-w` is the canopy at its widest — left edge to
+     right edge — as a fraction of the file, and `wide-cap` is how far
+     past the band that is allowed to grow before the leaf tips start
+     coming off. 1.18 trims the tips and nothing more. */
+  /* Fallback for any window the bands do not name — large enough that
+     `min()` falls through to the viewport terms, leaving the behaviour
+     exactly as it was before the bands existed. */
+  --dn-tree-step: 9999px;
+
+  --dn-tree-wide-w: 0.846;
+  /* 1 = contain, and it has to stay 1. At 1.18 the drawing was allowed
+     to outgrow the band by 18% to fill it, which it paid for by taking
+     the outermost leaves off the sides — visible as the canopy being
+     clipped between 580 and 780 wide. Nothing is cropped here now. */
+  --dn-tree-wide-cap: 1;
+}

@@ -1,0 +1,352 @@
+/* ─────────────────────────────────────────────────────────────
+   "PLAN MY CORPORATE GIFT" — the requirement form
+   ─────────────────────────────────────────────────────────────
+   Loaded after `gifting.css`; restyles the form to match the shop
+   (cart, checkout) without touching its markup or logic.
+
+   - Inter for labels, choices and controls; the brand serif stays on the
+     step headings and their italic accent.
+   - The same surfaces, 14px corners, gold focus ring and olive action
+     colour as the shop (`shop.css`).
+   - Choices are cards: selected = solid olive with a gold tick, so the
+     answer is unmistakable at a glance on a phone at an event.
+   - Each step arrives field by field; the progress bar fills with a
+     spring; the success tick bursts once.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Dialog ───────────────────────────────────────────────────── */
+.dg-form-backdrop {
+  background: color-mix(in srgb, var(--dn-hero-ink) 58%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.dg-form {
+  --dg-field-bg: #fffdf9;
+  --dg-field-line: color-mix(in srgb, var(--dn-ink) 28%, transparent);
+  --dg-card: #fbf7f0;
+  --dg-gold-ring: #a9822f;
+  font-family: var(--dn-font-ui);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 720px) {
+  .dg-form {
+    border-radius: 22px;
+    box-shadow: 0 2px 4px rgb(42 33 24 / 0.08), 0 40px 90px -20px rgb(42 33 24 / 0.5);
+  }
+}
+
+.dg-form :focus-visible {
+  outline: 2px solid var(--dg-gold-ring);
+  outline-offset: 2px;
+}
+
+/* ── Head and progress ────────────────────────────────────────── */
+.dg-form__head {
+  border-bottom-color: color-mix(in srgb, var(--dn-ink) 10%, transparent);
+}
+.dg-form__progress {
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dn-ink-muted);
+}
+.dg-form__bar {
+  gap: 6px;
+}
+.dg-form__bar span {
+  height: 4px;
+  border-radius: 4px;
+}
+.dg-form__bar span::after {
+  background: linear-gradient(90deg, var(--dn-olive), var(--dn-gold));
+  transition: transform 0.7s cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+
+/* ── Step arrival: field by field ─────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .dg-form__step {
+    animation: none;
+  }
+  .dg-form__step > * {
+    animation: dg-step-in 0.5s var(--dg-ease-out) both;
+  }
+  .dg-form__step > :nth-child(2) { animation-delay: 0.04s; }
+  .dg-form__step > :nth-child(3) { animation-delay: 0.08s; }
+  .dg-form__step > :nth-child(4) { animation-delay: 0.12s; }
+  .dg-form__step > :nth-child(5) { animation-delay: 0.16s; }
+  .dg-form__step > :nth-child(6) { animation-delay: 0.2s; }
+  .dg-form__step > :nth-child(7) { animation-delay: 0.24s; }
+  .dg-form__step > :nth-child(n + 8) { animation-delay: 0.28s; }
+
+  /* The short rule under a heading draws itself */
+  .dg-form .dg-rule {
+    transform-origin: left center;
+    animation: dg-rule-draw 0.6s 0.2s var(--dg-ease-out) both !important;
+  }
+}
+@keyframes dg-rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Recap of earlier answers ─────────────────────────────────── */
+.dg-recap__line {
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-md);
+  border: 1px solid color-mix(in srgb, var(--dn-ink) 10%, transparent);
+  border-radius: 12px;
+  background: var(--dg-card);
+}
+.dg-recap__edit {
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--dn-ink-muted);
+}
+
+/* ── Labels and fields ────────────────────────────────────────── */
+.dg-field__label {
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+.dg-field__optional {
+  font-weight: 400;
+  color: var(--dn-ink-muted);
+}
+.dg-field__err {
+  font-weight: 500;
+}
+
+.dg-input,
+.dg-textarea,
+.dg-input-group {
+  border-radius: 14px;
+  border-color: var(--dg-field-line);
+  background: var(--dg-field-bg);
+  font-family: var(--dn-font-ui);
+}
+.dg-input-group__prefix {
+  font-weight: 600;
+  color: var(--dn-ink-muted);
+}
+.dg-input:focus,
+.dg-textarea:focus,
+.dg-input-group:focus-within {
+  border-color: var(--dg-gold-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dn-gold) 32%, transparent);
+}
+.dg-input[aria-invalid="true"],
+.dg-input-group[data-invalid="true"] {
+  border-color: #a8341f;
+}
+
+/* ── Choices: cards, solid olive when chosen ──────────────────── */
+.dg-tile,
+.dg-pill {
+  border-color: var(--dg-field-line);
+  background: var(--dg-field-bg);
+  box-shadow: 0 1px 0 rgb(42 33 24 / 0.04);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.25s ease,
+    transform 0.16s var(--dg-ease-out);
+}
+.dg-tile {
+  min-height: 78px;
+  border-radius: 14px;
+}
+.dg-tile__value {
+  font-family: var(--dn-font-ui);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.dg-tile__unit {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: var(--dn-fs-2xs);
+}
+.dg-tile--words .dg-tile__value {
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+}
+.dg-pill {
+  min-height: 46px;
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-md);
+  font-weight: 500;
+  color: var(--dn-hero-ink);
+}
+
+.dg-tile[aria-checked="true"],
+.dg-pill[aria-checked="true"] {
+  border-color: var(--dn-olive);
+  background: var(--dn-olive);
+  color: #f8f2e7;
+  box-shadow: 0 8px 18px -10px rgb(52 54 14 / 0.8);
+}
+.dg-tile[aria-checked="true"] .dg-tile__unit {
+  color: rgb(248 242 231 / 0.75);
+}
+.dg-tile__tick,
+.dg-pill[aria-checked="true"] .dg-pill__tick {
+  background: var(--dn-gold);
+  border-color: var(--dn-gold);
+  color: #2a2118;
+}
+.dg-pill__tick {
+  border-color: var(--dg-field-line);
+}
+.dg-tile__tick {
+  transition: opacity 0.18s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dg-tile:hover:not([aria-checked="true"]),
+  .dg-pill:hover:not([aria-checked="true"]) {
+    border-color: var(--dn-ink-muted);
+    transform: translateY(-1px);
+  }
+}
+
+/* ── Step 0: the gift box picker ──────────────────────────────── */
+.dg-gifts__group {
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--dn-ink) 10%, transparent);
+  border-radius: 16px;
+  background: var(--dg-card);
+  box-shadow: 0 1px 2px rgb(42 33 24 / 0.04), 0 10px 24px -18px rgb(42 33 24 / 0.3);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dg-gifts__group:hover {
+    border-color: color-mix(in srgb, var(--dn-ink) 22%, transparent);
+    box-shadow: 0 2px 4px rgb(42 33 24 / 0.05), 0 16px 30px -18px rgb(42 33 24 / 0.38);
+  }
+}
+.dg-gifts__photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+.dg-gifts__name {
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+}
+.dg-gifts__jars {
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--dn-fs-xs);
+  color: var(--dn-ink-muted);
+}
+.dg-gift {
+  background: var(--dg-field-bg);
+}
+.dg-gift[aria-checked="true"] {
+  background: var(--dn-olive);
+}
+.dg-gift__dots span {
+  border-color: #fffdf9;
+}
+.dg-gift__tick {
+  background: var(--dn-gold);
+  color: #2a2118;
+}
+
+/* ── Date row, consent, remembered details ────────────────────── */
+.dg-consent__box {
+  border-radius: 6px;
+}
+.dg-remembered {
+  border: 1px solid color-mix(in srgb, var(--dn-ink) 10%, transparent);
+  border-radius: 12px;
+  background: var(--dg-card);
+}
+.dg-form__alert {
+  border-radius: 14px;
+}
+
+/* ── Foot: the one action ─────────────────────────────────────── */
+.dg-form__foot {
+  background: color-mix(in srgb, var(--dn-bg) 92%, white);
+  border-top-color: color-mix(in srgb, var(--dn-ink) 12%, transparent);
+  box-shadow: 0 -12px 28px -20px rgb(42 33 24 / 0.35);
+}
+.dg-form__action {
+  min-height: 54px;
+  border-radius: 14px;
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 10px 20px -12px rgb(52 54 14 / 0.8);
+}
+.dg-form__action .dg-btn__arrow {
+  transition: transform 0.25s var(--dg-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dg-form__action:hover:not(:disabled) .dg-btn__arrow {
+    transform: translateX(4px);
+  }
+}
+.dg-form__promise {
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-xs);
+  font-weight: 500;
+}
+
+/* ── Success ──────────────────────────────────────────────────── */
+.dg-success__heading,
+.dg-form__heading {
+  font-family: var(--dn-font-brand);
+}
+.dg-success__gift {
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(42 33 24 / 0.06), 0 14px 30px -16px rgb(42 33 24 / 0.4);
+}
+.dg-success__gift img {
+  border-radius: 18px;
+}
+.dg-success__mark {
+  background: var(--dn-olive);
+  box-shadow: 0 0 0 4px var(--dn-bg), 0 0 0 9px color-mix(in srgb, var(--dn-gold) 40%, transparent);
+}
+.dg-success__dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.dg-success__ref {
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-tile,
+  .dg-pill,
+  .dg-gifts__group,
+  .dg-form__action .dg-btn__arrow {
+    transition: none;
+  }
+  .dg-form__bar span::after {
+    transition: none;
+  }
+}

@@ -1,0 +1,427 @@
+/* ─────────────────────────────────────────────────────────────
+   HONEY PAGES — /honey/tulsi, /honey/acacia, /honey/multifloral, /honey/barseem
+   ─────────────────────────────────────────────────────────────
+   Markup: `honey/[slug]/page.tsx`. Tokens, buttons and the jar card come
+   from `shop.css` / `catalog.css`; this file is only the page layout.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new .hp {
+  --hp-gold-ink: #7a5c18; /* gold as text on cream, 5:1 */
+  background: var(--dn-bg);
+  padding-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+  overflow-x: clip;
+}
+.dihat-new .hp > * {
+  width: var(--dn-wrap);
+  margin-inline: auto;
+}
+
+/* ── Breadcrumb ── */
+.dihat-new .hp-crumbs {
+  padding-top: 1.25rem;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-3);
+}
+.dihat-new .hp-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .hp-crumbs li + li::before {
+  content: "/";
+  margin-right: 0.35rem;
+  color: var(--sx-line-strong);
+}
+.dihat-new .hp-crumbs a {
+  color: var(--sx-ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--sx-line-strong);
+}
+.dihat-new .hp-crumbs [aria-current] {
+  color: var(--sx-ink);
+  font-weight: 600;
+}
+
+/* ── Top: jar + words ── */
+.dihat-new .hp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  padding-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+.dihat-new .hp-art {
+  position: relative;
+  aspect-ratio: 5 / 4.4;
+  border-radius: var(--sx-r-lg);
+  background:
+    radial-gradient(90% 70% at 40% 100%, rgb(200 162 75 / 0.25), transparent 70%),
+    linear-gradient(#f8f0e3, #f1e5d2);
+  border: 1px solid var(--sx-line);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .hp-art__jar {
+  position: absolute;
+  left: 6%;
+  bottom: 0;
+  width: 62%;
+  height: 90%;
+}
+.dihat-new .hp-art__flower {
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  width: 34%;
+  height: 92%;
+}
+.dihat-new .hp-eyebrow {
+  margin: 0;
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hp-gold-ink);
+}
+.dihat-new .hp-h1 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(2.5rem, 1.8rem + 3vw, 4.25rem);
+  line-height: 1.02;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .hp-taste {
+  margin: 0.6rem 0 0;
+  font-size: var(--dn-fs-lg);
+  font-style: italic;
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.6rem;
+  margin: 1.25rem 0 0;
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp-from strong {
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--sx-ink);
+}
+.dihat-new .hp-prose {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+.dihat-new .hp-prose p,
+.dihat-new .hp-prose-p {
+  margin: 0;
+  font-size: var(--dn-fs-base);
+  line-height: 1.7;
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp-why {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .hp-why li {
+  position: relative;
+  padding-left: 1.75rem;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+.dihat-new .hp-why li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--sx-action)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none'%3E%3Cpath d='M3 7.4 5.8 10 11 4.4' stroke='%23f8f2e7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 70% no-repeat;
+}
+
+/* ── Sections ── */
+.dihat-new .hp-section {
+  margin-top: clamp(2.75rem, 2rem + 4vw, 5.5rem);
+}
+.dihat-new .hp-h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  line-height: 1.1;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .hp-lead {
+  max-width: 44rem;
+  margin: 0.7rem 0 0;
+  font-size: var(--dn-fs-base);
+  line-height: 1.6;
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp a:not(.sx-btn):not(.hp-more__card) {
+  color: var(--sx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--dn-gold);
+}
+.dihat-new .hp-sizes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.dihat-new .hp-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+}
+.dihat-new .hp-ways {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .hp-ways li {
+  padding: 0.7rem 1rem;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r);
+  font-size: var(--dn-fs-base);
+  color: var(--sx-ink);
+}
+.dihat-new .hp-two .hp-prose-p {
+  margin-top: 1rem;
+}
+
+/* ── Other honeys ── */
+.dihat-new .hp-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .hp-more__card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem;
+  color: var(--sx-ink);
+  text-decoration: none;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r);
+  transition: transform var(--sx-base) var(--sx-ease), box-shadow var(--sx-base) var(--sx-ease);
+}
+.dihat-new .hp-more__card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sx-shadow-hi);
+}
+.dihat-new .hp-more__card strong {
+  display: block;
+  font-size: var(--dn-fs-base);
+}
+.dihat-new .hp-more__card span span {
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp-more__img {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 72px;
+}
+
+@media (min-width: 700px) {
+  .dihat-new .hp-sizes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dihat-new .hp-more {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .dihat-new .hp-top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .dihat-new .hp-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .hp-more__card {
+    transition: none;
+  }
+  .dihat-new .hp-more__card:hover {
+    transform: none;
+  }
+}
+
+/* ── Home page: the block of plain words about the honey ── */
+.dihat-new .hp-about {
+  padding-top: 0;
+}
+.dihat-new .hp-about__text {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 48rem;
+  margin-top: 1rem;
+}
+.dihat-new .hp-about__text p {
+  margin: 0;
+  font-size: var(--dn-fs-base);
+  line-height: 1.7;
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp-about__links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .hp-about__links a {
+  display: block;
+  padding: 0.9rem 1.1rem;
+  color: var(--sx-ink);
+  text-decoration: none;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r);
+  transition: transform var(--sx-base) var(--sx-ease), box-shadow var(--sx-base) var(--sx-ease);
+}
+.dihat-new .hp-about__links a:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sx-shadow-hi);
+}
+.dihat-new .hp-about__links strong {
+  display: block;
+  font-size: var(--dn-fs-base);
+}
+.dihat-new .hp-about__links span {
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp-about__more {
+  margin: 1.5rem 0 0;
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink-2);
+}
+.dihat-new .hp-about__more a {
+  color: var(--sx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--dn-gold);
+}
+@media (min-width: 640px) {
+  .dihat-new .hp-about__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .dihat-new .hp-about__links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .hp-about__links a {
+    transition: none;
+  }
+  .dihat-new .hp-about__links a:hover {
+    transform: none;
+  }
+}
+
+/* ── The honey guide, inside a honey page ── */
+.dihat-new .hp-gd {
+  margin-top: 1.4rem;
+  border-top: 1px solid var(--dn-divider);
+}
+.dihat-new .hp-gd__item {
+  border-bottom: 1px solid var(--dn-divider);
+}
+.dihat-new .hp-gd__item summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+.dihat-new .hp-gd__item summary::-webkit-details-marker {
+  display: none;
+}
+.dihat-new .hp-gd__item summary::after {
+  content: "+";
+  flex: none;
+  font-size: var(--dn-fs-lg);
+  color: var(--dn-olive);
+}
+.dihat-new .hp-gd__item[open] summary::after {
+  content: "–";
+}
+.dihat-new .hp-gd__title {
+  flex: 1;
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .hp-gd__meta {
+  font-size: var(--dn-fs-xs);
+  color: var(--dn-ink-muted);
+  white-space: nowrap;
+}
+.dihat-new .hp-gd__body {
+  max-width: 70ch;
+  padding: 0 0 1.5rem;
+  font-size: var(--dn-fs-base);
+  line-height: 1.75;
+  color: var(--dn-ink-muted);
+}
+.dihat-new .hp-gd__lead {
+  font-size: var(--dn-fs-lg);
+  color: var(--dn-ink);
+}
+.dihat-new .hp-gd__body h3 {
+  margin-top: 1.3rem;
+  font-family: var(--dn-font-brand);
+  font-size: var(--dn-text-h4);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .hp-gd__body p,
+.dihat-new .hp-gd__body ul,
+.dihat-new .hp-gd__body ol {
+  margin-top: 0.7rem;
+}
+.dihat-new .hp-gd__body ul,
+.dihat-new .hp-gd__body ol {
+  padding-left: 1.3rem;
+}
+.dihat-new .hp-gd__body ul { list-style: disc; }
+.dihat-new .hp-gd__body ol { list-style: decimal; }
+.dihat-new .hp-gd__body a {
+  color: var(--dn-olive);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dihat-new .hp-gd__more {
+  margin-top: 1.2rem;
+  font-weight: 600;
+}
+

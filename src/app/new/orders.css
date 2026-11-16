@@ -1,0 +1,817 @@
+/* ─────────────────────────────────────────────────────────────
+   ORDERS — /orders, /orders/{id}, and the thank-you page
+   ─────────────────────────────────────────────────────────────
+   Markup: `orders/page.tsx`, `orders/[id]/page.tsx`,
+   `components/account/*` and `components/orders/OrderConfirmed.tsx`.
+   Tokens, buttons and fonts come from `shop.css` (these pages are
+   `.dn-shop`: Inter for the text, the brand serif only for titles).
+
+   A single order is read, not scanned, so its page is a narrow column;
+   the tracker at the top answers the one question people arrive with:
+   "where is my parcel".
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new .dn-ord-page {
+  min-height: 60vh;
+  background: var(--dn-bg);
+  padding: clamp(1.25rem, 3vw, 3rem) 0 clamp(3rem, 6vw, 6rem);
+}
+.dihat-new .dn-ord-wrap {
+  width: min(1500px, var(--dn-wrap));
+  margin-inline: auto;
+}
+.dihat-new .dn-ord-wrap-narrow {
+  width: min(720px, calc(100% - 2.5rem));
+}
+
+/* ── Head ───────────────────────────────────────────────────────── */
+.dihat-new .dn-ord-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-bottom: 1.5rem;
+}
+.dihat-new .dn-ord-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.8rem + 2vw, 3.4rem);
+  line-height: 1;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ord-sub {
+  margin: 0.6rem 0 0;
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink-2);
+}
+.dihat-new .dn-ord-signout,
+.dihat-new .dn-ord-back,
+.dihat-new .dn-ord-back-link,
+.dihat-new .dn-ord-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  color: var(--sx-ink-2);
+  text-decoration: none;
+  cursor: pointer;
+}
+.dihat-new .dn-ord-signout:hover,
+.dihat-new .dn-ord-back:hover,
+.dihat-new .dn-ord-back-link:hover,
+.dihat-new .dn-ord-link:hover {
+  color: var(--sx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dihat-new .dn-ord-back-link {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+}
+.dihat-new .dn-ord-quiet {
+  padding: 3rem 0;
+  font-size: var(--dn-fs-base);
+  color: var(--sx-ink-2);
+}
+.dihat-new .dn-ord-err {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: color-mix(in srgb, var(--sx-bad) 9%, transparent);
+  border-radius: var(--sx-r-sm);
+  font-size: var(--dn-fs-md);
+  color: var(--sx-bad);
+}
+
+/* ── Buttons (the orders pages' own name for the shop button) ───── */
+.dihat-new .dn-ord-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--sx-r);
+  background: var(--sx-action);
+  color: var(--sx-on-action);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--sx-fast) ease, transform var(--sx-fast) var(--sx-ease);
+}
+.dihat-new .dn-ord-btn:hover:not(:disabled) {
+  background: var(--sx-action-hi);
+}
+.dihat-new .dn-ord-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.dihat-new .dn-ord-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dihat-new .dn-ord-btn-quiet {
+  background: transparent;
+  border-color: var(--sx-line-strong);
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-btn-quiet:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sx-ink) 6%, transparent);
+}
+
+/* ── Empty ──────────────────────────────────────────────────────── */
+.dihat-new .dn-ord-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  max-width: 30rem;
+  margin: 1rem auto 0;
+  padding: clamp(2.5rem, 6vw, 4rem) 1.5rem;
+  text-align: center;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .dn-ord-empty-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ord-empty-sub {
+  margin: 0 0 1rem;
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink-2);
+}
+
+/* ── Order list ─────────────────────────────────────────────────── */
+.dihat-new .dn-ord-list {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .dn-ord-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--sx-base) var(--sx-ease), box-shadow var(--sx-base) var(--sx-ease),
+    border-color var(--sx-base) ease;
+}
+.dihat-new .dn-ord-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sx-shadow-hi);
+  border-color: var(--sx-line-strong);
+}
+.dihat-new .dn-ord-num {
+  margin: 0;
+  font-size: var(--dn-fs-base);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-meta {
+  margin: 0.2rem 0 0;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-3);
+}
+.dihat-new .dn-ord-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.dihat-new .dn-ord-card-total {
+  margin: 0;
+  font-size: var(--dn-fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-chev {
+  color: var(--sx-ink-3);
+  transition: transform var(--sx-base) var(--sx-ease);
+}
+.dihat-new .dn-ord-card:hover .dn-ord-chev {
+  transform: translateX(4px);
+  color: var(--sx-ink);
+}
+@media (max-width: 639px) {
+  .dihat-new .dn-ord-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.6rem 1rem;
+  }
+  .dihat-new .dn-ord-card-tags {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .dihat-new .dn-ord-chev {
+    display: none;
+  }
+}
+
+/* ── Status pill ────────────────────────────────────────────────── */
+.dihat-new .dn-ord-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  line-height: 1;
+}
+.dihat-new .dn-ord-pill-good {
+  background: var(--sx-good);
+  color: #f4eade;
+}
+.dihat-new .dn-ord-pill-wait {
+  background: color-mix(in srgb, var(--dn-gold) 26%, transparent);
+  color: #5d4515;
+}
+.dihat-new .dn-ord-pill-warn {
+  background: color-mix(in srgb, var(--sx-ink) 10%, transparent);
+  color: var(--sx-ink-2);
+}
+.dihat-new .dn-ord-pill-bad {
+  background: color-mix(in srgb, var(--sx-bad) 14%, transparent);
+  color: var(--sx-bad);
+}
+
+/* ── One order ──────────────────────────────────────────────────── */
+.dihat-new .dn-ord-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.dihat-new .dn-ord-detail-num {
+  margin: 0;
+  font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.75rem);
+  line-height: 1.05;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ord-panel {
+  margin-bottom: 1rem;
+  padding: clamp(1.1rem, 2.5vw, 1.6rem);
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .dn-ord-panel-title {
+  margin: 0 0 1.1rem;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ord-label {
+  margin: 0;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sx-ink-3);
+}
+.dihat-new .dn-ord-value {
+  margin: 0.15rem 0 0;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+.dihat-new .dn-ord-address {
+  white-space: pre-line;
+}
+
+/* Tracker: four steps down a line that fills as they are reached */
+.dihat-new .dn-ord-steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .dn-ord-step {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+.dihat-new .dn-ord-step:last-child {
+  padding-bottom: 0;
+}
+.dihat-new .dn-ord-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 26px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sx-line-strong);
+}
+.dihat-new .dn-ord-step.is-done:not(:last-child)::before {
+  background: var(--sx-action);
+  transform-origin: top;
+  animation: ord-grow 600ms var(--sx-ease) both;
+  animation-delay: calc(var(--i, 0) * 140ms + 200ms);
+}
+.dihat-new .dn-ord-dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--sx-line-strong);
+  border-radius: 50%;
+  background: var(--sx-card);
+}
+.dihat-new .dn-ord-step.is-done .dn-ord-dot {
+  border-color: var(--sx-action);
+  background: var(--sx-action);
+  animation: sx-pop-in var(--sx-slow) var(--sx-ease) both;
+  animation-delay: calc(var(--i, 0) * 140ms);
+}
+.dihat-new .dn-ord-step.is-done .dn-ord-dot::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--sx-on-action);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.dihat-new .dn-ord-step.is-now .dn-ord-dot {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--dn-gold) 35%, transparent);
+}
+.dihat-new .dn-ord-step-label {
+  margin: 0;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink-3);
+}
+.dihat-new .dn-ord-step.is-done .dn-ord-step-label {
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-step-hint {
+  margin: 0.15rem 0 0;
+  font-size: var(--dn-fs-xs);
+  color: var(--sx-ink-3);
+}
+@keyframes ord-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.dihat-new .dn-ord-ended {
+  padding: 1rem 1.1rem;
+  background: color-mix(in srgb, var(--sx-bad) 8%, transparent);
+  border-radius: var(--sx-r);
+}
+.dihat-new .dn-ord-ended-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--sx-bad);
+}
+.dihat-new .dn-ord-ended-why {
+  margin: 0.35rem 0 0;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-2);
+}
+
+.dihat-new .dn-ord-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--sx-line);
+}
+
+/* Items and totals */
+.dihat-new .dn-ord-items {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .dn-ord-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+}
+.dihat-new .dn-ord-thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--sx-r-sm);
+  background: linear-gradient(#f8f0e3, #f1e5d2);
+}
+.dihat-new .dn-ord-item-text p {
+  margin: 0;
+}
+.dihat-new .dn-ord-item-name {
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-item-text .dn-ord-meta {
+  margin-top: 0.1rem;
+  font-size: var(--dn-fs-xs);
+}
+.dihat-new .dn-ord-item-price {
+  margin: 0;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-totals {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--sx-line);
+}
+.dihat-new .dn-ord-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink-2);
+}
+.dihat-new .dn-ord-totals > div > span:last-child {
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-off > span:last-child {
+  color: var(--sx-good) !important;
+}
+.dihat-new .dn-ord-grand {
+  padding-top: 0.5rem;
+  font-weight: 600;
+  color: var(--sx-ink) !important;
+}
+.dihat-new .dn-ord-grand > span:last-child {
+  font-size: 1.375rem;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+.dihat-new .dn-ord-totals .dn-ord-meta {
+  margin: 0;
+}
+.dihat-new .dn-ord-bill {
+  justify-self: start;
+  margin-top: 0.4rem;
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  color: var(--sx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dihat-new .dn-ord-help {
+  margin: 1.25rem 0 0;
+  font-size: var(--dn-fs-sm);
+  line-height: 1.5;
+  color: var(--sx-ink-2);
+}
+
+/* ── Sign-in ────────────────────────────────────────────────────── */
+.dihat-new .dn-ord-signin {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 28rem;
+  margin: 1rem auto 0;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .dn-ord-signin-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .dn-ord-signin-sub {
+  margin: 0 0 0.6rem;
+  font-size: var(--dn-fs-md);
+  line-height: 1.5;
+  color: var(--sx-ink-2);
+}
+.dihat-new .dn-ord-signin-form {
+  display: grid;
+  gap: 0.7rem;
+}
+.dihat-new .dn-ord-input {
+  min-height: 52px;
+  padding: 0 0.95rem;
+  background: var(--sx-card-hi);
+  border: 1px solid var(--sx-line-strong);
+  border-radius: var(--sx-r);
+  font-family: var(--dn-font-ui);
+  font-size: var(--dn-fs-base);
+  color: var(--sx-ink);
+  outline: none;
+  transition: border-color var(--sx-fast) ease, box-shadow var(--sx-base) var(--sx-ease);
+}
+.dihat-new .dn-ord-input:focus {
+  border-color: var(--sx-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dn-gold) 30%, transparent);
+}
+.dihat-new .dn-ord-code {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+}
+.dihat-new .dn-ord-dev {
+  margin: 0.4rem 0 0;
+  padding: 0.7rem 0.9rem;
+  background: color-mix(in srgb, var(--dn-gold) 16%, transparent);
+  border-radius: var(--sx-r-sm);
+  font-size: var(--dn-fs-xs);
+  color: var(--sx-ink-2);
+}
+.dihat-new .dn-ord-devcode {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: var(--dn-fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: var(--sx-ink);
+}
+.dihat-new .dn-ord-back {
+  justify-self: start;
+  margin-top: 0.3rem;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   THANK-YOU PAGE — /order-confirmed
+   ───────────────────────────────────────────────────────────── */
+.dihat-new .oc-page {
+  min-height: 70vh;
+  background: var(--dn-bg);
+  padding: clamp(1.5rem, 4vw, 3.5rem) 0 clamp(3rem, 7vw, 6rem);
+}
+.dihat-new .oc-wrap {
+  width: min(640px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+.dihat-new .oc-hero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.dihat-new .oc-badge-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 1.25rem;
+}
+.dihat-new .oc-badge {
+  display: block;
+}
+.dihat-new .oc-disc {
+  fill: color-mix(in srgb, var(--sx-good) 12%, var(--sx-card));
+}
+.dihat-new .oc-ring,
+.dihat-new .oc-tick {
+  fill: none;
+  stroke: var(--sx-good);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.dihat-new .oc-ring {
+  stroke-width: 4;
+}
+.dihat-new .oc-tick {
+  stroke-width: 7;
+}
+.dihat-new .oc-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dihat-new .oc-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+}
+.dihat-new .oc-title {
+  margin: 0;
+  font-size: clamp(2.6rem, 2rem + 3vw, 4.25rem);
+  line-height: 1;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .oc-line {
+  max-width: 28rem;
+  margin: 0.8rem 0 0;
+  font-size: var(--dn-fs-base);
+  line-height: 1.55;
+  color: var(--sx-ink-2);
+}
+.dihat-new .oc-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 1.75rem;
+  padding: 0.9rem 1rem 0.9rem 1.25rem;
+  text-align: left;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .oc-number > div {
+  display: grid;
+  min-width: 0;
+}
+.dihat-new .oc-number-label {
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  color: var(--sx-ink-3);
+}
+.dihat-new .oc-number strong {
+  font-size: var(--dn-fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  word-break: break-all;
+  color: var(--sx-ink);
+}
+.dihat-new .oc-copy {
+  min-height: 40px;
+}
+
+.dihat-new .oc-next {
+  display: grid;
+  gap: 0;
+  margin: 2rem 0 0;
+  padding: 1.25rem 1.4rem;
+  list-style: none;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+}
+.dihat-new .oc-next li {
+  position: relative;
+  display: flex;
+  gap: 0.95rem;
+  padding-bottom: 1.25rem;
+}
+.dihat-new .oc-next li:last-child {
+  padding-bottom: 0;
+}
+.dihat-new .oc-next li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--sx-line-strong);
+}
+.dihat-new .oc-next li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--sx-line-strong);
+  border-radius: 50%;
+  background: var(--sx-card-hi);
+  color: var(--sx-ink-2);
+}
+.dihat-new .oc-next li.is-done > span {
+  border-color: var(--sx-good);
+  background: var(--sx-good);
+  color: #f4eade;
+}
+.dihat-new .oc-next strong {
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink);
+}
+.dihat-new .oc-next p {
+  margin: 0.1rem 0 0;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-3);
+}
+
+.dihat-new .oc-recap {
+  margin-top: 1rem;
+  padding: 1.25rem 1.4rem;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+}
+.dihat-new .oc-recap h2 {
+  margin: 0 0 0.9rem;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .oc-recap ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .oc-recap li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink);
+}
+.dihat-new .oc-recap em {
+  font-style: normal;
+  color: var(--sx-ink-3);
+}
+.dihat-new .oc-recap-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0.9rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--sx-line);
+  font-weight: 600;
+}
+.dihat-new .oc-recap-total strong {
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+}
+
+.dihat-new .oc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+.dihat-new .oc-actions .sx-btn {
+  flex: 1 1 auto;
+}
+.dihat-new .oc-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 1.5rem 0 0;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-2);
+}
+.dihat-new .oc-help a {
+  font-weight: 600;
+  color: var(--sx-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .dn-ord-card,
+  .dihat-new .dn-ord-chev,
+  .dihat-new .dn-ord-btn,
+  .dihat-new .dn-ord-input {
+    transition: none;
+  }
+  .dihat-new .dn-ord-card:hover {
+    transform: none;
+  }
+  .dihat-new .dn-ord-step.is-done:not(:last-child)::before,
+  .dihat-new .dn-ord-step.is-done .dn-ord-dot {
+    animation: none;
+  }
+}

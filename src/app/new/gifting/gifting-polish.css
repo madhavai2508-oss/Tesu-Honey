@@ -1,0 +1,141 @@
+/* ─────────────────────────────────────────────────────────────
+   GIFTING — type, stage and hover polish
+   ─────────────────────────────────────────────────────────────
+   Loaded AFTER `gifting.css` and overriding it where it must, so the
+   original stylesheet is left as it was.
+
+   1. TYPE. The page used the brand serif (Cormorant) for everything,
+      including buttons, captions and card names. Set that small, it is
+      thin and hard to read on a phone at an event. Reading text and
+      controls are now Inter, a standard UI sans; the serif stays where
+      it does a headline's job — the h1/h2 headlines and their italic
+      accent, the chapter numbers, and the form and success headings.
+   2. STAGE. The four-jar cutout stands straight on the page in the hero
+      and on the olive band (`HeroStage`).
+   3. HOVER. Cards respond to a pointer; the reveal animation underneath
+      them is left alone.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── 1. Type ──────────────────────────────────────────────────── */
+.dg,
+.dg-body,
+.dg-small,
+.dg-card__name,
+.dg-btn,
+.dg-header__link,
+.dg-sheet__link,
+.dg-acc__btn,
+.dg-recap__line,
+.dg-tile__value,
+.dg-gifts__name,
+.dg-form__promise,
+.dg-success__body,
+.dg-summary__lead dd,
+.dg-success__meeting,
+.dg-another {
+  font-family: var(--dn-font-ui);
+}
+
+.dg {
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headlines and their accent keep the brand serif, and its weight */
+.dg-h1,
+.dg-h2,
+.dg-chapter,
+.dg-form__heading,
+.dg-success__heading,
+.dg-signature,
+.dg-memory__label,
+.dg-pairs__to {
+  font-family: var(--dn-font-brand);
+}
+
+.dg-btn,
+.dg-header__link,
+.dg-acc__btn,
+.dg-card__name {
+  font-weight: 600;
+}
+.dg-btn {
+  font-size: var(--dn-fs-base);
+  letter-spacing: 0.005em;
+  border-radius: 12px;
+}
+.dg-card__name {
+  font-size: var(--dn-fs-xs);
+  letter-spacing: 0.06em;
+}
+.dg-body,
+.dg-small {
+  line-height: 1.6;
+}
+
+/* ── 2. Stage on the olive band ───────────────────────────────── */
+.dg-hero__media--dark::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(200 162 75 / 0.5),
+    rgb(200 162 75 / 0.14) 58%,
+    transparent 78%
+  );
+}
+.dg-hero__media--dark::after {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent 78%);
+}
+.dg-hero__media--dark .dg-hero__image {
+  filter: drop-shadow(0 16px 22px rgb(0 0 0 / 0.4));
+}
+@media (min-width: 900px) {
+  .dg-final__grid > .dg-hero__media {
+    order: 2;
+  }
+}
+
+/* ── 3. Card hover ────────────────────────────────────────────────
+   The reveal gives every card `transition: opacity, transform` with a
+   per-card delay. Listing the hover properties here WITHOUT that delay
+   keeps both: the card still arrives in sequence, and answers a pointer
+   at once. The lift is on the picture, not the card, so the card's own
+   `transform` stays the reveal's. */
+@media (prefers-reduced-motion: no-preference) {
+  .dg .dg-card[data-reveal] {
+    transition:
+      opacity 0.8s var(--dg-ease-out) calc(var(--i, 0) * 90ms),
+      transform 0.8s var(--dg-ease-out) calc(var(--i, 0) * 90ms),
+      box-shadow 0.35s var(--dg-ease-out),
+      background-color 0.25s ease;
+  }
+  .dg-pack__art img,
+  .dg-honey__art img {
+    transition: transform 0.55s var(--dg-ease-out);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dg .dg-card:hover {
+    background: rgb(255 255 255 / 0.62);
+    box-shadow: 0 20px 38px -22px rgb(42 33 24 / 0.45);
+  }
+  .dg-pack:hover .dg-pack__art img {
+    transform: scale(1.06) translateY(-3px);
+  }
+  .dg-honey:hover .dg-honey__carton {
+    transform: translateY(-5px) rotate(-1.5deg);
+  }
+  .dg-honey:hover .dg-honey__flower {
+    transform: rotate(3deg);
+  }
+}
+
+/* Headline lines are masked while they rise; the mask must not clip the
+   descenders of the serif (g, y, j) */
+.dg-h1 .dg-line,
+.dg-h2 .dg-line,
+.dg-h1 [class*="-mask"],
+.dg-h2 [class*="-mask"] {
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}

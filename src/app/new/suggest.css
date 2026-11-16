@@ -1,0 +1,87 @@
+/* ─────────────────────────────────────────────────────────────
+   CART SUGGESTIONS — "Complete your order"
+   ─────────────────────────────────────────────────────────────
+   Up to four cards under the cart: single jars first, plus a couple of
+   gift boxes. Logic in `components/cart/CartSuggestions.tsx`; buttons and
+   tokens come from `shop.css`. Four across on desktop, two on a phone.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new .sx-sugg {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.dihat-new .sx-sugg-title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .sx-sugg-sub {
+  margin: 0.35rem 0 0;
+  font-size: var(--dn-fs-md);
+  color: var(--sx-ink-2);
+}
+.dihat-new .sx-sugg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .dihat-new .sx-sugg-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+.dihat-new .sx-sugg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+  transition: transform var(--sx-base) var(--sx-ease), box-shadow var(--sx-base) var(--sx-ease);
+}
+.dihat-new .sx-sugg-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sx-shadow-hi);
+}
+.dihat-new .sx-sugg-art {
+  position: relative;
+  height: 120px;
+  border-radius: var(--sx-r);
+  background:
+    radial-gradient(90% 70% at 50% 100%, rgb(200 162 75 / 0.18), transparent 70%),
+    linear-gradient(#f8f0e3, #f1e5d2);
+}
+.dihat-new .sx-sugg-art img {
+  padding: 10px;
+}
+.dihat-new .sx-sugg-name {
+  margin: 0.25rem 0 0;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .sx-sugg-price {
+  margin: 0 0 0.35rem;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  color: var(--sx-ink-2);
+}
+.dihat-new .sx-sugg-card .sx-btn {
+  margin-top: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .sx-sugg-card {
+    transition: none;
+  }
+  .dihat-new .sx-sugg-card:hover {
+    transform: none;
+  }
+}

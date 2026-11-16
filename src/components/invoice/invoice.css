@@ -1,0 +1,501 @@
+/*
+   ─────────────────────────────────────────────────────────────
+    TAX INVOICE — screen aur kaagaz, dono ke liye
+   ─────────────────────────────────────────────────────────────
+    Ye ek KAANOONI dastaavez hai, marketing page nahi. Isliye yahan
+    sab kuch ek hi cheez ke liye hai: A4 pe saaf chhapna aur audit
+    mein saaf padhna. Koi shadow, koi gradient, koi sajaavat nahi.
+
+    Rang sirf teen kaam karte hain — brand ki olive patti (table ka
+    sar), ek patli sunehri lakeer, aur baaki poori tarah syaahi.
+    Kaale-safed printer pe bhi ye poora bill padha jaata hai.
+
+    Naap millimetre mein hai, pixel mein nahi. Kaagaz mm mein hi
+    naapa jaata hai, aur px se mm mein badalna browser pe chhod dena
+    matlab har printer pe alag natija.
+   ───────────────────────────────────────────────────────────── */
+
+.dih-invoice {
+  --iv-ink: #1c1b17;
+  --iv-muted: #6b675c;
+  --iv-olive: #34360e;
+  --iv-gold: #b78419;
+  --iv-line: #ded9cd;
+  --iv-line-soft: #eeeae0;
+  --iv-tint: #faf7f0;
+
+  font-family: var(--font-general-sans), ui-sans-serif, system-ui, sans-serif;
+  color: var(--iv-ink);
+  font-size: 9.2pt;
+  line-height: 1.45;
+}
+
+.dih-invoice .iv-serif {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+/* ---- Kaagaz ---------------------------------------------------
+   Screen pe ye ek safed sheet ki tarah dikhta hai taaki chhapne se
+   pehle wahi dikhe jo chhapega. Print pe padding @page margin se
+   aati hai, isliye tab ye hata di jaati hai. */
+.dih-sheet {
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 13mm 14mm;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 8px 30px rgba(0, 0, 0, 0.07);
+}
+
+/* ---- Sar: logo aur "TAX INVOICE" ------------------------------ */
+.iv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12mm;
+}
+/* Original file ke charon taraf apni khaali jagah hai, isliye ye thoda
+   chauda rakha gaya hai — taaki AANKH ko logo utna hi bada lage jitna
+   crop ki hui file 46mm pe lagta. */
+.iv-logo {
+  width: 52mm;
+  height: auto;
+  margin: -3mm 0 0 -2mm;
+}
+.iv-title {
+  font-size: 22pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: right;
+  color: var(--iv-olive);
+}
+.iv-title-rule {
+  margin: 2.5mm 0 3mm auto;
+  width: 34mm;
+  height: 1px;
+  background: var(--iv-gold);
+}
+
+/* Invoice ka number, taareekh, order — do khaanon ki chhoti si list.
+   Colon apni jagah pe tikta hai, isliye grid hai, tabs nahi. */
+.iv-meta {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 1.4mm 2.5mm;
+  justify-content: end;
+  text-align: left;
+}
+.iv-meta dt {
+  color: var(--iv-muted);
+}
+.iv-meta dd {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Bechne wala ---------------------------------------------- */
+.iv-seller {
+  margin-top: 6mm;
+  max-width: 118mm;
+}
+.iv-seller-name {
+  font-size: 11pt;
+  font-weight: 600;
+}
+.iv-seller p {
+  margin-top: 0.8mm;
+  color: var(--iv-muted);
+}
+.iv-seller .iv-fact {
+  color: var(--iv-ink);
+}
+.iv-fact b {
+  font-weight: 600;
+}
+
+.iv-rule {
+  margin: 5mm 0;
+  height: 1px;
+  background: var(--iv-line);
+}
+
+/* ---- Bill to / Ship to ----------------------------------------
+   Beech ki lakeer border-left se aati hai, alag element se nahi —
+   chhapte waqt khaali div kabhi-kabhi page break pe reh jaata hai. */
+.iv-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8mm;
+}
+.iv-parties > div + div {
+  border-left: 1px solid var(--iv-line-soft);
+  padding-left: 8mm;
+}
+.iv-label {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--iv-olive);
+}
+.iv-label::after {
+  content: "";
+  display: block;
+  margin-top: 1.2mm;
+  width: 9mm;
+  height: 1px;
+  background: var(--iv-gold);
+}
+.iv-party-name {
+  margin-top: 2.5mm;
+  font-weight: 600;
+}
+.iv-party p {
+  color: var(--iv-muted);
+}
+.iv-party .iv-fact {
+  margin-top: 1.5mm;
+  color: var(--iv-ink);
+}
+
+/* ---- Saamaan ki table ------------------------------------------ */
+.iv-items {
+  margin-top: 6mm;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  /* `fixed` ke bina browser sabse lambe shabd ke hisaab se column
+     chauda karta hai, aur ek lamba product naam poori table bigaad
+     deta hai. */
+  table-layout: fixed;
+}
+.iv-items th:first-child,
+.iv-items td:first-child {
+  width: 6mm;
+}
+.iv-items th:nth-child(2),
+.iv-items td:nth-child(2) {
+  width: 34mm;
+}
+.iv-items th:nth-child(3),
+.iv-items td:nth-child(3) {
+  width: 12mm;
+}
+.iv-items th:nth-child(4),
+.iv-items td:nth-child(4) {
+  width: 9mm;
+}
+.iv-items th:nth-child(9),
+.iv-items td:nth-child(9) {
+  width: 11mm;
+}
+.iv-item-name {
+  overflow-wrap: anywhere;
+}
+/* Gyarah column A4 pe. Header ka font aur padding thoda kasa hua hai
+   taaki naam wale column ko saans lene ki jagah mile — number ke
+   column apni chaudai khud tay karte hain, naam nahi. */
+.iv-items thead th {
+  background: var(--iv-olive);
+  color: #fff;
+  font-size: 7.4pt;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2mm 1.3mm;
+  text-align: right;
+  vertical-align: middle;
+}
+.iv-items thead th:first-child,
+.iv-items thead th:nth-child(2) {
+  text-align: left;
+}
+.iv-items thead th.iv-mid {
+  text-align: center;
+}
+.iv-items tbody td {
+  padding: 2.2mm 1.3mm;
+  font-size: 8.6pt;
+  border-bottom: 1px solid var(--iv-line-soft);
+  text-align: right;
+  vertical-align: top;
+}
+.iv-items tbody td:first-child,
+.iv-items tbody td:nth-child(2) {
+  text-align: left;
+}
+.iv-items tbody td.iv-mid {
+  text-align: center;
+}
+.iv-item-name {
+  font-weight: 600;
+}
+.iv-item-sub {
+  color: var(--iv-muted);
+  font-size: 8.4pt;
+}
+
+/* ---- Neeche do khaane: tathya baayein, hisaab daayein ---------- */
+.iv-foot {
+  margin-top: 6mm;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 10mm;
+  align-items: start;
+}
+
+/* Supply aur payment ek hi khaane mein hain, do alag boxes mein
+   nahi. Dono ek hi sawaal ke jawab hain — ye len-den kis rajya ka
+   tha aur paisa kaise aaya — aur bill pe do box banane se sirf
+   jagah jaati hai. */
+.iv-facts {
+  border: 1px solid var(--iv-line);
+  padding: 4mm 4.5mm;
+}
+.iv-facts dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.6mm 3mm;
+  margin-top: 2.5mm;
+}
+.iv-facts dt {
+  color: var(--iv-muted);
+}
+.iv-facts dd {
+  font-weight: 500;
+}
+.iv-facts + .iv-facts {
+  margin-top: 4mm;
+}
+
+/* Hisaab ki seedhi — har line ka daam apni jagah pe. */
+.iv-totals {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.iv-totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  padding: 1.5mm 0;
+}
+.iv-totals .iv-sum {
+  border-top: 1px solid var(--iv-line-soft);
+  margin-top: 1mm;
+  padding-top: 2.2mm;
+}
+.iv-totals .iv-off {
+  color: var(--iv-olive);
+}
+.iv-grand {
+  margin-top: 2.5mm;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6mm;
+  background: var(--iv-tint);
+  border-top: 1.5px solid var(--iv-olive);
+  padding: 3mm 4mm;
+}
+.iv-grand span:first-child {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 12pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.iv-grand span:last-child {
+  font-size: 14pt;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Footer ---------------------------------------------------- */
+.iv-footer {
+  margin-top: auto;
+  padding-top: 8mm;
+  text-align: center;
+}
+.iv-footer-rule {
+  height: 1px;
+  background: var(--iv-line);
+  margin-bottom: 4mm;
+}
+.iv-brand {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 11pt;
+  letter-spacing: 0.06em;
+}
+.iv-brand b {
+  font-weight: 600;
+  color: var(--iv-olive);
+}
+.iv-brand span {
+  color: var(--iv-gold);
+}
+.iv-contacts {
+  margin-top: 2mm;
+  color: var(--iv-muted);
+  font-size: 8.4pt;
+}
+.iv-contacts span + span::before {
+  content: "|";
+  margin: 0 2.5mm;
+  color: var(--iv-line);
+}
+.iv-thanks {
+  margin-top: 2.5mm;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 10pt;
+  color: var(--iv-olive);
+}
+.iv-generated {
+  margin-top: 1.5mm;
+  font-size: 7.6pt;
+  letter-spacing: 0.04em;
+  color: var(--iv-muted);
+}
+
+/* ---- Screen ke controls ----------------------------------------
+   Ye sab sirf screen ke liye hai. Chhapte waqt poora `.iv-bar` aur
+   hint gaayab ho jaate hain (neeche @media print dekho), isliye inka
+   design kaagaz se koi mel nahi rakhta — ye site ke buttons hain. */
+.iv-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3mm;
+  width: min(210mm, 100%);
+  margin: 0 auto 6mm;
+  padding-top: 6mm;
+}
+.iv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10pt;
+  color: var(--iv-muted);
+  text-decoration: none;
+}
+.iv-back:hover {
+  color: var(--iv-ink);
+}
+.iv-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--iv-olive);
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 10pt;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.iv-download:hover {
+  opacity: 0.88;
+}
+.iv-hint {
+  width: min(210mm, 100%);
+  margin: 4mm auto 12mm;
+  font-size: 9pt;
+  color: var(--iv-muted);
+  text-align: center;
+}
+.iv-empty {
+  max-width: 380px;
+  margin: 12mm auto;
+  text-align: center;
+}
+.iv-empty-title {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 16pt;
+  font-weight: 600;
+  color: var(--iv-ink);
+}
+.iv-empty-sub {
+  margin-top: 6px;
+  font-size: 10pt;
+  color: var(--iv-muted);
+}
+.iv-empty-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 10pt;
+  color: var(--iv-olive);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+    CHHAPTE WAQT
+   ─────────────────────────────────────────────────────────────
+    Portal ka baaki hissa — sidebar, topbar, buttons — kaagaz pe
+    nahi jaana chahiye. Unhein `display:none` karna is dhaanche mein
+    kaam nahi karta: bill unhi ke ANDAR baitha hai, to maa-baap
+    chhupane se bachcha bhi chhup jaata.
+
+    Isliye sab kuch invisible kar ke sirf sheet ko wapas dikhate
+    hain, aur use page ke top-left pe rakh dete hain. Ye purana
+    tareeka hai aur har browser mein ek jaisa chalta hai.
+   ───────────────────────────────────────────────────────────── */
+@page {
+  size: A4;
+  margin: 11mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .dih-sheet,
+  .dih-sheet * {
+    visibility: visible;
+  }
+
+  .dih-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .iv-bar,
+  .iv-hint {
+    display: none;
+  }
+
+  /* Olive patti ke bina table ka sar padhna mushkil hai, aur browser
+     background rang default mein nahi chhapte. */
+  .iv-items thead th,
+  .iv-grand {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Ek line ko do panno mein mat todo. */
+  .iv-items tr,
+  .iv-facts,
+  .iv-grand {
+    break-inside: avoid;
+  }
+
+  .iv-items thead {
+    display: table-header-group;
+  }
+}

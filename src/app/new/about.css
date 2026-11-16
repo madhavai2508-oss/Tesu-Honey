@@ -1,0 +1,1009 @@
+/* ─────────────────────────────────────────────────────────────
+   ABOUT / OUR STORY — /our-story
+   ─────────────────────────────────────────────────────────────
+   Markup: `our-story/page.tsx`. Words and photos: `our-story/about-content.ts`.
+   The page is a `.dn-shop` (Inter for text, brand serif for titles via
+   `.sx-title`), so tokens and buttons come from `shop.css`.
+
+   Rhythm, top to bottom:
+     hero photo (dark)  →  counters (olive)  →  story (cream)
+     →  method (tinted)  →  principles (cream)  →  [journey (tinted)]
+     →  [recognition (cream)]  →  [team (tinted)]  →  honeys (cream)
+     →  closing (olive)
+   The bracketed sections only exist once the owner supplies the facts.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new .ab {
+  --ab-olive: var(--dn-olive);
+  --ab-gold: #e6c56a; /* gold on dark */
+  --ab-gold-ink: #7a5c18; /* gold as text on cream, 4.9:1 on the tint */
+  --ab-tint: #efe3d1;
+  background: var(--dn-bg);
+  overflow-x: clip;
+}
+.dihat-new .ab-wrap {
+  width: var(--dn-wrap);
+  margin-inline: auto;
+}
+.dihat-new .ab-section {
+  padding-block: clamp(3.5rem, 2.5rem + 5vw, 7rem);
+}
+.dihat-new .ab-band {
+  background: var(--ab-tint);
+}
+.dihat-new .ab em {
+  font-style: italic;
+  color: var(--dn-olive-soft);
+}
+
+/* ── Type ─────────────────────────────────────────────────────── */
+.dihat-new .ab-eyebrow {
+  margin: 0;
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ab-gold);
+}
+.dihat-new .ab-eyebrow--dark {
+  color: var(--ab-gold-ink);
+}
+.dihat-new .ab-h2 {
+  margin: 0.6rem 0 0;
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  line-height: 1.08;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .ab-h3 {
+  margin: 0;
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .ab-copy {
+  margin: 0.45rem 0 0;
+  font-size: var(--dn-fs-md);
+  line-height: 1.6;
+  color: var(--sx-ink-2);
+}
+.dihat-new .ab-lead {
+  max-width: 40rem;
+  margin: 1rem auto 0;
+  font-size: var(--dn-fs-base);
+  line-height: 1.65;
+  color: var(--sx-ink-2);
+}
+.dihat-new .ab-head {
+  max-width: 44rem;
+  margin: 0 auto clamp(2rem, 4vw, 3.25rem);
+  text-align: center;
+}
+
+/* ── Hero ─────────────────────────────────────────────────────── */
+.dihat-new .ab-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(32rem, 86vh, 48rem);
+  overflow: hidden;
+  background: #25270a;
+  color: #f8f2e7;
+}
+.dihat-new .ab-hero__img {
+  object-fit: cover;
+  object-position: 50% 60%;
+  animation: ab-zoom 18s ease-out both;
+}
+.dihat-new .ab-hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(20 22 6 / 0.55) 0%, rgb(20 22 6 / 0.45) 35%, rgb(20 22 6 / 0.9) 100%);
+}
+.dihat-new .ab-hero__body {
+  position: relative;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+.dihat-new .ab-hero__title {
+  max-width: 20ch;
+  margin: 0.8rem 0 0;
+  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.1rem);
+  line-height: 1.05;
+  color: #fffaf0;
+}
+.dihat-new .ab-hero__title em {
+  display: block;
+  color: var(--ab-gold);
+}
+.dihat-new .ab-hero__quote {
+  max-width: 34rem;
+  margin: 1.5rem 0 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--ab-gold);
+}
+.dihat-new .ab-hero__quote p {
+  margin: 0;
+  font-family: var(--dn-font-brand);
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.4;
+}
+.dihat-new .ab-hero__quote footer {
+  margin-top: 0.5rem;
+  font-size: var(--dn-fs-xs);
+  letter-spacing: 0.04em;
+  color: rgb(248 242 231 / 0.78);
+}
+.dihat-new .ab-hero__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .ab-hero__badges li {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(6px);
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.dihat-new .ab-in {
+  animation: ab-rise 800ms var(--sx-ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes ab-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes ab-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/* ── Counters ─────────────────────────────────────────────────── */
+.dihat-new .ab-stats {
+  background: var(--ab-olive);
+  color: #f4eade;
+}
+.dihat-new .ab-stats__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin-block: 0;
+  padding-block: clamp(1.75rem, 3vw, 2.75rem);
+  list-style: none;
+}
+.dihat-new .ab-stats__row li {
+  padding: 1rem 0.75rem;
+  text-align: center;
+}
+.dihat-new .ab-stats__num {
+  margin: 0;
+  font-family: var(--dn-font-brand);
+  font-size: clamp(2.6rem, 2rem + 2.6vw, 4.25rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ab-gold);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.dihat-new .ab-stats__label {
+  max-width: 14rem;
+  margin: 0.55rem auto 0;
+  font-size: var(--dn-fs-sm);
+  line-height: 1.4;
+  color: rgb(244 234 222 / 0.82);
+}
+@media (min-width: 860px) {
+  .dihat-new .ab-stats__row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dihat-new .ab-stats__row li + li {
+    border-left: 1px solid rgb(244 234 222 / 0.18);
+  }
+}
+
+/* ── Story ────────────────────────────────────────────────────── */
+.dihat-new .ab-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.dihat-new .ab-frame {
+  position: relative;
+  margin: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--sx-shadow-hi);
+  border: 6px solid var(--sx-card-hi);
+}
+.dihat-new .ab-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.dihat-new .ab-frame__tag {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: var(--ab-olive);
+  color: #f8f2e7;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dihat-new .ab-frame__tag--low {
+  top: auto;
+  bottom: 1rem;
+  background: var(--ab-gold);
+  color: #2a2118;
+}
+.dihat-new .ab-prose {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.dihat-new .ab-prose p {
+  margin: 0;
+  font-size: var(--dn-fs-base);
+  line-height: 1.7;
+  color: var(--sx-ink-2);
+}
+.dihat-new .ab-pull {
+  margin: 1.75rem 0 0;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  border-left: 3px solid var(--dn-gold);
+}
+.dihat-new .ab-pull p {
+  margin: 0;
+  font-family: var(--dn-font-brand);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .ab-pull footer {
+  margin-top: 0.6rem;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-3);
+}
+@media (min-width: 900px) {
+  .dihat-new .ab-story {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+/* ── Method: four steps ───────────────────────────────────────── */
+.dihat-new .ab-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .ab-step__img {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 1rem;
+  border-radius: var(--sx-r-lg);
+  overflow: hidden;
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .ab-step__img img {
+  object-fit: cover;
+  transition: transform 700ms var(--sx-ease);
+}
+.dihat-new .ab-step:hover .ab-step__img img {
+  transform: scale(1.05);
+}
+.dihat-new .ab-step__n {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--ab-olive);
+  color: var(--ab-gold);
+  font-family: var(--dn-font-brand);
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+}
+@media (min-width: 600px) {
+  .dihat-new .ab-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .dihat-new .ab-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ── Principles: three numbered cards ─────────────────────────── */
+.dihat-new .ab-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .ab-card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+  transition: transform var(--sx-base) var(--sx-ease), box-shadow var(--sx-base) var(--sx-ease);
+}
+.dihat-new .ab-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--sx-shadow-hi);
+}
+.dihat-new .ab-card__n {
+  margin: 0 0 1rem;
+  font-family: var(--dn-font-brand);
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ab-gold-ink);
+}
+@media (min-width: 860px) {
+  .dihat-new .ab-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Journey: vertical timeline ───────────────────────────────── */
+.dihat-new .ab-timeline {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 0 0 1.75rem;
+  list-style: none;
+  border-left: 2px solid var(--dn-gold);
+}
+.dihat-new .ab-timeline li {
+  position: relative;
+  padding-bottom: 2rem;
+}
+.dihat-new .ab-timeline li:last-child {
+  padding-bottom: 0;
+}
+.dihat-new .ab-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 0.45rem;
+  left: calc(-1.75rem - 7px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ab-olive);
+  box-shadow: 0 0 0 4px var(--ab-tint), 0 0 0 5px var(--dn-gold);
+}
+.dihat-new .ab-timeline__year {
+  margin: 0 0 0.2rem;
+  font-family: var(--dn-font-brand);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ab-gold-ink);
+}
+
+/* ── Recognition: award cards ─────────────────────────────────── */
+.dihat-new .ab-awards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .ab-award {
+  padding: 1.25rem;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .ab-award__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 1rem;
+  border-radius: var(--sx-r);
+  overflow: hidden;
+}
+.dihat-new .ab-award__img img {
+  object-fit: cover;
+}
+.dihat-new .ab-award__year {
+  margin: 0 0 0.3rem;
+  font-size: var(--dn-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ab-gold-ink);
+}
+.dihat-new .ab-award__by {
+  margin: 0.25rem 0 0;
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  color: var(--sx-ink-2);
+}
+@media (min-width: 640px) {
+  .dihat-new .ab-awards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .dihat-new .ab-awards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Team: profile cards ──────────────────────────────────────── */
+.dihat-new .ab-team {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .ab-member__img {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 0.9rem;
+  border-radius: var(--sx-r-lg);
+  overflow: hidden;
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .ab-member__img img {
+  object-fit: cover;
+}
+.dihat-new .ab-member__role {
+  margin: 0.2rem 0 0;
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ab-gold-ink);
+}
+.dihat-new .ab-member__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .ab-member__tags li {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ab-olive) 10%, transparent);
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  color: var(--ab-olive);
+}
+@media (min-width: 1000px) {
+  .dihat-new .ab-team {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* ── The honeys ───────────────────────────────────────────────── */
+.dihat-new .ab-jars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.dihat-new .ab-jars img {
+  width: min(100%, 200px);
+  height: auto;
+  margin-bottom: 0.5rem;
+  filter: drop-shadow(0 14px 12px rgb(60 40 20 / 0.22));
+  transition: transform 500ms var(--sx-ease);
+}
+.dihat-new .ab-jars li:hover img {
+  transform: translateY(-6px) rotate(-1.5deg);
+}
+@media (min-width: 800px) {
+  .dihat-new .ab-jars {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ── Closing ──────────────────────────────────────────────────── */
+.dihat-new .ab-close {
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgb(200 162 75 / 0.18), transparent 65%),
+    var(--ab-olive);
+  color: #f4eade;
+  text-align: center;
+}
+.dihat-new .ab-close__body {
+  padding-block: clamp(3.5rem, 2.5rem + 5vw, 7rem);
+}
+.dihat-new .ab-close__text {
+  max-width: 26ch;
+  margin: 0 auto;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  line-height: 1.2;
+  color: #fffaf0;
+}
+.dihat-new .ab-close__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+/* Olive buttons vanish on an olive band: flip them */
+.dihat-new .ab-close .sx-btn-primary {
+  background: #f8f2e7;
+  color: var(--ab-olive);
+}
+.dihat-new .ab-close .sx-btn-primary:hover:not(:disabled) {
+  background: #fff;
+}
+.dihat-new .ab-close .sx-btn-ghost {
+  border-color: rgb(244 234 222 / 0.5);
+  color: #f4eade;
+}
+.dihat-new .ab-close .sx-btn-ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.1);
+  border-color: #f4eade;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ABOUT (/about) — the profile page. Extras on top of the set above:
+   centred hero, counter captions, left-aligned headings, the photo
+   placeholder, pull quote, six-figure grid, wide timeline, award chips.
+   ───────────────────────────────────────────────────────────── */
+
+/* Hero: centred, the name is the headline */
+.dihat-new .ab-hero--center {
+  align-items: center;
+  text-align: center;
+}
+.dihat-new .ab-hero--center .ab-hero__body {
+  padding-block: clamp(3rem, 8vw, 6rem);
+}
+.dihat-new .ab-hero--center .ab-hero__title {
+  max-width: none;
+  margin-inline: auto;
+  font-size: clamp(3rem, 1.4rem + 6.4vw, 6.5rem);
+  line-height: 1;
+}
+.dihat-new .ab-hero--center .ab-hero__badges {
+  justify-content: center;
+}
+.dihat-new .ab-hero__line {
+  max-width: 40rem;
+  margin: 1.75rem auto 0;
+  font-family: var(--dn-font-brand);
+  font-size: clamp(1.1rem, 1rem + 0.7vw, 1.4rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: rgb(248 242 231 / 0.92);
+}
+
+/* Counters get a small caption line under the figure */
+.dihat-new .ab-stats__unit {
+  margin: 0.6rem 0 0;
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(244 234 222 / 0.9);
+}
+.dihat-new .ab-stats__unit + .ab-stats__label {
+  margin-top: 0.25rem;
+}
+
+/* Left-aligned section heading (the centred one is for the principles) */
+.dihat-new .ab-head--left {
+  max-width: 60rem;
+  margin-inline: 0;
+  text-align: left;
+}
+.dihat-new .ab-lead--left {
+  margin-inline: 0;
+}
+
+/* A photo that has not been supplied yet: quiet, on-brand, no text */
+.dihat-new .ab-ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(52 54 14 / 0.5);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, rgb(52 54 14 / 0.04) 14px 15px),
+    linear-gradient(160deg, color-mix(in srgb, var(--ab-olive) 16%, #efe3d1), color-mix(in srgb, var(--dn-gold) 30%, #f4eade));
+}
+.dihat-new .ab-ph__word {
+  font-family: var(--dn-font-brand);
+  font-size: clamp(2.5rem, 2rem + 2vw, 4rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* His story: photo left, text right */
+.dihat-new .ab-story--profile {
+  align-items: start;
+}
+.dihat-new .ab-story--profile .ab-prose {
+  margin-top: 0;
+}
+.dihat-new .ab-frame--tall {
+  aspect-ratio: 4 / 5;
+}
+.dihat-new .ab-frame--tall img {
+  object-fit: cover;
+}
+.dihat-new .ab-frame__tags {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+}
+.dihat-new .ab-frame__tags span {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  background: rgb(37 39 10 / 0.85);
+  color: #f8f2e7;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+
+/* Pull quote */
+.dihat-new .ab-quote__body {
+  padding-block: clamp(3.5rem, 2.5rem + 5vw, 6.5rem);
+  text-align: center;
+}
+.dihat-new .ab-quote__mark {
+  display: block;
+  height: 3.2rem;
+  font-family: var(--dn-font-brand);
+  font-size: 7rem;
+  line-height: 1;
+  color: var(--dn-gold);
+}
+.dihat-new .ab-quote blockquote {
+  margin: 0;
+}
+.dihat-new .ab-quote blockquote p {
+  max-width: 34ch;
+  margin: 0 auto;
+  font-family: var(--dn-font-brand);
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .ab-quote blockquote footer {
+  margin-top: 1.5rem;
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ab-gold-ink);
+}
+
+/* The method: long text, then six figures */
+.dihat-new .ab-prose--wide {
+  max-width: 52rem;
+  margin-top: 0;
+}
+.dihat-new .ab-figs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: clamp(2rem, 4vw, 3.25rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dihat-new .ab-fig {
+  padding: 1.5rem 1.4rem;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-r-lg);
+  box-shadow: var(--sx-shadow);
+}
+.dihat-new .ab-fig__num {
+  margin: 0;
+  font-family: var(--dn-font-brand);
+  font-size: clamp(2.1rem, 1.8rem + 1.2vw, 2.9rem);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--ab-gold-ink);
+  font-variant-numeric: lining-nums;
+}
+.dihat-new .ab-fig__label {
+  margin: 0.7rem 0 0;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .ab-fig__note {
+  margin: 0.3rem 0 0;
+  font-size: var(--dn-fs-sm);
+  color: var(--sx-ink-2);
+}
+@media (min-width: 560px) {
+  .dihat-new .ab-figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .dihat-new .ab-figs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The journey: year column, then the entry */
+.dihat-new .ab-timeline--wide {
+  max-width: 56rem;
+  margin-left: 0;
+}
+@media (min-width: 700px) {
+  .dihat-new .ab-timeline--wide li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: baseline;
+  }
+  .dihat-new .ab-timeline--wide .ab-timeline__year,
+  .dihat-new .ab-timeline--wide .ab-timeline__copy {
+    margin: 0;
+  }
+}
+.dihat-new .ab-timeline__copy {
+  font-size: var(--dn-fs-base);
+}
+
+/* Awards: year chip on the photo, recipient pinned to the card's foot */
+.dihat-new .ab-award {
+  display: flex;
+  flex-direction: column;
+}
+.dihat-new .ab-award__img {
+  color: rgb(52 54 14 / 0.5);
+}
+.dihat-new .ab-award__chip {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  background: rgb(37 39 10 / 0.85);
+  color: #f4eade;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.dihat-new .ab-award .ab-copy {
+  margin-bottom: 1rem;
+}
+.dihat-new .ab-award__who {
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sx-line);
+  font-size: var(--dn-fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--sx-ink-3);
+}
+
+/* Team: tags sit at the foot so the cards line up */
+.dihat-new .ab-team--profile .ab-member {
+  display: flex;
+  flex-direction: column;
+}
+.dihat-new .ab-team--profile .ab-member__tags {
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+.dihat-new .ab-team--profile .ab-copy {
+  font-size: var(--dn-fs-sm);
+}
+@media (min-width: 640px) and (max-width: 999px) {
+  .dihat-new .ab-team--profile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Awards: category chips, a whole-card click target, and the full-story dialog */
+.dihat-new .ab-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+}
+.dihat-new .ab-award {
+  position: relative;
+  transition: transform var(--sx-base) var(--sx-ease), box-shadow var(--sx-base) var(--sx-ease);
+}
+.dihat-new .ab-award:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--sx-shadow-hi);
+}
+.dihat-new .ab-award__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* The title button stretches over the whole card */
+.dihat-new .ab-award__open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sx-r-lg);
+}
+.dihat-new .ab-award__open:focus-visible {
+  outline: none;
+}
+.dihat-new .ab-award:has(.ab-award__open:focus-visible) {
+  outline: 2px solid var(--sx-gold);
+  outline-offset: 3px;
+}
+.dihat-new .ab-award__img img {
+  object-position: center 40%;
+  transition: transform 700ms var(--sx-ease);
+}
+.dihat-new .ab-award:hover .ab-award__img img {
+  transform: scale(1.05);
+}
+
+.dihat-new .ab-dialog {
+  /* Tailwind's reset zeroes the margin that centres a modal dialog */
+  margin: auto;
+  width: min(880px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--sx-card-hi);
+  color: var(--sx-ink);
+  box-shadow: 0 40px 90px -30px rgb(12 8 4 / 0.7);
+}
+.dihat-new .ab-dialog::backdrop {
+  background: rgb(20 15 10 / 0.6);
+  backdrop-filter: blur(3px);
+}
+.dihat-new .ab-dialog[open] {
+  animation: ab-dialog-in 380ms var(--sx-ease) both;
+}
+@keyframes ab-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.dihat-new .ab-dialog__panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+.dihat-new .ab-dialog__img {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--ab-tint);
+}
+.dihat-new .ab-dialog__img img {
+  object-fit: contain;
+}
+.dihat-new .ab-dialog__text {
+  padding: 1.5rem 1.4rem 1.75rem;
+}
+.dihat-new .ab-dialog__year {
+  margin: 0;
+  font-size: var(--dn-fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ab-gold-ink);
+}
+.dihat-new .ab-dialog__title {
+  margin: 0.3rem 0 0.5rem;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem);
+  line-height: 1.1;
+  color: var(--dn-hero-ink);
+}
+.dihat-new .ab-dialog__copy {
+  margin: 0.75rem 0 1.25rem;
+  font-size: var(--dn-fs-base);
+}
+.dihat-new .ab-dialog__x {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(255 253 249 / 0.9);
+  color: var(--sx-ink);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18);
+}
+@media (min-width: 800px) {
+  .dihat-new .ab-dialog__panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .dihat-new .ab-dialog__img {
+    aspect-ratio: auto;
+    min-height: 30rem;
+  }
+  .dihat-new .ab-dialog__text {
+    align-self: center;
+    padding: 2.5rem 2.25rem 2.5rem 2rem;
+  }
+}
+
+.dihat-new .ab-close__text--wide {
+  max-width: 34ch;
+  font-size: clamp(1.4rem, 1.1rem + 1.6vw, 2.3rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dihat-new .ab-hero__img,
+  .dihat-new .ab-in {
+    animation: none;
+  }
+  .dihat-new .ab-dialog[open] {
+    animation: none;
+  }
+  .dihat-new .ab-step__img img,
+  .dihat-new .ab-card,
+  .dihat-new .ab-award,
+  .dihat-new .ab-award__img img,
+  .dihat-new .ab-jars img {
+    transition: none;
+  }
+  .dihat-new .ab-step:hover .ab-step__img img,
+  .dihat-new .ab-card:hover,
+  .dihat-new .ab-award:hover,
+  .dihat-new .ab-award:hover .ab-award__img img,
+  .dihat-new .ab-jars li:hover img {
+    transform: none;
+  }
+}

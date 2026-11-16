@@ -1,0 +1,125 @@
+/* ─────────────────────────────────────────────────────────────
+   GIFTING HUB: /gifting   (markup: page.tsx, words: hub-content.ts)
+   Reuses the gifting page's own base (`dg`, `dg-section`, `dg-wrap`, `dg-btn`);
+   everything specific is `gh-*`. Headings are the brand serif, all other
+   text Inter from the shared type tokens.
+   ───────────────────────────────────────────────────────────── */
+
+.gh { background: var(--dn-bg); font-family: var(--dn-font-body); color: var(--dn-ink); }
+
+/* ---- hero ---- */
+.gh-hero { padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.gh-hero__inner { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 900px) { .gh-hero__inner { grid-template-columns: 1fr 1.1fr; gap: 3rem; } }
+.gh-title { font-size: clamp(3.2rem, 2rem + 6vw, 6.5rem); line-height: 1; }
+
+/* The rotating line. Fixed height so the page below never jumps as lines change length. */
+.gh-tagline {
+  margin-top: 1rem;
+  min-height: 2.6em;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h3);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--dn-olive-soft);
+}
+.gh-tagline__line { display: block; animation: gh-fade 0.7s ease both; }
+@keyframes gh-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gh-tagline__line { animation: none; } }
+
+.gh-intro { margin-top: 0.8rem; max-width: 46ch; font-size: var(--dn-fs-lg); line-height: 1.65; color: var(--dn-ink-muted); }
+.gh-hero__actions { margin-top: 1.8rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.gh-hero__art img { width: 100%; height: auto; filter: drop-shadow(0 28px 28px rgb(42 33 24 / 0.18)); }
+
+.gh-trust {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.75rem;
+  padding-block: 1rem; border-block: 1px solid var(--dn-divider);
+  font-size: var(--dn-fs-sm); font-weight: 600; color: var(--dn-ink-muted);
+}
+.gh-trust li + li::before { content: "·"; margin-right: 1.75rem; color: var(--dn-gold); }
+
+/* ---- options ---- */
+.gh-lede { margin-top: 0.7rem; max-width: 58ch; font-size: var(--dn-fs-base); line-height: 1.7; color: var(--dn-ink-muted); }
+.gh-grid { margin-top: 2.2rem; display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .gh-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .gh-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.gh-card {
+  display: flex; flex-direction: column; height: 100%;
+  border: 1px solid var(--dn-divider); border-radius: 8px; overflow: hidden;
+  background: var(--dg-card, rgba(255, 255, 255, 0.38));
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+a.gh-card:hover { transform: translateY(-3px); border-color: var(--dn-olive-soft); box-shadow: 0 18px 30px -22px rgb(42 33 24 / 0.5); }
+.gh-card__media { position: relative; aspect-ratio: 4 / 3; background: #fbf8ef; }
+.gh-card__media img { object-fit: contain; padding: 0.9rem; }
+.gh-card--soon .gh-card__media img { opacity: 0.55; filter: saturate(0.6); }
+.gh-card__body { display: grid; gap: 0.4rem; padding: 1.1rem 1.15rem 1.3rem; align-content: start; flex: 1; }
+.gh-card__title { font-family: var(--dn-font-display); font-size: var(--dn-text-h4); font-weight: 600; line-height: 1.2; color: var(--dn-hero-ink); }
+.gh-card__text { font-size: var(--dn-fs-sm); line-height: 1.65; color: var(--dn-ink-muted); }
+.gh-card__cta { margin-top: 0.4rem; font-size: var(--dn-fs-md); font-weight: 600; color: var(--dn-olive); }
+.gh-card--soon .gh-card__cta { color: var(--dn-ink-muted); font-weight: 500; }
+
+.gh-chip {
+  position: absolute; top: 0.7rem; left: 0.7rem;
+  padding: 0.25rem 0.65rem; border-radius: 999px;
+  background: #f4eade; border: 1px solid var(--dn-border);
+  font-size: var(--dn-fs-2xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dn-ink-muted);
+}
+.gh-chip--live { background: var(--dn-olive); border-color: var(--dn-olive); color: #f5efe5; }
+
+/* ---- closing ---- */
+.gh-closing__inner { text-align: center; }
+.gh-closing .dg-h2 { margin-inline: auto; }
+.gh-closing .gh-lede { margin-inline: auto; }
+.gh-closing__actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+
+/* ---- "Plan a gift" pop-up ---- */
+.gh-dlg {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--dn-bg);
+  color: var(--dn-ink);
+  box-shadow: 0 30px 80px -20px rgb(42 33 24 / 0.55);
+}
+.gh-dlg::backdrop { background: rgb(36 28 20 / 0.55); backdrop-filter: blur(2px); }
+.gh-dlg[open] { animation: gh-dlg-in 0.25s ease both; }
+@keyframes gh-dlg-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gh-dlg[open] { animation: none; } }
+
+.gh-dlg__panel { position: relative; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); font-family: var(--dn-font-body); }
+.gh-dlg__x {
+  position: absolute; top: 0.75rem; right: 0.75rem;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
+  color: var(--dn-hero-ink); cursor: pointer;
+}
+.gh-dlg__x:hover { background: color-mix(in srgb, var(--dn-ink) 8%, transparent); }
+.gh-dlg__title { margin-top: 0.5rem; font-family: var(--dn-font-display); font-size: var(--dn-text-h2); font-weight: 600; line-height: 1.1; color: var(--dn-hero-ink); }
+.gh-dlg__text { margin-top: 0.9rem; max-width: 52ch; font-size: var(--dn-fs-base); line-height: 1.7; color: var(--dn-ink-muted); }
+
+.gh-occ { margin-top: 1.5rem; display: grid; gap: 0.75rem; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 640px) { .gh-occ { grid-template-columns: repeat(3, 1fr); } }
+.gh-occ__btn {
+  width: 100%; height: 100%; display: grid; gap: 0.25rem; align-content: start; justify-items: start;
+  padding: 1rem; text-align: left; cursor: pointer;
+  border: 1px solid var(--dn-divider); border-radius: 8px; background: rgba(255, 255, 255, 0.45);
+  color: var(--dn-olive);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.gh-occ__btn:hover, .gh-occ__btn:focus-visible { border-color: var(--dn-olive); background: #fff8ec; transform: translateY(-2px); }
+.gh-occ__label { margin-top: 0.4rem; font-size: var(--dn-fs-md); font-weight: 600; line-height: 1.25; color: var(--dn-hero-ink); }
+.gh-occ__hint { font-size: var(--dn-fs-xs); line-height: 1.4; color: var(--dn-ink-muted); }
+
+.gh-dlg__actions { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.gh-dlg__back {
+  margin-top: 1.25rem; display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: var(--dn-fs-sm); font-weight: 600; color: var(--dn-olive); cursor: pointer;
+}
+.gh-dlg__back:hover { text-decoration: underline; }
+

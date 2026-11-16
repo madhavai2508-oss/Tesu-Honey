@@ -1,0 +1,2724 @@
+/* ─────────────────────────────────────────────────────────────
+   DIHAT CORPORATE GIFTING — PAGE STYLES
+   ─────────────────────────────────────────────────────────────
+   MOBILE FIRST, LITERALLY. Every base rule is the 390×844 layout;
+   `min-width` queries add the tablet (640px) and desktop (900px+) ones.
+   Most visitors reach this page by scanning a QR code at an event.
+
+   DIHAT.IN'S OWN LOOK. Colours come from the `--dn-*` tokens in
+   `theme.css`, and the type follows the live site as measured on
+   14 Sep 2026:
+     headlines   Cormorant Garamond 600, -0.012em, with an italic olive
+                 accent phrase and a 38 × 1px olive rule beneath
+     eyebrows    General Sans 500, uppercase, tracked 0.2em, ink colour
+     everything  Cormorant — buttons, captions, card names (uppercase),
+     else        descriptions, links
+     cards       translucent white (38%), 8px corners
+   The requirement form keeps General Sans for its inputs and labels:
+   16px sans is what a phone keyboard form reads best in.
+
+   THE STORY. Sections are chapters of the blueprint's belief sequence;
+   `[data-reveal]` elements rise into view as they are reached (see the
+   STORY MOTION block and StoryMotion.tsx).
+
+   `--dg-*` is this page's own layer: rhythm and sizing.
+   ───────────────────────────────────────────────────────────── */
+
+.dg {
+  --dg-section: clamp(3.5rem, 2.5rem + 7vmin, 7.5rem);
+  --dg-section-tight: clamp(2.5rem, 2rem + 4vmin, 5rem);
+  --dg-gutter: var(--dn-gutter);
+  --dg-card: rgba(255, 255, 255, 0.38);
+  --dg-accent: var(--dn-olive-soft);
+  --dg-sticky-h: 76px;
+  --dg-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* The ground the Diwali gift-pack renders are photographed on (#FDFDFD,
+     measured). Surfaces behind them use it, so the picture has no edge. */
+  --dg-pack-ground: #fdfdfd;
+
+  background: var(--dn-bg);
+  color: var(--dn-ink);
+  font-family: var(--dn-font-display);
+  font-weight: 500;
+}
+
+/* Anchor targets clear the site header and the section strip under it. */
+.dg [id] {
+  scroll-margin-top: calc(var(--dn-header-h) + 64px);
+}
+
+/* ═══════════════ SHARED PRIMITIVES ═══════════════ */
+
+.dg-section {
+  padding-block: var(--dg-section);
+  padding-inline: var(--dg-gutter);
+}
+
+.dg-wrap {
+  margin-inline: auto;
+  max-width: var(--dn-page-max);
+}
+
+/* A narrower measure inside the page grid, keeping the shared left edge. */
+.dg-wrap.dg-narrow {
+  max-width: var(--dg-narrow, 52rem);
+  margin-left: max(0px, calc((100% - var(--dn-page-max)) / 2));
+  margin-right: auto;
+}
+
+/* ---- Type ---------------------------------------------------- */
+
+.dg-eyebrow {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dn-hero-ink);
+}
+
+.dg-h1,
+.dg-h2 {
+  font-family: var(--dn-font-display);
+  font-weight: 600;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+
+.dg-h1 {
+  margin-top: 0.9rem;
+  font-size: clamp(2.45rem, 1.75rem + 3.4vw, 4.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+}
+
+.dg-h2 {
+  margin-top: 0.8rem;
+  font-size: clamp(1.9rem, 1.5rem + 2vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 900px) {
+  .dg-h2 {
+    max-width: 28ch;
+  }
+}
+
+/* The story's waymark: "01 | CHANGE THE GIFTING EQUATION". */
+.dg-chapter {
+  display: inline-block;
+  margin-right: 0.8rem;
+  padding-right: 0.8rem;
+  border-right: 1px solid var(--dg-accent);
+  font-family: var(--dn-font-display);
+  font-size: 1.6em;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums;
+  color: var(--dg-accent);
+}
+
+/* Step and chapter numbers use full-height figures: Cormorant’s default
+   old-style digits sit at lowercase height and read as small print. */
+.dg-moment__n,
+.dg-chain__n,
+.dg-process__n {
+  font-variant-numeric: lining-nums;
+}
+
+/* "Dihat *brings it home.*" */
+.dg-accent {
+  font-style: italic;
+  color: var(--dg-accent);
+}
+
+.dg-accent--break {
+  display: block;
+}
+
+/* The short olive rule under every headline, as on dihat.in. */
+.dg-rule {
+  display: block;
+  width: 38px;
+  height: 1px;
+  margin-top: clamp(1rem, 3vw, 1.5rem);
+  background: var(--dg-accent);
+}
+
+.dg-lede {
+  margin-top: 1.25rem;
+  max-width: 34rem;
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--dn-ink-muted);
+  text-wrap: pretty;
+}
+
+.dg-micro {
+  margin-top: 0.65rem;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--dn-ink-muted);
+}
+
+/* Longer reading — FAQ answers and the form's success messages. */
+.dg-body {
+  max-width: 38rem;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-lg);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--dn-ink-muted);
+  text-wrap: pretty;
+}
+
+.dg-small {
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-md);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--dn-ink-muted);
+  text-wrap: pretty;
+}
+
+/* Grid children may shrink below their content's width — without this a
+   long unbreakable label widens a column past a 390px screen. */
+.dg-hero__inner > *,
+.dg-custom__grid > *,
+.dg-brand__grid > *,
+.dg-trustch__top > *,
+.dg-process__grid > *,
+.dg-final__grid > * {
+  min-width: 0;
+}
+
+.dg-cover {
+  object-fit: cover;
+}
+
+.dg-contain {
+  object-fit: contain;
+}
+
+/* ---- Cards ---------------------------------------------------- */
+
+.dg-card {
+  background: var(--dg-card);
+  border-radius: 8px;
+  padding: clamp(10px, 2.6vw, 16px);
+}
+
+.dg-card__name {
+  margin-top: 0.8rem;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dn-hero-ink);
+}
+
+.dg-card__meta {
+  margin-top: 0.25rem;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--dn-ink-muted);
+  text-wrap: pretty;
+}
+
+/* ---- Buttons -------------------------------------------------- */
+
+.dg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  /* A thumb target on a phone held one-handed. */
+  min-height: 56px;
+  padding: 0.85rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+
+.dg-btn:active {
+  transform: scale(0.98);
+}
+
+.dg-btn--primary {
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+}
+
+.dg-btn--primary:hover {
+  background: color-mix(in srgb, var(--dn-olive) 86%, #000);
+}
+
+/* dihat.in's arrow in a circle. */
+.dg-btn__arrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--dn-bg);
+  color: var(--dn-olive);
+}
+
+/* dihat.in's secondary button: a hairline pill. */
+.dg-btn--ghost {
+  min-height: 48px;
+  padding: 0.6rem 1.5rem;
+  border-color: color-mix(in srgb, var(--dn-ink) 22%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dn-hero-ink);
+  font-size: var(--dn-fs-base);
+}
+
+.dg-btn--ghost:hover {
+  border-color: color-mix(in srgb, var(--dn-ink) 45%, transparent);
+  background: color-mix(in srgb, #fff 30%, transparent);
+}
+
+/* Full width on a phone, natural width once there is room. */
+.dg-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .dg-btn--block {
+    display: inline-flex;
+    width: auto;
+  }
+}
+
+/* ---- Contrast band — dark olive, spent once (final CTA) ---- */
+
+.dg-section--olive {
+  --dg-accent: #d9cf9c;
+  background: var(--dn-olive);
+  color: #f2ece0;
+}
+
+.dg-section--olive .dg-eyebrow {
+  color: #efe9d3;
+}
+
+.dg-section--olive .dg-h2 {
+  color: #f6f1e6;
+}
+
+.dg-section--olive .dg-micro {
+  color: rgb(242 236 224 / 0.86);
+}
+
+.dg-section--olive .dg-btn--primary {
+  background: var(--dn-bg);
+  color: var(--dn-olive);
+}
+
+.dg-section--olive .dg-btn--primary:hover {
+  background: #fff;
+}
+
+.dg-section--olive .dg-btn__arrow {
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+}
+
+/* ---- Focus ---------------------------------------------------- */
+
+.dg :focus-visible,
+.dg-form :focus-visible {
+  outline: 2px solid var(--dn-olive-soft);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.dg-section--olive :focus-visible {
+  outline-color: #f2ece0;
+}
+
+/* ═══════════════ EVENT RIBBON ═══════════════ */
+
+.dg-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem var(--dg-gutter);
+  background: var(--dn-olive);
+  color: #f2ece0;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-xs);
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+
+.dg-ribbon p {
+  flex: 1;
+}
+
+.dg-ribbon button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -4px;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.dg-ribbon button:hover {
+  opacity: 1;
+}
+
+/* ═══════════════ SECTION STRIP ═══════════════
+   The gifting page uses the site header like every other page. Its own
+   chapters (Why Dihat, Experience, Formats ...) sit in this slim strip right under
+   it, with the "Plan My Gift" button on the right. */
+
+.dg-subnav {
+  position: sticky;
+  top: var(--dn-header-h);
+  z-index: 30;
+  background: var(--dn-bg);
+  border-bottom: 1px solid var(--dn-divider);
+}
+
+.dg-subnav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: var(--dn-wrap);
+  margin-inline: auto;
+  min-height: 52px;
+}
+
+.dg-subnav__links {
+  display: flex;
+  gap: 0.25rem 1.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dg-subnav__link {
+  display: inline-block;
+  padding: 0.85rem 0;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--dn-ink-muted);
+}
+
+.dg-subnav__link:hover {
+  color: var(--dn-hero-ink);
+}
+
+.dg-subnav__cta {
+  flex: none;
+  min-height: 38px;
+  padding: 0.4rem 0.95rem;
+  font-size: var(--dn-fs-sm);
+}
+
+/* ═══════════════ 1 — HERO ═══════════════ */
+
+/*
+   ORDER IS LOAD-BEARING ON MOBILE: copy, CTA, then the picture — so the
+   CTA is above the fold on a 390 × 844 phone. Desktop builds the
+   side-by-side layout from the same source order.
+*/
+.dg-hero {
+  padding-top: clamp(0.75rem, 0.25rem + 2.5vw, 2.5rem);
+  padding-bottom: var(--dg-section-tight);
+}
+
+.dg-hero__actions {
+  margin-top: clamp(1.4rem, 5vw, 2rem);
+}
+
+.dg-hero__cta {
+  display: block;
+}
+
+/* The four jars are a transparent cutout, so there is no panel: they stand
+   on the page itself. A warm glow sits behind them and a soft shadow under
+   them, which is what makes them look placed rather than pasted. `--glow-x`
+   is moved by `HeroStage` when the pointer moves. */
+.dg-hero__media {
+  --glow-x: 0px;
+
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(1.75rem, 6vw, 2.5rem);
+  padding: clamp(1.5rem, 6vw, 4rem) 0 clamp(1.75rem, 5vw, 3rem);
+}
+
+.dg-hero__media::before {
+  content: "";
+  position: absolute;
+  inset: 2% -2% 6%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(200 162 75 / 0.34), rgb(200 162 75 / 0.12) 55%, transparent 76%);
+  transform: translateX(var(--glow-x));
+}
+
+.dg-hero__media::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: clamp(1.1rem, 3.6vw, 2.2rem);
+  height: 9%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(42 33 24 / 0.34), transparent 78%);
+  filter: blur(5px);
+}
+
+.dg-hero__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 18px rgb(42 33 24 / 0.18));
+}
+
+.dg-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.9rem;
+  margin-top: clamp(1.5rem, 5vw, 3rem);
+  padding: 0.95rem 0;
+  border-block: 1px solid var(--dn-divider);
+  list-style: none;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dn-ink-muted);
+}
+
+.dg-trust li:not(:last-child)::after {
+  content: "·";
+  margin-left: 0.9rem;
+  color: var(--dg-accent);
+}
+
+@media (min-width: 900px) {
+  .dg-hero__inner {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .dg-hero__media {
+    margin-top: 0;
+  }
+}
+
+/* ═══════════════ CHAPTER 01 — PROBLEM AND REFRAME ═══════════════ */
+
+/* The memory line: four words, one row, the last in the accent. Sizes
+   scale with the screen so the row holds from a 360px phone upward
+   (measured: 13px text fits 347px of room at 390); it only wraps on
+   narrower screens than that. */
+.dg-memory {
+  --dg-memory-gap: clamp(4px, 1.5vw, 1.1rem);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem var(--dg-memory-gap);
+  margin-top: clamp(2rem, 6vw, 3.5rem);
+  padding: 0;
+  list-style: none;
+}
+
+.dg-memory li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--dg-memory-gap);
+}
+
+.dg-memory__arrow {
+  font-family: var(--dn-font-body);
+  font-size: clamp(0.7rem, 2.8vw, 1rem);
+  color: var(--dg-accent);
+}
+
+.dg-memory__label {
+  font-size: clamp(0.7rem, 3.3vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dn-hero-ink);
+}
+
+.dg-memory li:last-child .dg-memory__label {
+  font-style: italic;
+  color: var(--dg-accent);
+}
+
+/* The reframe: paired rows, never a table. */
+.dg-pairs {
+  margin-top: clamp(2.5rem, 7vw, 4rem);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--dn-divider);
+}
+
+.dg-pairs li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.3rem 0.7rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--dn-divider);
+}
+
+.dg-pairs__from {
+  grid-column: 1 / -1;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--dn-ink-soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--dn-ink) 45%, transparent);
+}
+
+.dg-pairs__arrow {
+  font-family: var(--dn-font-body);
+  color: var(--dg-accent);
+}
+
+.dg-pairs__to {
+  font-size: clamp(1.3rem, 1.15rem + 0.8vw, 1.8rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--dn-hero-ink);
+}
+
+@media (min-width: 900px) {
+  .dg-pairs li {
+    grid-template-columns: minmax(0, 22rem) auto minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .dg-pairs__from {
+    grid-column: auto;
+  }
+}
+
+/* Belief beat 5 — set larger than any headline around it. */
+.dg-signature {
+  margin-top: clamp(3.5rem, 11vw, 7rem);
+  font-size: clamp(2.35rem, 1.55rem + 3.9vw, 4.9rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .dg-signature {
+    max-width: 17ch;
+  }
+}
+
+/* ═══════════════ CHAPTER 02 — WHY DIHAT ═══════════════ */
+
+.dg-brand__grid {
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 2.5rem);
+  grid-template-areas:
+    "head"
+    "tree"
+    "statement";
+}
+
+.dg-brand__head {
+  grid-area: head;
+}
+
+/* dihat.in's honey tree. The box is reserved before the artwork loads, so
+   nothing shifts when it arrives; its own background plate matches the
+   cream, so it has no visible edge. */
+.dg-tree {
+  position: relative;
+  grid-area: tree;
+  aspect-ratio: 3 / 2;
+  margin-inline: calc(var(--dg-gutter) * -1);
+}
+
+.dg-tree__stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* The homepage crops and shifts this artwork to fit its own hero band on
+   phones and tablets (theme.css). Here the whole drawing is shown, so
+   those rules are undone for this frame only. */
+.dg .dg-tree .dn-honey-tree {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  container-type: normal;
+}
+
+.dg .dg-tree .dn-honey-tree svg {
+  position: static;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+}
+
+.dg-brand__statement {
+  grid-area: statement;
+  max-width: 22ch;
+  font-size: clamp(1.55rem, 1.3rem + 1.3vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .dg-brand__grid {
+    grid-template-columns: 5fr 7fr;
+    grid-template-areas:
+      "head tree"
+      "statement tree";
+    column-gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+  }
+
+  .dg-brand__head {
+    align-self: end;
+  }
+
+  .dg-brand__statement {
+    align-self: start;
+  }
+
+  .dg-tree {
+    margin-inline: 0;
+  }
+}
+
+/* ═══════════════ CHAPTER 03 — THREE MOMENTS ═══════════════ */
+
+.dg-moments__list {
+  display: grid;
+  gap: clamp(1.75rem, 5vw, 2.5rem);
+  margin-top: clamp(2rem, 6vw, 3.5rem);
+  padding: 0;
+  list-style: none;
+}
+
+/* Full-bleed on a phone: the picture is the section. */
+.dg-moment__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin-inline: calc(var(--dg-gutter) * -1);
+  overflow: hidden;
+  background: color-mix(in srgb, #fff 38%, var(--dn-bg));
+}
+
+/* The Diwali pack renders are photographed on white. */
+.dg-moment__frame--pack {
+  background: var(--dg-pack-ground);
+}
+
+.dg-moment__frame--pack img {
+  padding: 8%;
+}
+
+.dg-mosaic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.dg-mosaic__cell {
+  position: relative;
+  overflow: hidden;
+}
+
+/* The jar stands on the tulsi flat-lay: a composition, not an edit. */
+.dg-moment__jar {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 52%;
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 16px 20px rgb(40 37 31 / 0.28));
+}
+
+.dg-moment__caption {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--dn-hero-ink);
+}
+
+.dg-moment__n {
+  flex: none;
+  font-size: 1.2em;
+  font-style: italic;
+  color: var(--dg-accent);
+}
+
+/* Tablet: two side by side, the third centred below. */
+@media (min-width: 640px) {
+  .dg-moments__list {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+
+  .dg-moment__frame {
+    margin-inline: 0;
+    border-radius: 8px;
+  }
+
+  .dg-moment:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 8px);
+  }
+}
+
+/* Desktop: all three in a row. */
+@media (min-width: 1000px) {
+  .dg-moments__list {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: clamp(16px, 2vw, 28px);
+  }
+
+  .dg-moment:last-child {
+    grid-column: auto;
+    justify-self: stretch;
+    width: auto;
+  }
+}
+
+/* ═══════════════ CHAPTER 04 — GIFT FORMATS ═══════════════ */
+
+.dg-packs,
+.dg-honeys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.dg-packs {
+  margin-top: clamp(2rem, 6vw, 3.5rem);
+}
+
+.dg-honeys {
+  margin-top: clamp(1.5rem, 4vw, 2rem);
+}
+
+/* A white tile: the Diwali gift renders are photographed on white, so the
+   picture keeps its own ground and the four cards still match. */
+.dg-pack__art {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--dg-pack-ground);
+}
+
+/* Carton beside its watercolour botanical, as on dihat.in's honey cards. */
+.dg-honey__art {
+  position: relative;
+  aspect-ratio: 5 / 3;
+}
+
+.dg-honey__carton {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 62%;
+  height: auto;
+}
+
+.dg-honey__flower {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.dg-formats__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(1.75rem, 5vw, 2.75rem);
+}
+
+@media (min-width: 900px) {
+  .dg-packs,
+  .dg-honeys {
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(14px, 1.6vw, 24px);
+  }
+}
+
+/* ═══════════════ CHAPTER 05 — PERSONALIZATION ═══════════════ */
+
+.dg-custom__grid {
+  display: grid;
+  gap: clamp(1.75rem, 5vw, 2.5rem);
+  grid-template-areas:
+    "head"
+    "figure"
+    "details";
+}
+
+.dg-custom__head {
+  grid-area: head;
+}
+
+.dg-custom__figure {
+  position: relative;
+  grid-area: figure;
+  padding: clamp(12px, 4vw, 32px);
+  /* The Diwali pack render's own ground. */
+  background: var(--dg-pack-ground);
+  border-radius: 8px;
+}
+
+.dg-custom__img {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.dg-custom__details {
+  grid-area: details;
+}
+
+/* Page elements over the photograph — never baked into it. */
+.dg-marker {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-xs);
+  font-weight: 600;
+  box-shadow: 0 0 0 3px rgb(244 234 222 / 0.9);
+}
+
+.dg-options {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dg-options li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dn-hero-ink);
+}
+
+.dg-options__n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+}
+
+.dg-also {
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--dn-divider);
+}
+
+.dg-also li {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--dn-divider);
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dn-ink-muted);
+}
+
+/* Recipient groups — labels, not buttons. */
+.dg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dg-chips li {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--dn-ink) 20%, transparent);
+  border-radius: 999px;
+  background: var(--dg-card);
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--dn-ink-muted);
+}
+
+/* The sentence that keeps every "we can do X" honest. */
+.dg-scope {
+  margin-top: 1rem;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--dn-ink-muted);
+  max-width: 34rem;
+}
+
+@media (min-width: 900px) {
+  .dg-custom__grid {
+    grid-template-columns: 7fr 5fr;
+    grid-template-areas:
+      "figure head"
+      "figure details";
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    row-gap: 2rem;
+  }
+
+  .dg-custom__head {
+    align-self: end;
+  }
+
+  .dg-custom__figure {
+    align-self: start;
+  }
+}
+
+/* ═══════════════ CHAPTER 06 — TRUST AND AUTHORITY ═══════════════ */
+
+.dg-trustch__top {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* dihat.in's engraved hive — decoration, never presented as evidence.
+   `multiply` drops the artwork's light ground into the cream. */
+.dg-trustch__hive {
+  justify-self: end;
+  width: min(72%, 22rem);
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+@media (min-width: 900px) {
+  .dg-trustch__top {
+    grid-template-columns: 7fr 5fr;
+    align-items: end;
+  }
+}
+
+.dg-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dg-pack-ground);
+}
+
+/* From apiary to gifting: a swipe rail of photographs on a phone… */
+.dg-chain {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 44%;
+  gap: 12px;
+  margin: clamp(2rem, 6vw, 3.5rem) calc(var(--dg-gutter) * -1) 0;
+  padding: 0 var(--dg-gutter) 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  /* Snap to the gutter, not the screen edge. */
+  scroll-padding-inline: var(--dg-gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.dg-chain::-webkit-scrollbar {
+  display: none;
+}
+
+.dg-chain__link {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  scroll-snap-align: start;
+}
+
+.dg-chain__label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--dn-hero-ink);
+}
+
+.dg-chain__n {
+  font-size: var(--dn-fs-lg);
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--dg-accent);
+}
+
+/* …and five across on a desktop. */
+@media (min-width: 900px) {
+  .dg-chain {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(12px, 1.4vw, 20px);
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+/* Production without the photographs: the same chain in words — two
+   numbered columns on a phone (arrows would dangle at line ends), one line
+   with arrows from a tablet up. */
+.dg-chain--text {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+  margin-inline: 0;
+  padding-inline: 0;
+  overflow: visible;
+}
+
+.dg-chain--text .dg-chain__link {
+  display: flex;
+  align-items: baseline;
+}
+
+@media (min-width: 640px) {
+  .dg-chain--text {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+
+  .dg-chain--text .dg-chain__link:not(:last-child)::after {
+    content: "→";
+    margin-left: 1rem;
+    font-family: var(--dn-font-body);
+    color: var(--dg-accent);
+  }
+}
+
+.dg-chain--text .dg-chain__label {
+  font-size: var(--dn-fs-lg);
+}
+
+.dg-founder {
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  max-width: 52rem;
+  margin-top: clamp(2.5rem, 7vw, 4rem);
+}
+
+.dg-founder__portrait {
+  grid-row: span 2;
+}
+
+.dg-founder figcaption {
+  align-self: start;
+}
+
+.dg-founder.dg-founder--quote {
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--dg-accent);
+}
+
+.dg-quote {
+  align-self: end;
+  font-size: clamp(1.3rem, 1.1rem + 1vw, 1.9rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dg-accent);
+  text-wrap: balance;
+}
+
+@media (min-width: 900px) {
+  .dg-founder {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+}
+
+/* ═══════════════ CHAPTER 07 — CONSULTATION ═══════════════ */
+
+.dg-process__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "shot steps"
+    "actions actions";
+  gap: clamp(1.75rem, 5vw, 2.25rem) 1.25rem;
+  align-items: center;
+}
+
+.dg-process__head {
+  grid-area: head;
+}
+
+.dg-process__shot {
+  grid-area: shot;
+  overflow: hidden;
+  border: 1px solid var(--dn-border);
+  border-radius: 14px;
+  background: var(--dn-bg);
+  box-shadow: 0 18px 36px -24px rgb(40 37 31 / 0.45);
+}
+
+.dg-process__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dg-process__steps {
+  grid-area: steps;
+  display: grid;
+  gap: 1.15rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dg-process__steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  font-size: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--dn-hero-ink);
+}
+
+.dg-process__n {
+  flex: none;
+  font-size: 1.3em;
+  font-style: italic;
+  color: var(--dg-accent);
+}
+
+.dg-process__actions {
+  grid-area: actions;
+}
+
+@media (min-width: 900px) {
+  .dg-process__grid {
+    grid-template-columns: 4fr 5fr 3fr;
+    grid-template-areas:
+      "head steps shot"
+      "actions steps shot";
+    column-gap: clamp(2rem, 4vw, 4rem);
+    row-gap: 2rem;
+  }
+
+  .dg-process__head {
+    align-self: end;
+  }
+
+  .dg-process__actions {
+    align-self: start;
+  }
+
+  .dg-process__shot {
+    justify-self: end;
+    max-width: 240px;
+  }
+}
+
+/* ═══════════════ FINAL CTA ═══════════════ */
+
+.dg-final__grid {
+  display: grid;
+  gap: clamp(2rem, 6vw, 2.75rem);
+}
+
+/* A17: the Diwali pack render on its own ground, as a tile on the olive. */
+.dg-final__art {
+  position: relative;
+  max-width: 26rem;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dg-pack-ground);
+}
+
+.dg-final__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dg-final__actions {
+  margin-top: clamp(1.4rem, 5vw, 2rem);
+}
+
+.dg-final__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  color: #f2ece0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(242 236 224 / 0.45);
+}
+
+.dg-final__link:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (min-width: 900px) {
+  .dg-final__grid {
+    grid-template-columns: 6fr 5fr;
+    align-items: center;
+  }
+
+  .dg-final__art {
+    order: 2;
+    max-width: none;
+  }
+}
+
+/* ═══════════════ FAQ ═══════════════ */
+
+.dg-acc {
+  margin-top: clamp(1.5rem, 5vw, 2.5rem);
+  border-top: 1px solid var(--dn-divider);
+}
+
+.dg-acc__item {
+  border-bottom: 1px solid var(--dn-divider);
+}
+
+.dg-acc__btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 1rem 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--dn-font-display);
+  font-size: clamp(1.1rem, 1.02rem + 0.4vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dn-hero-ink);
+}
+
+.dg-acc__icon {
+  flex: none;
+  transition: transform 0.25s ease;
+  color: var(--dg-accent);
+}
+
+.dg-acc__btn[aria-expanded="true"] .dg-acc__icon {
+  transform: rotate(45deg);
+}
+
+.dg-acc__panel {
+  padding-bottom: 1.25rem;
+}
+
+/* ═══════════════ FOOTER ═══════════════ */
+
+.dg-footer {
+  padding: var(--dg-section-tight) var(--dg-gutter) calc(var(--dg-section-tight) + var(--dg-sticky-h));
+  border-top: 1px solid var(--dn-divider);
+}
+
+.dg-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .dg-footer {
+    padding-bottom: var(--dg-section-tight);
+  }
+}
+
+/* ═══════════════ REVIEW MARKERS (development only) ═══════════════ */
+
+/*
+   A missing photograph must LOOK missing, at its final size, so the
+   composition can be reviewed. None of these render in production.
+*/
+.dg-ph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  /* Keeps its aspect ratio even when the note is longer than the box. */
+  overflow: hidden;
+  width: 100%;
+  padding: 1rem;
+  border: 1px dashed var(--dn-border-strong);
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent,
+    transparent 9px,
+    color-mix(in srgb, var(--dn-ink) 5%, transparent) 9px,
+    color-mix(in srgb, var(--dn-ink) 5%, transparent) 18px
+  );
+  text-align: center;
+  color: var(--dn-ink-muted);
+}
+
+.dg-ph__tag {
+  font-family: var(--dn-font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dn-multiflora);
+}
+
+.dg-ph__note {
+  justify-self: center;
+  max-width: 30ch;
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* A warning pinned to an image that is in use but not final. */
+.dg-flag {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 7px;
+  border-radius: 2px;
+  background: #f3ded3;
+  color: #7a3a22;
+  font-family: var(--dn-font-body);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dg-assetnote {
+  margin-top: 0.65rem;
+  padding-left: 0.7rem;
+  border-left: 2px dashed var(--dn-border);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-xs);
+  color: var(--dn-ink-muted);
+}
+
+.dg-claimflag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px dashed var(--dn-multiflora);
+  border-radius: 2px;
+  font-family: var(--dn-font-body);
+  font-size: 0.625rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dn-multiflora);
+  vertical-align: middle;
+}
+
+/* ═══════════════ STICKY CTA ═══════════════ */
+
+/*
+   Appears only after the hero CTA leaves the viewport, and hides when the
+   form or the final CTA band is on screen — both blueprint conditions.
+*/
+.dg-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 0.7rem var(--dg-gutter) calc(0.7rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--dn-bg) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--dn-divider);
+  transform: translateY(110%);
+  transition: transform 0.28s ease;
+}
+
+.dg-sticky[data-shown="true"] {
+  transform: translateY(0);
+}
+
+@media (min-width: 900px) {
+  .dg-sticky {
+    display: none;
+  }
+}
+
+/* ═══════════════ REQUIREMENT FORM ═══════════════ */
+
+/*
+   The form in dihat.in's hand: step headings are the page's headlines
+   (Cormorant, italic olive accent, the short rule), surfaces are the
+   page's translucent cards with 8px corners, and choices are tiles and
+   pills rather than a stack of boxes. Labels and inputs stay General Sans
+   at 16px — what a phone keyboard form reads best in, and the floor below
+   which iOS zooms on focus.
+*/
+
+.dg-form-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--dn-hero-ink) 50%, transparent);
+}
+
+/*
+   FULL-SCREEN SHEET ON MOBILE, CENTRED DIALOG ON DESKTOP. `100dvh`, not
+   `100vh`: iOS Safari's address bar would otherwise cover the submit
+   button on the one screen where it is the entire point.
+*/
+.dg-form {
+  --dg-field-bg: rgba(255, 255, 255, 0.55);
+  --dg-field-line: color-mix(in srgb, var(--dn-ink) 14%, transparent);
+  --dg-error: #9a3412;
+  --dg-form-pad: var(--dg-gutter);
+
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--dn-bg);
+  color: var(--dn-ink);
+  font-family: var(--dn-font-body);
+}
+
+.dg-form__head {
+  flex: none;
+  padding: 0.35rem var(--dg-form-pad) 0;
+  border-bottom: 1px solid var(--dn-divider);
+}
+
+.dg-form__headrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+}
+
+.dg-form__progress {
+  font-size: var(--dn-fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dn-hero-ink);
+}
+
+.dg-form__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--dn-hero-ink);
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dg-form__icon:hover {
+    background: color-mix(in srgb, var(--dn-ink) 7%, transparent);
+  }
+}
+
+.dg-form__back {
+  margin-left: -12px;
+}
+
+.dg-form__close {
+  margin-right: -12px;
+}
+
+.dg-form__spacer {
+  width: 44px;
+}
+
+/* Three segments, not a percentage — the visitor is told "Step 2 of 3".
+   Each fills from the left as its step is reached. */
+.dg-form__bar {
+  display: flex;
+  gap: 6px;
+  padding: 0.4rem 0 0.9rem;
+}
+
+.dg-form__bar span {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--dn-ink-faint);
+}
+
+.dg-form__bar span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dn-olive);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--dg-ease-out);
+}
+
+.dg-form__bar span[data-done="true"]::after {
+  transform: scaleX(1);
+}
+
+.dg-form__body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1.25rem, 5vw, 1.75rem) var(--dg-form-pad) 2rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dg-form__heading {
+  font-family: var(--dn-font-display);
+  font-size: clamp(1.8rem, 1.45rem + 1.6vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+
+.dg-form .dg-rule {
+  margin-top: 0.9rem;
+}
+
+/* Headings take focus only so a screen reader announces each step. */
+.dg-form__heading:focus,
+.dg-success__heading:focus {
+  outline: none;
+}
+
+/* ---- Recap of earlier steps ---- */
+
+.dg-recap {
+  display: grid;
+  /* minmax(0, …): a long recap ellipsizes instead of widening the sheet. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0 0 1.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dg-recap__line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  background: var(--dg-card);
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-base);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  color: var(--dn-ink-muted);
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dg-recap__line:hover {
+    background: rgba(255, 255, 255, 0.62);
+  }
+}
+
+.dg-recap__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums;
+}
+
+.dg-recap__edit {
+  flex: none;
+  font-family: var(--dn-font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dn-olive-soft);
+}
+
+/* ---- Fields ---- */
+
+.dg-field {
+  min-width: 0;
+  margin-top: clamp(1.5rem, 5vw, 1.85rem);
+}
+
+.dg-field__label {
+  display: block;
+  font-size: var(--dn-fs-md);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--dn-hero-ink);
+}
+
+.dg-field__optional {
+  font-weight: 400;
+  color: var(--dn-ink-soft);
+}
+
+.dg-field__err {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-size: var(--dn-fs-xs);
+  line-height: 1.4;
+  color: var(--dg-error);
+}
+
+.dg-field__err svg {
+  flex: none;
+}
+
+/* ---- Quantity tiles ---- */
+
+.dg-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0.75rem;
+}
+
+.dg-tile,
+.dg-pill {
+  border: 1px solid var(--dg-field-line);
+  background: var(--dg-card);
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.16s var(--dg-ease-out);
+}
+
+.dg-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 74px;
+  padding: 0.6rem 0.35rem;
+  border-radius: 8px;
+  text-align: center;
+  color: var(--dn-hero-ink);
+}
+
+.dg-tile__value {
+  font-family: var(--dn-font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+}
+
+.dg-tile__unit {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dn-ink-soft);
+}
+
+.dg-tile--words .dg-tile__value {
+  font-size: var(--dn-fs-base);
+  line-height: 1.15;
+  white-space: normal;
+}
+
+.dg-tile__tick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.18s ease,
+    transform 0.24s var(--dg-ease-out);
+}
+
+.dg-tile[aria-checked="true"],
+.dg-pill[aria-checked="true"] {
+  border-color: var(--dn-olive);
+  background: color-mix(in srgb, var(--dn-olive) 9%, rgba(255, 255, 255, 0.5));
+  color: var(--dn-hero-ink);
+}
+
+.dg-tile[aria-checked="true"] .dg-tile__tick {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- Pills ---- */
+
+.dg-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.75rem;
+}
+
+.dg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.45rem 1rem 0.45rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+  line-height: 1.25;
+  text-align: left;
+  color: var(--dn-ink-muted);
+}
+
+.dg-pill__tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid color-mix(in srgb, var(--dn-ink) 24%, transparent);
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.dg-pill[aria-checked="true"] .dg-pill__tick {
+  border-color: var(--dn-olive);
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dg-tile:hover,
+  .dg-pill:hover {
+    border-color: color-mix(in srgb, var(--dn-ink) 32%, transparent);
+  }
+
+  .dg-tile[aria-checked="true"]:hover,
+  .dg-pill[aria-checked="true"]:hover {
+    border-color: var(--dn-olive);
+  }
+}
+
+.dg-tile:active,
+.dg-pill:active {
+  transform: scale(0.97);
+}
+
+/* ---- Text inputs ---- */
+
+.dg-input,
+.dg-textarea {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 0.5rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--dg-field-line);
+  border-radius: 8px;
+  background: var(--dg-field-bg);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-base);
+  line-height: 1.4;
+  color: var(--dn-ink);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.dg-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.dg-form .dg-input:focus-visible,
+.dg-form .dg-textarea:focus-visible {
+  outline: none;
+}
+
+.dg-input:focus,
+.dg-textarea:focus,
+.dg-input-group:focus-within {
+  border-color: var(--dn-olive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dn-olive) 16%, transparent);
+}
+
+.dg-input[aria-invalid="true"],
+.dg-input-group[data-invalid="true"] {
+  border-color: var(--dg-error);
+}
+
+.dg-input:disabled {
+  opacity: 0.45;
+}
+
+/* +91 sits inside the field: the number is Indian, and a visitor who
+   types it anyway is still accepted. */
+.dg-input-group {
+  display: flex;
+  align-items: stretch;
+  margin-top: 0.5rem;
+  border: 1px solid var(--dg-field-line);
+  border-radius: 8px;
+  background: var(--dg-field-bg);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.dg-input-group__prefix {
+  display: flex;
+  align-items: center;
+  padding-left: 0.95rem;
+  font-size: var(--dn-fs-base);
+  color: var(--dn-ink-soft);
+}
+
+.dg-input-group .dg-input,
+.dg-input-group .dg-input:focus {
+  margin-top: 0;
+  padding-left: 0.5rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---- Gift box picker ---- */
+
+.dg-gifts {
+  display: grid;
+  gap: 10px;
+  margin-top: 0.85rem;
+}
+
+.dg-gifts__group {
+  padding: 0.75rem 0.8rem 0.85rem;
+  border-radius: 10px;
+  background: var(--dg-card);
+}
+
+.dg-gifts__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The Diwali pack at this size, on the ground its render was shot on. */
+.dg-gifts__photo {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dg-pack-ground);
+}
+
+.dg-gifts__photo img {
+  width: 100%;
+  height: 100%;
+}
+
+.dg-gifts__title {
+  display: flex;
+  flex-direction: column;
+}
+
+.dg-gifts__name {
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--dn-hero-ink);
+}
+
+.dg-gifts__jars {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dn-ink-soft);
+}
+
+.dg-gifts__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.7rem;
+}
+
+.dg-gift {
+  padding-left: 0.8rem;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* One dot per honey, in its carton's colour. */
+.dg-gift__dots {
+  display: inline-flex;
+  flex: none;
+}
+
+.dg-gift__dots span {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+}
+
+.dg-gift__dots span + span {
+  margin-left: -4px;
+}
+
+.dg-gift__tick {
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 0.1rem;
+  border-radius: 50%;
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+}
+
+.dg-gift[aria-checked="true"] .dg-gift__tick {
+  display: grid;
+}
+
+/* ---- Details remembered from the last request ---- */
+
+.dg-remembered {
+  margin-bottom: 0.25rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: var(--dg-card);
+  font-size: var(--dn-fs-xs);
+  line-height: 1.5;
+  color: var(--dn-ink-muted);
+}
+
+.dg-remembered__clear {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--dn-olive-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* A quiet tick once a value will be accepted. */
+.dg-field__ok {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding-right: 0.9rem;
+  color: var(--dn-olive);
+}
+
+.dg-field__note {
+  margin-top: 0.4rem;
+  font-size: var(--dn-fs-xs);
+  line-height: 1.4;
+  color: var(--dn-ink-soft);
+}
+
+/* ---- City search ---- */
+
+.dg-combo__control {
+  position: relative;
+}
+
+.dg-combo__control .dg-input {
+  padding-right: 2.6rem;
+}
+
+.dg-combo__control > .dg-field__ok {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.dg-combo__list,
+.dg-combo__empty {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  border: 1px solid var(--dg-field-line);
+  border-radius: 10px;
+  background: color-mix(in srgb, #fff 55%, var(--dn-bg));
+  box-shadow: 0 16px 40px rgb(40 37 31 / 0.16);
+}
+
+.dg-combo__list {
+  max-height: min(17rem, 45dvh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.dg-combo__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dg-combo__option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--dn-olive) 10%, transparent);
+}
+
+.dg-combo__name {
+  font-size: var(--dn-fs-md);
+  font-weight: 500;
+  color: var(--dn-hero-ink);
+}
+
+.dg-combo__state {
+  font-size: var(--dn-fs-xs);
+  color: var(--dn-ink-soft);
+}
+
+.dg-combo__empty {
+  padding: 0.85rem 1rem;
+  font-size: var(--dn-fs-sm);
+  color: var(--dn-ink-muted);
+}
+
+.dg-daterow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 0.5rem;
+}
+
+.dg-daterow .dg-input {
+  flex: 1 1 11rem;
+  width: auto;
+  margin-top: 0;
+}
+
+/* Name and company side by side once there is room; one column on a phone. */
+.dg-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .dg-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The honeypot: present in the page, absent for people. */
+.dg-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ---- Consent ---- */
+
+.dg-field[data-field="consent"] {
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--dn-divider);
+}
+
+.dg-consent {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+/* The real checkbox, invisible over its drawn box: still the thing that
+   is clicked, focused and announced. */
+.dg-consent input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dg-consent__box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--dn-ink) 30%, transparent);
+  border-radius: 6px;
+  background: var(--dg-field-bg);
+  color: transparent;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.dg-consent input:checked + .dg-consent__box {
+  border-color: var(--dn-olive);
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+}
+
+.dg-consent input:focus-visible + .dg-consent__box {
+  outline: 2px solid var(--dn-olive-soft);
+  outline-offset: 3px;
+}
+
+.dg-consent input[aria-invalid="true"] + .dg-consent__box {
+  border-color: var(--dg-error);
+}
+
+.dg-consent__text {
+  padding-top: 2px;
+  font-size: var(--dn-fs-sm);
+  line-height: 1.55;
+  color: var(--dn-ink-muted);
+}
+
+.dg-consent__policy {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+span.dg-consent__policy {
+  text-decoration-style: dotted;
+}
+
+/* ---- Submission problems ---- */
+
+.dg-form__alert {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--dg-error);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dg-error) 7%, transparent);
+  font-size: var(--dn-fs-sm);
+  line-height: 1.55;
+  color: var(--dn-ink-muted);
+}
+
+.dg-form__alert-heading {
+  margin-bottom: 0.2rem;
+  font-weight: 500;
+  color: var(--dn-hero-ink);
+}
+
+/* ---- Foot ---- */
+
+.dg-form__foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem var(--dg-form-pad) calc(0.85rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--dn-divider);
+  background: var(--dn-bg);
+}
+
+.dg-form__action {
+  width: 100%;
+}
+
+.dg-form__action:disabled {
+  cursor: progress;
+  opacity: 0.88;
+}
+
+.dg-form__promise {
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-md);
+  font-weight: 600;
+  text-align: center;
+  color: var(--dn-ink-muted);
+}
+
+.dg-spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--dn-bg) 35%, transparent);
+  border-top-color: var(--dn-bg);
+  border-radius: 50%;
+  animation: dg-spin 0.8s linear infinite;
+}
+
+@keyframes dg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Success ---- */
+
+.dg-success {
+  padding-block: 0.25rem 1rem;
+}
+
+/* The gift itself, on the ground its render was photographed on. */
+.dg-success__gift {
+  position: relative;
+  width: min(34vw, 132px);
+  aspect-ratio: 1;
+  margin-bottom: 1.35rem;
+  border-radius: 12px;
+  background: var(--dg-pack-ground);
+}
+
+.dg-success__gift img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.dg-success__mark {
+  position: absolute;
+  right: -12px;
+  bottom: -12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--dn-olive);
+  color: var(--dn-bg);
+  box-shadow: 0 0 0 4px var(--dn-bg);
+}
+
+.dg-success__ref {
+  font-size: 0.7rem;
+  color: var(--dn-olive-soft);
+}
+
+.dg-success__heading {
+  margin-top: 0.55rem;
+  font-family: var(--dn-font-display);
+  font-size: clamp(1.95rem, 1.55rem + 1.8vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+
+.dg-success__body {
+  margin-top: 1rem;
+  max-width: 34rem;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--dn-ink-muted);
+  text-wrap: pretty;
+}
+
+.dg-summary {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.35rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  background: var(--dg-card);
+}
+
+.dg-summary dd {
+  margin: 0;
+}
+
+.dg-summary__lead dd {
+  margin-bottom: 0.15rem;
+  font-family: var(--dn-font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+  color: var(--dn-hero-ink);
+}
+
+.dg-summary > div:not(.dg-summary__lead):not(.dg-summary__gift) {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  font-size: var(--dn-fs-sm);
+  line-height: 1.45;
+}
+
+.dg-summary dt {
+  color: var(--dn-ink-soft);
+}
+
+.dg-summary > div:not(.dg-summary__lead):not(.dg-summary__gift) dd {
+  color: var(--dn-ink-muted);
+}
+
+.dg-success__meeting {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.35rem;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dn-hero-ink);
+}
+
+.dg-success__meeting svg {
+  flex: none;
+  color: var(--dn-olive-soft);
+}
+
+.dg-success__actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 1rem;
+}
+
+.dg-summary__gift dd {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dn-olive-soft);
+}
+
+/* Two boxes already booked today: said plainly, then the call button. */
+.dg-success__limit {
+  margin-top: 1.35rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--dn-olive-soft);
+  border-radius: 8px;
+  background: var(--dg-card);
+  font-size: var(--dn-fs-sm);
+  line-height: 1.55;
+  color: var(--dn-ink-muted);
+}
+
+/* The next gift box, below the next step for this one. */
+.dg-success__another {
+  margin-top: 1.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--dn-divider);
+}
+
+.dg-another {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-fs-lg);
+  font-weight: 600;
+  color: var(--dn-olive);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.dg-success__another .dg-small {
+  margin-top: 0.1rem;
+  font-size: var(--dn-fs-sm);
+}
+
+.dg-success__actions .dg-btn {
+  width: 100%;
+}
+
+/* ---- Desktop dialog ---- */
+
+@media (min-width: 720px) {
+  .dg-form {
+    --dg-form-pad: 2.25rem;
+
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    /* The blueprint's 620–680px. */
+    width: min(660px, calc(100vw - 48px));
+    height: auto;
+    max-height: min(90vh, 880px);
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 30px 80px rgb(40 37 31 / 0.28);
+  }
+
+  .dg-form__foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .dg-form__action {
+    width: auto;
+    min-width: 200px;
+  }
+
+  .dg-form__promise {
+    margin-right: auto;
+    text-align: left;
+  }
+
+  .dg-success__actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dg-success__gift {
+    width: 156px;
+  }
+}
+
+/* ---- Form motion ---- */
+
+/*
+   The sheet rises on a phone and settles in place on desktop; each step
+   arrives rather than swapping; the success mark lands after the screen.
+   Occasional moments, so standard durations. Transform and opacity only.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .dg-form-backdrop {
+    animation: dg-fade-in 0.24s ease-out both;
+  }
+
+  .dg-form {
+    animation: dg-sheet-in 0.36s var(--dg-ease-out) both;
+  }
+
+  .dg-form__step,
+  .dg-success {
+    animation: dg-step-in 0.34s var(--dg-ease-out) both;
+  }
+
+  .dg-success__mark {
+    animation: dg-pop 0.42s var(--dg-ease-out) 0.2s both;
+  }
+}
+
+@media (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .dg-form {
+    animation-name: dg-dialog-in;
+  }
+}
+
+@keyframes dg-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dg-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes dg-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+}
+
+@keyframes dg-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes dg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* ═══════════════ STORY MOTION ═══════════════ */
+
+/*
+   Each beat arrives as it is reached. StoryMotion.tsx marks elements that
+   start below the fold as `data-pending` and clears the mark once they
+   are in view. Transform and opacity only; nothing is pending without
+   JavaScript, and nothing moves under reduced motion.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  .dg [data-reveal] {
+    transition:
+      opacity 0.8s var(--dg-ease-out),
+      transform 0.8s var(--dg-ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .dg [data-reveal][data-pending] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* ═══════════════ MOTION ═══════════════ */
+
+/*
+   CSS transitions only — the sticky bar's slide, the accordion's turn,
+   button press feedback. Reduced motion removes them.
+*/
+@media (prefers-reduced-motion: reduce) {
+  .dg *,
+  .dg-form *,
+  .dg-sticky {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .dg-btn:active {
+    transform: none;
+  }
+}
