@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <!--
+      appsettings.Local.json is a LAPTOP file. It is gitignored, and it must not
+      reach a server either: on one it would silently override
+      appsettings.Production.json, so a developer's local value could quietly
+      become the live one. Kept next to the binary for local runs, never copied
+      into a publish.
+    -->
+    <Content Update="appsettings.Local.json"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tesu.Infrastructure\Tesu.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+
+</Project>

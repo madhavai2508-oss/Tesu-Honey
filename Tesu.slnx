@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tesu.Api/Tesu.Api.csproj" />
+    <Project Path="src/Tesu.Application/Tesu.Application.csproj" />
+    <Project Path="src/Tesu.Domain/Tesu.Domain.csproj" />
+    <Project Path="src/Tesu.Infrastructure/Tesu.Infrastructure.csproj" />
+    <Project Path="src/Tesu.Migrator/Tesu.Migrator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tesu.Tests/Tesu.Tests.csproj" />
+  </Folder>
+</Solution>
