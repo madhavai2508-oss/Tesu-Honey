@@ -39,6 +39,14 @@ public sealed class EmailOptions
 
     public bool UseSsl { get; set; } = true;
 
+    /// <summary>
+    /// False stops this process from draining the outbox at all. Set it (Email:OutboxEnabled=false)
+    /// whenever an API that is not the live one runs against a shared database: a development
+    /// API with no SMTP "sends" by logging and then marks the row sent, which would swallow a
+    /// real customer's email or sign-in code.
+    /// </summary>
+    public bool OutboxEnabled { get; set; } = true;
+
     /// <summary>How often the queue is checked, in seconds.</summary>
     public int PollSeconds { get; set; } = 20;
 

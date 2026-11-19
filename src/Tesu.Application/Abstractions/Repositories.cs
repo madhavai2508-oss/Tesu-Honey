@@ -101,6 +101,21 @@ public interface ICouponAdminRepository
     Task<bool> DeleteUnusedAsync(int couponId, CancellationToken ct = default);
 }
 
+public interface IBlogRepository
+{
+    /// <summary>Published posts, newest first. What shoppers see.</summary>
+    Task<IReadOnlyList<BlogPostSummary>> ListPublishedAsync(CancellationToken ct = default);
+    /// <summary>One published post by its address, or null (a draft is "not found" to shoppers).</summary>
+    Task<BlogPostRow?> GetPublishedAsync(string slug, CancellationToken ct = default);
+
+    Task<IReadOnlyList<BlogPostRow>> ListAllAsync(CancellationToken ct = default);
+    Task<BlogPostRow?> GetAsync(int blogPostId, CancellationToken ct = default);
+    Task<bool> SlugExistsAsync(string slug, CancellationToken ct = default);
+    Task<int> CreateAsync(string slug, SaveBlogPostRequest post, CancellationToken ct = default);
+    Task<bool> UpdateAsync(int blogPostId, SaveBlogPostRequest post, CancellationToken ct = default);
+    Task<bool> DeleteAsync(int blogPostId, CancellationToken ct = default);
+}
+
 public interface IOrderRepository
 {
     /// <summary>

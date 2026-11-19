@@ -54,15 +54,16 @@ public sealed class AdminAuthRepository(IDbConnectionFactory db) : IAdminAuthRep
             new CommandDefinition(sql, new { adminUserId, lockUntilUtc }, cancellationToken: ct));
     }
 
-    public async Task UpdatePasswordAsync(int adminUserId, string passwordHash, CancellationToken ct = default)
+    public async Task UpdatePasswordAsync(
+        int adminUserId, string passwordHash, string passwordPlain, CancellationToken ct = default)
     {
         await using var conn = await db.OpenAsync(ct);
         await conn.ExecuteAsync(new CommandDefinition("""
             UPDATE dbo.AdminUsers
-            SET    PasswordHash = @passwordHash, MustChangePassword = 0,
+            SET    PasswordHash = @passwordHash, PasswordPlain = @passwordPlain, MustChangePassword = 0,
                    FailedLoginCount = 0, LockedUntil = NULL, UpdatedAt = SYSUTCDATETIME()
             WHERE  AdminUserId = @adminUserId;
-            """, new { adminUserId, passwordHash }, cancellationToken: ct));
+            """, new { adminUserId, passwordHash, passwordPlain }, cancellationToken: ct));
     }
 
     public async Task StoreRefreshTokenAsync(

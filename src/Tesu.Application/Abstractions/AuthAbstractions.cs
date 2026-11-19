@@ -76,7 +76,7 @@ public interface IAdminAuthRepository
     Task<AdminAccount?> FindByIdAsync(int adminUserId, CancellationToken ct = default);
     Task RecordLoginSuccessAsync(int adminUserId, CancellationToken ct = default);
     Task<int> RecordLoginFailureAsync(int adminUserId, DateTime? lockUntilUtc, CancellationToken ct = default);
-    Task UpdatePasswordAsync(int adminUserId, string passwordHash, CancellationToken ct = default);
+    Task UpdatePasswordAsync(int adminUserId, string passwordHash, string passwordPlain, CancellationToken ct = default);
 
     Task StoreRefreshTokenAsync(
         int adminUserId, byte[] tokenHash, DateTime expiresAtUtc,

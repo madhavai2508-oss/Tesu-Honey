@@ -38,6 +38,7 @@ appsettings.Production.json
 *.key
 .env
 .env.*
+!.env.example
 secrets.json
 
 # Photos stay out of git

@@ -130,6 +130,17 @@ Roles: **Owner** (everything) · **Admin** (catalog, orders, settings) · **Staf
 
 Everything reads from configuration; `TESU_` prefixed environment variables win. Nested keys use `__`.
 
+### The `.env` file
+
+`backend/.env` holds this deployment's settings and secrets (database connection string, Razorpay, JWT key, mail, S3 ...).
+It is **gitignored**; `.env.example` is the committed template with every key and no values.
+
+- **Local run:** `dotnet run` in `src/Tesu.Api` finds `backend/.env` by itself. There is no separate local database: a local run uses the same database as the live site, so what you do in the admin is real. A local run never sends the outbox's emails or sign-in codes (`appsettings.Development.json` turns that off), but payments use the live Razorpay keys.
+- **Migrator:** `dotnet run --project src/Tesu.Migrator` reads the same file and prints `Target database: server / name` before it does anything.
+- **Publish:** `dotnet publish` copies `backend/.env` into the publish folder next to `Tesu.Api.dll`, and the API loads it from there on the server. The publish folder and any zip of it contain secrets: never share or commit them.
+- **Order of precedence** (later wins): `appsettings.json` -> `appsettings.{Environment}.json` -> `appsettings.Local.json` -> `.env` -> real environment variables -> command line.
+- Format: one `KEY=value` per line, keys are `TESU_` + `Section__Key`, no quotes needed, `#` starts a comment line only (a `#` inside a value is kept).
+
 | Key | Purpose |
 |---|---|
 | `Database:ConnectionString` | SQL Server |
@@ -138,6 +149,10 @@ Everything reads from configuration; `TESU_` prefixed environment variables win.
 | `Security:JwtSigningKey` | ≥32 chars. API refuses to start without it |
 | `Security:OtpPepper` | Server-side secret for OTP hashing |
 | `GiftingEmail:*` | A second mail account used only for corporate gifting (its own Gmail app password). Empty = gifting mail goes out on `Email:*` |
+| `S3:BucketName` | Bucket for blog pictures. Empty = picture upload in the admin is refused with "Picture storage is not set up yet" |
+| `S3:Region` | Default `ap-south-1` (Mumbai) |
+| `S3:AccessKeyId` / `SecretAccessKey` | An IAM user that may only `s3:PutObject` on `blog/*`. **The secret never goes in git.** Empty = the AWS SDK's usual lookup (IAM role, `AWS_*` variables) |
+| `S3:PublicBaseUrl` | Optional, e.g. `https://cdn.dihat.in` when CloudFront fronts the bucket. Empty = the bucket's own address |
 | `Cors:AllowedOrigins` | Array. Never `*` — these endpoints carry credentials |
 
 `appsettings.Development.json` holds local-only values. **No production secret belongs in this repo.**

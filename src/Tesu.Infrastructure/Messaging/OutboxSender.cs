@@ -38,6 +38,12 @@ public sealed class OutboxSender(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!_email.OutboxEnabled)
+        {
+            log.LogWarning("Outbox sending is switched off (Email:OutboxEnabled=false) — queued messages are left alone.");
+            return;
+        }
+
         if (!_email.IsConfigured)
         {
             /*

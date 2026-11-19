@@ -3,6 +3,7 @@ using DbUp;
 using DbUp.Engine;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using Tesu.Infrastructure.Configuration;
 using Tesu.Infrastructure.Security;
 using Tesu.Migrator;
 
@@ -44,6 +45,9 @@ string[] bareFlags =
 
 var configArgs = args.Where(a => !bareFlags.Contains(a)).ToArray();
 
+// The same .env the API reads (backend/.env), so these commands need no connection string typed in.
+var dotEnvFile = DotEnv.Load(Directory.GetCurrentDirectory());
+
 var configuration = new ConfigurationBuilder()
     .SetBasePath(Directory.GetCurrentDirectory())
     .AddJsonFile("appsettings.json", optional: true)
@@ -59,6 +63,12 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Database:ConnectionString is not set.\n" +
         "Set TESU_Database__ConnectionString, or pass --Database:ConnectionString=\"...\".");
     return 1;
+}
+
+// Say which database this run is about to touch (server and name only), before it touches anything.
+{
+    var target = new SqlConnectionStringBuilder(connectionString);
+    Console.WriteLine($"Target database: {target.DataSource} / {target.InitialCatalog}  (settings from {dotEnvFile ?? "environment / appsettings"})");
 }
 
 if (upsertCoupon)
@@ -223,6 +233,7 @@ static async Task<int> SeedAdminAsync(
         await using var update = new SqlCommand("""
             UPDATE dbo.AdminUsers
             SET    PasswordHash       = @hash,
+                   PasswordPlain      = @plain,
                    MustChangePassword = @mustChange,
                    FailedLoginCount   = 0,
                    LockedUntil        = NULL,
@@ -233,6 +244,7 @@ static async Task<int> SeedAdminAsync(
 
         update.Parameters.AddWithValue("@email", normalisedEmail);
         update.Parameters.AddWithValue("@hash", hash);
+        update.Parameters.AddWithValue("@plain", password);
         update.Parameters.AddWithValue("@mustChange", forceChange);
 
         await update.ExecuteNonQueryAsync();
@@ -243,13 +255,14 @@ static async Task<int> SeedAdminAsync(
     }
 
     await using var insert = new SqlCommand("""
-        INSERT INTO dbo.AdminUsers (Email, Name, PasswordHash, Role, MustChangePassword)
-        VALUES (@email, @name, @hash, 'Owner', @mustChange);
+        INSERT INTO dbo.AdminUsers (Email, Name, PasswordHash, PasswordPlain, Role, MustChangePassword)
+        VALUES (@email, @name, @hash, @plain, 'Owner', @mustChange);
         """, conn);
 
     insert.Parameters.AddWithValue("@email", normalisedEmail);
     insert.Parameters.AddWithValue("@name", name);
     insert.Parameters.AddWithValue("@hash", hash);
+    insert.Parameters.AddWithValue("@plain", password);
     insert.Parameters.AddWithValue("@mustChange", forceChange);
 
     await insert.ExecuteNonQueryAsync();

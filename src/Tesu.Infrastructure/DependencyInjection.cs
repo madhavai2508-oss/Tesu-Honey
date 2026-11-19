@@ -17,6 +17,8 @@ public static class DependencyInjection
         services.Configure<DatabaseOptions>(configuration.GetSection(DatabaseOptions.SectionName));
         services.Configure<RazorpayOptions>(configuration.GetSection(RazorpayOptions.SectionName));
         services.Configure<SecurityOptions>(configuration.GetSection(SecurityOptions.SectionName));
+        services.Configure<Tesu.Infrastructure.Storage.S3Options>(configuration.GetSection(Tesu.Infrastructure.Storage.S3Options.SectionName));
+        services.AddSingleton<IBlogImageStore, Tesu.Infrastructure.Storage.S3BlogImageStore>();
 
         /* The test-checkout allow-list, bound once here and handed to the service
            as a plain object — the Application layer has no dependency on the
@@ -40,6 +42,7 @@ public static class DependencyInjection
         services.AddSingleton<ICartRepository, CartRepository>();
         services.AddSingleton<ICouponRepository, CouponRepository>();
         services.AddSingleton<ICouponAdminRepository, CouponAdminRepository>();
+        services.AddSingleton<IBlogRepository, BlogRepository>();
         services.AddSingleton<IOrderRepository, OrderRepository>();
         services.AddSingleton<IOrderDeskRepository, OrderDeskRepository>();
         services.AddSingleton<IPaymentRepository, PaymentRepository>();

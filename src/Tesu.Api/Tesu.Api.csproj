@@ -14,6 +14,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!--
+      backend/.env is the deployment's settings and secrets (see .env.example). dotnet publish copies it next to
+      Tesu.Api.dll, where the API loads it at start-up, so the published API runs with the same settings as a
+      local run. Gitignored, so it is not in the repository; skipped when the file does not exist.
+      It holds secrets: the publish folder (and any zip of it) must never be shared or committed.
+    -->
+    <None Include="..\..\.env" Condition="Exists('..\..\.env')" Link=".env"
+          CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Tesu.Infrastructure\Tesu.Infrastructure.csproj" />
   </ItemGroup>
 

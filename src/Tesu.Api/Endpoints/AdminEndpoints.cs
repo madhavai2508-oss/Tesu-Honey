@@ -209,7 +209,7 @@ public static class AdminEndpoints
                     statusCode: StatusCodes.Status400BadRequest);
             }
 
-            await repo.UpdatePasswordAsync(adminId, hasher.Hash(body.NewPassword!), ct);
+            await repo.UpdatePasswordAsync(adminId, hasher.Hash(body.NewPassword!), body.NewPassword!, ct);
             await repo.WriteAuditAsync(adminId, account.Email, "Admin.PasswordChanged", "AdminUser",
                 adminId.ToString(), null, null, http.Connection.RemoteIpAddress?.ToString(), ct);
 

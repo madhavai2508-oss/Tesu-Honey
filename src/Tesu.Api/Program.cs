@@ -4,11 +4,22 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
+using Microsoft.Data.SqlClient;
 using Tesu.Api.Endpoints;
 using Tesu.Infrastructure;
+using Tesu.Infrastructure.Configuration;
 using Tesu.Infrastructure.Security;
 
 var builder = WebApplication.CreateBuilder(args);
+
+/*
+    .env: the settings and secrets of this deployment, in one gitignored file (see .env.example).
+
+    Loaded into the process environment before the TESU_ provider below reads it, so the same file drives
+    `dotnet run` on a laptop and the published API on the server (dotnet publish copies it next to the dll).
+    A real environment variable still beats the file.
+*/
+var dotEnvFile = DotEnv.Load(builder.Environment.ContentRootPath);
 
 /*
     Local secrets, for a developer's own machine.
@@ -131,6 +142,13 @@ builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy =>
 
 var app = builder.Build();
 
+// Which database is this process talking to? Server and name only, never the password.
+{
+    var db = new SqlConnectionStringBuilder(builder.Configuration["Database:ConnectionString"] ?? "");
+    app.Logger.LogInformation("Settings from {Source}. Database: {Server} / {Database}",
+        dotEnvFile ?? "appsettings only (no .env found)", db.DataSource, db.InitialCatalog);
+}
+
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -152,6 +170,7 @@ app.MapCatalogEndpoints();
 app.MapReferenceEndpoints();
 app.MapCartEndpoints();
 app.MapCouponEndpoints();
+app.MapBlogEndpoints();
 app.MapCheckoutEndpoints();
 app.MapWebhookEndpoints();
 app.MapAuthEndpoints();
