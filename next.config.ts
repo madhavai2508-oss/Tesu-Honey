@@ -59,6 +59,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
+  /**
+   * The old recipes page was never part of the new site (it had one "TODO" recipe), so `/recipes`
+   * was a 404. Recipes are blog posts now. Temporary on purpose (307): a browser keeps a permanent
+   * redirect for good, and this address may get its own page later.
+   */
+  async redirects() {
+    return [
+      { source: "/recipes", destination: "/blog", permanent: false },
+      { source: "/recipes/:slug*", destination: "/blog", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

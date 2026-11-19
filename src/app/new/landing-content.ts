@@ -37,6 +37,7 @@ export const navigationItems = [
   { label: "Our honey", href: "/honey" },
   { label: "Shop", href: "/shop" },
   { label: "Gifting", href: "/gifting" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ] as const;
 

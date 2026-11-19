@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 
 import { formChrome, step1 } from "../../form-content";
 import { FieldError } from "./choice-utils";
+import { DatePicker } from "./DatePicker";
 import { todayLocal } from "./form-summary";
 
 /** yyyy-mm-dd, `days` after the given yyyy-mm-dd, on the visitor's own calendar. */
@@ -25,7 +26,7 @@ const short = (iso: string) => {
  * When should the gifts arrive.
  *
  * Three quick picks (two weeks, a month, two months from today) fill in the
- * date in one tap; the date field is still there for an exact day, and "Not
+ * date in one tap; the date picker is still there for an exact day, and "Not
  * decided yet" still switches the date off. Nothing about the stored answer
  * has changed: a yyyy-mm-dd date, or the undecided flag.
  */
@@ -81,18 +82,16 @@ export function DateField({
       </div>
 
       <div className="gs-daterow">
-        <input
+        <DatePicker
           id={id}
-          type="date"
-          className="dg-input dg-input--date"
           value={value}
           disabled={undecided}
           /* No past dates — a delivery cannot be planned for yesterday. */
           min={min}
-          onChange={(e) => onDate(e.target.value)}
-          aria-label={step1.date.dateLabel}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errId : undefined}
+          label={step1.date.dateLabel}
+          invalid={!!error}
+          describedBy={error ? errId : undefined}
+          onChange={onDate}
         />
         <button
           type="button"

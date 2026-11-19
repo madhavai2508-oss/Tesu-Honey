@@ -1,0 +1,142 @@
+/* ─────────────────────────────────────────────────────────────
+   BLOG — /blog and /blog/<slug>
+   Shares the info-page frame (info.css). The post is a reading
+   column; the list breaks out to a wider grid of cards.
+   ───────────────────────────────────────────────────────────── */
+
+.dihat-new .dn-blog__empty {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-base);
+  color: var(--dn-ink-muted);
+}
+
+/* List: wider than the 46rem reading column */
+.dihat-new .dn-blog__grid {
+  position: relative;
+  left: 50%;
+  width: min(72rem, calc(100vw - 32px));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(20px, 3vw, 36px);
+  list-style: none;
+}
+
+.dihat-new .dn-blog__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  color: var(--dn-ink);
+  text-decoration: none;
+}
+
+.dihat-new .dn-blog__cover {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--dn-line);
+  background: color-mix(in srgb, var(--dn-ink) 6%, var(--dn-bg));
+}
+
+.dihat-new .dn-blog__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.dihat-new .dn-blog__card:hover .dn-blog__cover img {
+  transform: scale(1.03);
+}
+
+.dihat-new .dn-blog__date {
+  margin-top: 6px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-2xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dn-ink-muted);
+}
+
+.dihat-new .dn-blog__title {
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h4);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--dn-hero-ink);
+  text-wrap: balance;
+}
+
+.dihat-new .dn-blog__excerpt {
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+  line-height: 1.6;
+  color: var(--dn-ink-soft);
+}
+
+/* Post header with a cover: title on the left, picture on the right; stacked on a phone.
+   The reading column below stays 46rem wide. The doubled class beats info.css's 46rem cap. */
+.dihat-new .dn-info__head.dn-info__head--split {
+  max-width: min(72rem, 100%);
+  display: grid;
+  align-items: center;
+  gap: clamp(24px, 3vw, 40px);
+}
+
+@media (min-width: 860px) {
+  .dihat-new .dn-info__head.dn-info__head--split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    gap: clamp(32px, 5vw, 72px);
+  }
+}
+
+/* Same 4:3 crop as the card on the blog list, so a cover looks the same in both places. */
+.dihat-new .dn-blog__hero {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--dn-line);
+}
+
+.dihat-new .dn-blog__prose h2 {
+  margin-top: 1.6em;
+  font-family: var(--dn-font-display);
+  font-size: var(--dn-text-h3);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--dn-hero-ink);
+}
+
+.dihat-new .dn-blog__prose figure {
+  margin-block: 1.6em;
+}
+
+.dihat-new .dn-blog__prose figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.dihat-new .dn-blog__prose figcaption {
+  margin-top: 8px;
+  text-align: center;
+  font-size: var(--dn-fs-xs);
+  color: var(--dn-ink-muted);
+}
+
+.dihat-new .dn-blog__back {
+  margin-top: clamp(32px, 4vw, 56px);
+  padding-top: 20px;
+  border-top: 1px solid var(--dn-line);
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+}
+
+.dihat-new .dn-blog__back a {
+  color: var(--dn-hero-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -53,6 +53,7 @@ export const footerNav = [
     links: [
       { label: "Our story", href: "/our-story" },
       { label: "Our inspiration", href: "/our-inspiration" },
+      { label: "Blog", href: "/blog" },
       { label: "Contact us", href: "/contact" },
     ],
   },

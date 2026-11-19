@@ -8,6 +8,7 @@ import {
   Gift,
   LayoutDashboard,
   LogOut,
+  Newspaper,
   Package,
   Receipt,
   Settings,
@@ -46,6 +47,7 @@ const NAV: NavItem[] = [
     : []),
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
+  { href: "/admin/blog", label: "Blog", icon: Newspaper },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings, manageOnly: true },
 ];

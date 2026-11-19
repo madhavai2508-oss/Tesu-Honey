@@ -1,14 +1,15 @@
-import { Check } from "lucide-react";
-
 import { formChrome } from "../../form-content";
 import type { LeadDraft } from "../../lead-types";
+import { NoteTick } from "./NoteTick";
 import { budgetText, dateText, quantityText, recipientsText, requirementsText } from "./form-summary";
 
 /**
  * The plan so far, as one line per answer, in the rail beside the questions.
- * A row is faint until it is answered, then fills in with a tick; a changed
- * answer slides in over the old one. It is the same wording as the recap on
- * the success screen, made from the same helpers.
+ * It is a read-only note, not a form: no empty circles (they read as radio
+ * buttons or required steps). Each line has a custom mark (NoteTick): a dashed
+ * blank until answered, then a gold tick that draws itself in. An unanswered
+ * row says "Not set yet" in faint italics. A changed answer slides in over the
+ * old one. Same wording as the recap on the success screen, same helpers.
  */
 export function PlanSummary({ draft }: { draft: LeadDraft }) {
   const quantity = [quantityText(draft), budgetText(draft)].filter(Boolean).join(" · ");
@@ -28,12 +29,10 @@ export function PlanSummary({ draft }: { draft: LeadDraft }) {
       {rows.map((row) => (
         <div key={row.key} className={`gs-summary__row${row.value ? " is-done" : ""}`}>
           <dt>
-            <span className="gs-summary__tick" aria-hidden>
-              <Check size={10} strokeWidth={3.2} />
-            </span>
+            <NoteTick done={!!row.value} />
             {row.label}
           </dt>
-          <dd key={row.value}>{row.value || "—"}</dd>
+          <dd key={row.value}>{row.value || formChrome.summaryEmpty}</dd>
         </div>
       ))}
     </dl>

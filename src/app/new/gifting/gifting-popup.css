@@ -120,14 +120,17 @@
 /* ── The plan so far (rail) ───────────────────────────────────── */
 .gs-summary {
   display: grid;
-  gap: 8px;
   margin: 2px 0 0;
-  padding-top: 12px;
+  padding: 0;
   border-top: 1px solid rgb(244 234 222 / 0.16);
 }
 .gs-summary__row {
   display: grid;
-  gap: 2px;
+  grid-template-columns: 6.6rem 1fr;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(244 234 222 / 0.1);
 }
 .gs-summary dt {
   display: flex;
@@ -135,35 +138,48 @@
   gap: 8px;
   font-size: var(--dn-fs-2xs);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: rgb(244 234 222 / 0.6);
 }
-.gs-summary__tick {
-  display: grid;
-  place-items: center;
-  width: 15px;
-  height: 15px;
-  border: 1px solid rgb(244 234 222 / 0.35);
-  border-radius: 50%;
-  color: transparent;
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease,
-    transform 0.4s var(--gs-spring);
+/* NoteTick: a dashed blank until answered, then a gold tick that draws itself in */
+.gs-tick {
+  flex: none;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.gs-summary__row.is-done .gs-summary__tick {
-  border-color: var(--gs-gold);
-  background: var(--gs-gold);
-  color: #25270a;
-  transform: scale(1.12);
+.gs-tick__blank {
+  stroke: rgb(244 234 222 / 0.32);
+  stroke-dasharray: 0.12 0.16;
+  stroke-width: 1.4;
+  transition: opacity 0.25s ease;
+}
+.gs-tick__check {
+  stroke: var(--gs-gold);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.45s var(--gs-ease);
+}
+.gs-tick.is-done .gs-tick__blank {
+  opacity: 0;
+}
+.gs-tick.is-done .gs-tick__check {
+  stroke-dashoffset: 0;
 }
 .gs-summary dd {
-  margin: 0 0 0 23px;
+  margin: 0;
   font-size: var(--dn-fs-sm);
   font-weight: 600;
   line-height: 1.35;
-  color: rgb(244 234 222 / 0.5);
+  font-style: italic;
+  color: rgb(244 234 222 / 0.4);
   animation: gs-swap 0.35s var(--gs-ease);
 }
 .gs-summary__row.is-done dd {
+  font-style: normal;
   color: #f4eade;
 }
 @keyframes gs-swap {
@@ -814,7 +830,8 @@ button.gs-trail__btn:hover .gs-trail__name {
   .gs-scale__dot,
   .gs-scale__line > span,
   .gs-trail__dot,
-  .gs-summary__tick,
+  .gs-tick__blank,
+  .gs-tick__check,
   .gs-box__ribbon span {
     transition: none;
   }
@@ -849,5 +866,127 @@ button.gs-trail__btn:hover .gs-trail__name {
     bottom: auto;
     width: 56px;
     height: 56px;
+  }
+}
+
+/* ── Date picker (DatePicker.tsx): the calendar opens inline under the button ───────────── */
+.gs-daterow {
+  align-items: flex-start;
+}
+.gs-dp {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.gs-dp__trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--dn-hero-ink);
+}
+.gs-dp__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.gs-dp__trigger[data-invalid="true"] {
+  border-color: #a8341f;
+}
+.gs-dp__placeholder {
+  color: var(--gs-muted);
+}
+.gs-dp__panel {
+  width: min(100%, 20rem);
+  margin-top: 8px;
+  padding: 12px;
+  border: 1.5px solid var(--gs-line-strong);
+  border-radius: 16px;
+  background: var(--gs-card);
+  font-family: var(--dn-font-ui);
+  color: var(--dn-hero-ink);
+  animation: gs-swap 0.25s var(--gs-ease);
+}
+.gs-dp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.gs-dp__month {
+  margin: 0;
+  font-size: var(--dn-fs-sm);
+  font-weight: 600;
+}
+.gs-dp__nav {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.gs-dp__nav:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gs-olive) 10%, transparent);
+}
+.gs-dp__nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.gs-dp__week,
+.gs-dp__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.gs-dp__week span {
+  padding: 4px 0;
+  text-align: center;
+  font-size: var(--dn-fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--gs-muted);
+}
+.gs-dp__day {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font: inherit;
+  font-size: var(--dn-fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.gs-dp__day:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gs-olive) 10%, transparent);
+}
+.gs-dp__day[aria-current="date"] {
+  box-shadow: inset 0 0 0 1.5px var(--gs-gold);
+}
+.gs-dp__day[aria-pressed="true"] {
+  background: var(--gs-olive);
+  color: #f4eade;
+  font-weight: 600;
+}
+.gs-dp__day:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.gs-dp__day:focus-visible,
+.gs-dp__nav:focus-visible,
+.gs-dp__trigger:focus-visible {
+  outline: 2px solid var(--gs-gold-deep);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-dp__panel {
+    animation: none;
   }
 }

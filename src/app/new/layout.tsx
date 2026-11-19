@@ -7,6 +7,7 @@ import "./suggest.css";
 import "./checkout.css";
 import "./orders.css";
 import "./info.css";
+import "./blog.css";
 import "./about.css";
 import "./story.css";
 import "./honey-page.css";

@@ -26,6 +26,7 @@ export function InfoShell({
   title,
   intro,
   updated,
+  aside,
   children,
 }: {
   eyebrow: string;
@@ -33,19 +34,32 @@ export function InfoShell({
   intro?: React.ReactNode;
   /** Policy pages ke liye "Last updated" line. */
   updated?: string;
+  /** A picture for the right of the heading (blog posts). Stacks under it on a phone. */
+  aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const heading = (
+    <>
+      <p className="dn-info__eyebrow">{eyebrow}</p>
+      <h1 className="dn-info__title">{title}</h1>
+      <span className="dn-info__rule" aria-hidden="true" />
+      {intro ? <p className="dn-info__intro">{intro}</p> : null}
+      {updated ? <p className="dn-info__updated">Last updated: {updated}</p> : null}
+    </>
+  );
+
   return (
     <>
       <Nav />
       <main className="dn-info">
-        <header className="dn-info__head">
-          <p className="dn-info__eyebrow">{eyebrow}</p>
-          <h1 className="dn-info__title">{title}</h1>
-          <span className="dn-info__rule" aria-hidden="true" />
-          {intro ? <p className="dn-info__intro">{intro}</p> : null}
-          {updated ? <p className="dn-info__updated">Last updated: {updated}</p> : null}
-        </header>
+        {aside ? (
+          <header className="dn-info__head dn-info__head--split">
+            <div>{heading}</div>
+            <div className="dn-info__aside">{aside}</div>
+          </header>
+        ) : (
+          <header className="dn-info__head">{heading}</header>
+        )}
 
         <div className="dn-info__body">{children}</div>
 

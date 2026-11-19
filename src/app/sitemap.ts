@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { api, safeRead } from "@/lib/api";
 import { honeys } from "./new/honeys";
 import { GUIDE_UPDATED, guides } from "./new/guide/guides";
 
@@ -19,7 +20,8 @@ import { GUIDE_UPDATED, guides } from "./new/guide/guides";
 const CONTENT_UPDATED = new Date("2026-11-12");
 const GUIDES_UPDATED = new Date(GUIDE_UPDATED);
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await safeRead(api.blogPosts(), [], "Sitemap blog posts");
   const base = "https://dihat.in";
   const paths = [
     "",
@@ -31,6 +33,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/gifting/corporate",
     "/our-story",
     "/our-inspiration",
+    "/blog",
+    ...posts.map((b) => `/blog/${b.slug}`),
     "/faq",
     "/shipping-returns",
     "/contact",

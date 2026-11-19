@@ -223,6 +223,8 @@ export const formChrome = {
     { label: "In 2 months", days: 60 },
   ],
   summary: { gifts: "Gifts", delivery: "Delivery", for: "For", needs: "Includes" },
+  /** An answer not given yet, in the rail. */
+  summaryEmpty: "Not set yet",
   sealed: "Sealed and with the team",
   backLabel: "Back",
   /** Success screen. */

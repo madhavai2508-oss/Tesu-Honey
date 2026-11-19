@@ -54,6 +54,18 @@ export type OfferedCoupon = {
   endsAt: string | null;
 };
 
+/** A blog post as the list shows it. */
+export type BlogPostSummary = {
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  coverImageUrl: string | null;
+  publishedAt: string | null;
+};
+
+/** One published post. The body is plain text with a few markers (see BlogBody). */
+export type BlogPost = BlogPostSummary & { body: string };
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -357,6 +369,13 @@ export const api = {
   /** Coupons the shop chooses to show at checkout. Typed codes work whether or not they are listed. */
   availableCoupons: () =>
     request<OfferedCoupon[]>("/api/coupons/available", { revalidate: 60 }),
+
+  /** Published blog posts, newest first. */
+  blogPosts: () => request<BlogPostSummary[]>("/api/blog", { revalidate: 60 }),
+
+  /** One published post. A draft or unknown address throws ApiError with status 404. */
+  blogPost: (slug: string) =>
+    request<BlogPost>(`/api/blog/${encodeURIComponent(slug)}`, { revalidate: 60 }),
 
   pincode: (pincode: string) =>
     request<PincodeLookup>(`/api/reference/pincode/${encodeURIComponent(pincode)}`, {

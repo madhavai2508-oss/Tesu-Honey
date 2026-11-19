@@ -172,7 +172,8 @@ async function call<T>(path: string, init: RequestInit = {}, retry = true): Prom
     ...init,
     cache: "no-store",
     headers: {
-      "Content-Type": "application/json",
+      // A file upload must not set this: the browser adds multipart/form-data with its own boundary.
+      ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
@@ -475,6 +476,25 @@ export type AdminCoupon = {
   updatedAt: string;
 };
 
+export type AdminBlogPost = {
+  blogPostId: number;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  body: string;
+  coverImageUrl: string | null;
+  isPublished: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** What the Blog form sends. Used for create and for update (a full replace). */
+export type SaveBlogPost = Pick<AdminBlogPost, "title" | "excerpt" | "body" | "coverImageUrl" | "isPublished"> & {
+  /** The date shown on the post (UTC). Omit or null to keep the current one. */
+  publishedAt?: string | null;
+};
+
 /** What the Coupons form sends. Used for create and for update (a full replace). */
 export type SaveCoupon = Omit<AdminCoupon, "couponId" | "redemptionCount" | "createdAt" | "updatedAt">;
 
@@ -519,6 +539,24 @@ export const adminApi = {
       method: "PUT",
       body: JSON.stringify(body),
     }),
+
+  // ---- Blog ----
+  blogPosts: () => call<AdminBlogPost[]>("/api/admin/blog"),
+
+  createBlogPost: (body: SaveBlogPost) =>
+    call<AdminBlogPost>("/api/admin/blog", { method: "POST", body: JSON.stringify(body) }),
+
+  updateBlogPost: (id: number, body: SaveBlogPost) =>
+    call<AdminBlogPost>(`/api/admin/blog/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+
+  deleteBlogPost: (id: number) => call<void>(`/api/admin/blog/${id}`, { method: "DELETE" }),
+
+  /** Uploads one picture to the S3 bucket. `url` is its https address, ready to go in a post's cover or body. */
+  uploadBlogImage: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return call<{ url: string }>("/api/admin/blog/images", { method: "POST", body: form });
+  },
 
   // ---- Coupons ----
   coupons: () => call<AdminCoupon[]>("/api/admin/coupons"),
