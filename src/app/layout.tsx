@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { brand } from "@/content/site";
+import { Analytics } from "@/components/analytics";
 import { StorefrontChrome } from "@/components/storefront-chrome";
 import { CartProvider } from "@/lib/cart-store";
 
@@ -96,6 +97,7 @@ export default async function RootLayout({
         bhi pakda jaayega. Ye poora warning band nahi karta.
       */}
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        <Analytics />
         <CartProvider>
           {/* Header/footer sirf dukaan pe — /admin aur nayi site apna
               shell khud rakhte hain */}

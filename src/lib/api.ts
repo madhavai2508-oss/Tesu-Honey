@@ -60,11 +60,23 @@ export type BlogPostSummary = {
   title: string;
   excerpt: string | null;
   coverImageUrl: string | null;
+  /** What the cover picture shows (alt text). */
+  coverImageAlt: string | null;
+  /** Comma-separated search words set in the admin. */
+  keywords: string | null;
+  /** True = asked search engines not to list it; left out of the sitemap. */
+  noIndex: boolean;
   publishedAt: string | null;
+  updatedAt: string;
 };
 
 /** One published post. The body is plain text with a few markers (see BlogBody). */
-export type BlogPost = BlogPostSummary & { body: string };
+export type BlogPost = BlogPostSummary & {
+  body: string;
+  /** Search-result headline / snippet; null = use the title / subtitle. */
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
 
 export class ApiError extends Error {
   constructor(

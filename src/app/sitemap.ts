@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/our-story",
     "/our-inspiration",
     "/blog",
-    ...posts.map((b) => `/blog/${b.slug}`),
+    ...posts.filter((b) => !b.noIndex).map((b) => `/blog/${b.slug}`),
     "/faq",
     "/shipping-returns",
     "/contact",
@@ -42,8 +42,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
   ];
 
+  // A post's date is its real last edit; the other pages keep the fixed dates (see the note above).
+  const edited = new Map(posts.map((b) => [`/blog/${b.slug}`, new Date(/[zZ]|[+-]\d\d:\d\d$/.test(b.updatedAt) ? b.updatedAt : `${b.updatedAt}Z`)]));
+
   return paths.map((path) => ({
     url: `${base}${path}`,
-    lastModified: path.startsWith("/guide") ? GUIDES_UPDATED : CONTENT_UPDATED,
+    lastModified: edited.get(path) ?? (path.startsWith("/guide") ? GUIDES_UPDATED : CONTENT_UPDATED),
   }));
 }

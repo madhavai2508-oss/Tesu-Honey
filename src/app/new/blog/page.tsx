@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { api, safeRead } from "@/lib/api";
 import { InfoShell } from "../components/info/InfoPage";
 import { social } from "../seo";
-import { safeUrl } from "./blog-body";
+import { BlogList } from "./blog-list";
 
 /**
  * BLOG: /blog
@@ -30,26 +29,7 @@ export default async function BlogPage() {
       {posts.length === 0 ? (
         <p className="dn-blog__empty">No posts yet. Please check back soon.</p>
       ) : (
-        <ul className="dn-blog__grid">
-          {posts.map((p) => {
-            const cover = safeUrl(p.coverImageUrl);
-            return (
-              <li key={p.slug}>
-                <Link href={`/blog/${p.slug}`} className="dn-blog__card">
-                  <span className="dn-blog__cover">
-                    {cover ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- admin-pasted picture, host unknown
-                      <img src={cover} alt="" loading="lazy" />
-                    ) : null}
-                  </span>
-                  <span className="dn-blog__date">{fmt(p.publishedAt)}</span>
-                  <span className="dn-blog__title">{p.title}</span>
-                  {p.excerpt ? <span className="dn-blog__excerpt">{p.excerpt}</span> : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <BlogList items={posts.map((p) => ({ ...p, dateLabel: fmt(p.publishedAt) }))} />
       )}
     </InfoShell>
   );

@@ -34,7 +34,10 @@ const toDateInput = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${
 const dateOf = (s: string | null | undefined) =>
   s ? toDateInput(new Date(/[zZ]|[+-]\d\d:\d\d$/.test(s) ? s : `${s}Z`)) : "";
 
-const BLANK: SaveBlogPost = { title: "", excerpt: "", body: "", coverImageUrl: "", isPublished: false };
+const BLANK: SaveBlogPost = {
+  title: "", excerpt: "", body: "", coverImageUrl: "", isPublished: false,
+  seoTitle: "", seoDescription: "", keywords: "", coverImageAlt: "", noIndex: false,
+};
 
 /**
  * The Blog screen: write a post, add pictures and links, publish or hide it. Shoppers see published
@@ -45,7 +48,7 @@ export default function AdminBlogPage() {
   const [posts, setPosts] = useState<AdminBlogPost[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
-  const [editing, setEditing] = useState<{ id: number | null; form: SaveBlogPost } | null>(null);
+  const [editing, setEditing] = useState<{ id: number | null; form: SaveBlogPost; slug?: string } | null>(null);
   const [deleting, setDeleting] = useState<AdminBlogPost | null>(null);
   const canManage = adminAuth.can("manage");
 
@@ -61,6 +64,8 @@ export default function AdminBlogPage() {
   const toForm = (p: AdminBlogPost): SaveBlogPost => ({
     title: p.title, excerpt: p.excerpt ?? "", body: p.body, coverImageUrl: p.coverImageUrl ?? "", isPublished: p.isPublished,
     publishedAt: p.publishedAt,
+    seoTitle: p.seoTitle ?? "", seoDescription: p.seoDescription ?? "", keywords: p.keywords ?? "",
+    coverImageAlt: p.coverImageAlt ?? "", noIndex: p.noIndex,
   });
 
   async function toggle(p: AdminBlogPost) {
@@ -123,7 +128,7 @@ export default function AdminBlogPage() {
                         {p.isPublished && (
                           <Button variant="outline" size="sm" onClick={() => window.open(`/blog/${p.slug}`, "_blank", "noopener")}>View</Button>
                         )}
-                        <Button variant="outline" size="sm" onClick={() => setEditing({ id: p.blogPostId, form: toForm(p) })}>Edit</Button>
+                        <Button variant="outline" size="sm" onClick={() => setEditing({ id: p.blogPostId, form: toForm(p), slug: p.slug })}>Edit</Button>
                         <Button variant="outline" size="sm" onClick={() => toggle(p)}>{p.isPublished ? "Hide" : "Publish"}</Button>
                         <Button variant="destructive" size="sm" onClick={() => setDeleting(p)}>Delete</Button>
                       </span>
@@ -140,6 +145,7 @@ export default function AdminBlogPage() {
         <PostDialog
           key={editing.id ?? "new"}
           id={editing.id}
+          slug={editing.slug}
           initial={editing.form}
           onClose={() => setEditing(null)}
           onSaved={(msg) => { setEditing(null); setSaved(msg); setError(null); load(); }}
@@ -158,7 +164,7 @@ export default function AdminBlogPage() {
   );
 }
 
-function PostDialog({ id, initial, onClose, onSaved }: { id: number | null; initial: SaveBlogPost; onClose: () => void; onSaved: (message: string) => void }) {
+function PostDialog({ id, slug, initial, onClose, onSaved }: { id: number | null; slug?: string; initial: SaveBlogPost; onClose: () => void; onSaved: (message: string) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [f, setF] = useState<SaveBlogPost>(initial);
   const [busy, setBusy] = useState(false);
@@ -233,6 +239,10 @@ function PostDialog({ id, initial, onClose, onSaved }: { id: number | null; init
         title: f.title.trim(),
         excerpt: f.excerpt?.trim() || null,
         coverImageUrl: f.coverImageUrl?.trim() || null,
+        seoTitle: f.seoTitle?.trim() || null,
+        seoDescription: f.seoDescription?.trim() || null,
+        keywords: f.keywords?.trim() || null,
+        coverImageAlt: f.coverImageAlt?.trim() || null,
         // Only a date the admin actually picked is sent (noon UTC, so it reads as the same day in any timezone);
         // otherwise null makes the API keep the current date, or use today's the first time it goes live.
         publishedAt: date && date !== initialDate ? `${date}T12:00:00Z` : null,
@@ -263,7 +273,7 @@ function PostDialog({ id, initial, onClose, onSaved }: { id: number | null; init
           <input id="bp-title" required maxLength={160} value={f.title} onChange={(e) => set("title", e.target.value)} className={inputClass} />
         </Field>
 
-        <Field label="Short summary" htmlFor="bp-excerpt" hint="Shown on the blog list and in search results. Optional.">
+        <Field label="Subtitle" htmlFor="bp-excerpt" hint="One line under the title, also shown on the blog list. Optional.">
           <input id="bp-excerpt" maxLength={320} value={f.excerpt ?? ""} onChange={(e) => set("excerpt", e.target.value)} className={inputClass} />
         </Field>
 
@@ -271,7 +281,7 @@ function PostDialog({ id, initial, onClose, onSaved }: { id: number | null; init
           <div className="flex flex-wrap items-center gap-3">
             {f.coverImageUrl && (
               // eslint-disable-next-line @next/next/no-img-element -- an uploaded picture hosted on S3, not a static asset
-              <img src={f.coverImageUrl} alt="Cover preview" className="h-20 w-32 rounded-md border border-[var(--ad-line)] object-cover" />
+              <img src={f.coverImageUrl} alt="Cover preview" className="h-20 w-32 rounded-md border border-[var(--ad-line)] object-contain" style={{ backgroundImage: "conic-gradient(#e6e6e6 25%, #fff 0 50%, #e6e6e6 0 75%, #fff 0)", backgroundSize: "14px 14px" }} />
             )}
             <input id="bp-cover" type="file" accept={PICTURE_ACCEPT} onChange={pickCover} disabled={uploading} className={fileInputClass} />
             {f.coverImageUrl && (
@@ -279,6 +289,12 @@ function PostDialog({ id, initial, onClose, onSaved }: { id: number | null; init
             )}
           </div>
         </Field>
+
+        {f.coverImageUrl && (
+          <Field label="Picture description" htmlFor="bp-alt" hint="What the picture shows, in a few words. Read aloud by screen readers and used by image search.">
+            <input id="bp-alt" maxLength={200} value={f.coverImageAlt ?? ""} onChange={(e) => set("coverImageAlt", e.target.value)} className={inputClass} placeholder="e.g. A jar of Dihat tulsi honey with a wooden dipper" />
+          </Field>
+        )}
 
         <Field label="Post" htmlFor="bp-body">
           <textarea
@@ -305,6 +321,35 @@ function PostDialog({ id, initial, onClose, onSaved }: { id: number | null; init
           <input id="bp-date" type="date" max={toDateInput(new Date())} value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClass} sm:max-w-[14rem]`} />
         </Field>
 
+        <section className="grid gap-4 rounded-[var(--ad-radius)] border border-[var(--ad-line)] p-4" aria-labelledby="bp-seo-h">
+          <div>
+            <h3 id="bp-seo-h" className="font-semibold">Search and sharing (SEO)</h3>
+            <p className="ad-meta">How this post looks in Google and when the link is shared. Every box is optional: when empty, the title, subtitle and cover are used.</p>
+          </div>
+
+          <Field label="Search title" htmlFor="bp-seo-title" hint={`The headline in Google. About 60 characters is best; longer is cut off. ${(f.seoTitle ?? "").length} typed.`}>
+            <input id="bp-seo-title" maxLength={160} value={f.seoTitle ?? ""} onChange={(e) => set("seoTitle", e.target.value)} className={inputClass} placeholder={f.title || "Same as the post title"} />
+          </Field>
+
+          <Field label="Search description" htmlFor="bp-seo-desc" hint={`The grey text under the headline. About 155 characters is best. ${(f.seoDescription ?? "").length} typed.`}>
+            <textarea id="bp-seo-desc" rows={2} maxLength={320} style={{ height: "auto" }} value={f.seoDescription ?? ""} onChange={(e) => set("seoDescription", e.target.value)} className={inputClass} placeholder={f.excerpt || "Same as the subtitle"} />
+          </Field>
+
+          <Field label="Keywords" htmlFor="bp-keywords" hint="Words people might search for, separated by commas, e.g. honey crystallization, raw honey. The blog's own search box uses them.">
+            <input id="bp-keywords" maxLength={300} value={f.keywords ?? ""} onChange={(e) => set("keywords", e.target.value)} className={inputClass} placeholder="honey crystallization, raw honey, tulsi honey" />
+          </Field>
+
+          <SearchPreview title={f.seoTitle?.trim() || f.title.trim()} slug={slug ?? slugOf(f.title)} description={f.seoDescription?.trim() || f.excerpt?.trim() || plain(f.body)} />
+
+          <label className="flex items-start gap-2.5">
+            <input type="checkbox" checked={f.noIndex} onChange={(e) => set("noIndex", e.target.checked)} className="mt-1 size-4" />
+            <span>
+              <span className="font-medium">Hide from search engines</span>
+              <span className="ad-meta block">The post still opens from its link and shows on /blog, but Google is asked not to list it, and it is left out of the sitemap.</span>
+            </span>
+          </label>
+        </section>
+
         <label className="flex items-start gap-2.5">
           <input type="checkbox" checked={f.isPublished} onChange={(e) => set("isPublished", e.target.checked)} className="mt-1 size-4" />
           <span>
@@ -319,5 +364,22 @@ function PostDialog({ id, initial, onClose, onSaved }: { id: number | null; init
         </div>
       </form>
     </dialog>
+  );
+}
+
+const slugOf = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+/** The body with its markers removed, as the start of a search snippet. */
+const plain = (body: string) =>
+  body.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/^## /gm, "").replace(/\s+/g, " ").trim();
+const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+
+/** Roughly what Google shows for the post, so the boxes above can be judged by eye. */
+function SearchPreview({ title, slug, description }: { title: string; slug: string; description: string }) {
+  return (
+    <div aria-label="How it may look in Google" className="rounded-md border border-[var(--ad-line)] bg-[var(--ad-surface)] p-3">
+      <p className="ad-meta">dihat.in › blog › {slug || "your-title"}</p>
+      <p className="text-[1.05rem] leading-snug" style={{ color: "#1a0dab" }}>{clip(title || "Your title", 60)}</p>
+      <p className="text-sm text-[var(--ad-ink-soft,#555)]">{clip(description || "Your description appears here.", 158)}</p>
+    </div>
   );
 }

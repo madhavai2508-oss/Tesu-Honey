@@ -10,6 +10,31 @@
   color: var(--dn-ink-muted);
 }
 
+/* Search box above the list: same wide frame as the grid, the field itself stays compact */
+.dihat-new .dn-blog__search {
+  position: relative;
+  left: 50%;
+  width: min(72rem, calc(100vw - 32px));
+  transform: translateX(-50%);
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+.dihat-new .dn-blog__search input {
+  width: min(100%, 24rem);
+  padding: 11px 16px;
+  font-family: var(--dn-font-body);
+  font-size: var(--dn-fs-sm);
+  color: var(--dn-ink);
+  background: transparent;
+  border: 1px solid var(--dn-line);
+  border-radius: 0;
+}
+
+.dihat-new .dn-blog__search input:focus-visible {
+  outline: 2px solid var(--dn-olive-soft);
+  outline-offset: 2px;
+}
+
 /* List: wider than the 46rem reading column */
 .dihat-new .dn-blog__grid {
   position: relative;
@@ -31,10 +56,15 @@
   text-decoration: none;
 }
 
+/* A cover is usually a cut-out (no background), so there is no frame or tinted box around the picture: it sits
+   straight on the page. `contain` shows the whole picture and never crops a cut-out. The soft shadow grounds it.
+   Only a post with no cover at all gets a placeholder box (:empty). */
 .dihat-new .dn-blog__cover {
   display: block;
   aspect-ratio: 4 / 3;
-  overflow: hidden;
+}
+
+.dihat-new .dn-blog__cover:empty {
   border: 1px solid var(--dn-line);
   background: color-mix(in srgb, var(--dn-ink) 6%, var(--dn-bg));
 }
@@ -42,7 +72,8 @@
 .dihat-new .dn-blog__cover img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgb(60 40 10 / 0.16));
   transition: transform 0.5s ease;
 }
 
@@ -91,13 +122,13 @@
   }
 }
 
-/* Same 4:3 crop as the card on the blog list, so a cover looks the same in both places. */
+/* Same 4:3 frame (no visible box) as the card on the blog list, so a cover looks the same in both places. */
 .dihat-new .dn-blog__hero {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border: 1px solid var(--dn-line);
+  object-fit: contain; /* the whole picture, never cropped: a cut-out must not lose its edges */
+  filter: drop-shadow(0 14px 22px rgb(60 40 10 / 0.18));
 }
 
 .dihat-new .dn-blog__prose h2 {

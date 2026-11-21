@@ -487,10 +487,18 @@ export type AdminBlogPost = {
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  keywords: string | null;
+  coverImageAlt: string | null;
+  noIndex: boolean;
 };
 
 /** What the Blog form sends. Used for create and for update (a full replace). */
-export type SaveBlogPost = Pick<AdminBlogPost, "title" | "excerpt" | "body" | "coverImageUrl" | "isPublished"> & {
+export type SaveBlogPost = Pick<
+  AdminBlogPost,
+  "title" | "excerpt" | "body" | "coverImageUrl" | "isPublished" | "seoTitle" | "seoDescription" | "keywords" | "coverImageAlt" | "noIndex"
+> & {
   /** The date shown on the post (UTC). Omit or null to keep the current one. */
   publishedAt?: string | null;
 };
