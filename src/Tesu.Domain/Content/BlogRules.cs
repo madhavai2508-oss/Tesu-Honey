@@ -6,7 +6,7 @@ namespace Tesu.Domain.Content;
 /// <summary>Slug and field rules for blog posts. One place, so the admin screen and the API cannot disagree.</summary>
 public static partial class BlogRules
 {
-    public const int MaxTitle = 160, MaxExcerpt = 320, MaxSlug = 120, MaxUrl = 500;
+    public const int MaxTitle = 160, MaxExcerpt = 320, MaxSlug = 120, MaxUrl = 500, MaxSeoTitle = 160, MaxSeoDescription = 320, MaxKeywords = 300, MaxAlt = 200;
 
     public const int MaxImageBytes = 5 * 1024 * 1024;
 
@@ -38,7 +38,8 @@ public static partial class BlogRules
          (Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)));
 
     public static Dictionary<string, string[]> Validate(
-        string? title, string? excerpt, string? body, string? coverImageUrl, DateTime? publishedAt = null)
+        string? title, string? excerpt, string? body, string? coverImageUrl, DateTime? publishedAt = null,
+        string? seoTitle = null, string? seoDescription = null, string? keywords = null, string? coverImageAlt = null)
     {
         var e = new Dictionary<string, string[]>();
         if (string.IsNullOrWhiteSpace(title)) e["title"] = ["Enter a title."];
@@ -48,6 +49,10 @@ public static partial class BlogRules
         if (string.IsNullOrWhiteSpace(body)) e["body"] = ["Write the post."];
         if (!string.IsNullOrWhiteSpace(coverImageUrl) && !IsSafeUrl(coverImageUrl.Trim()))
             e["coverImageUrl"] = ["The picture must be an https link or a /path on the site."];
+        if (seoTitle?.Trim().Length > MaxSeoTitle) e["seoTitle"] = [$"Keep the search title under {MaxSeoTitle} characters."];
+        if (seoDescription?.Trim().Length > MaxSeoDescription) e["seoDescription"] = [$"Keep the search description under {MaxSeoDescription} characters."];
+        if (keywords?.Trim().Length > MaxKeywords) e["keywords"] = [$"Keep the keywords under {MaxKeywords} characters."];
+        if (coverImageAlt?.Trim().Length > MaxAlt) e["coverImageAlt"] = [$"Keep the picture description under {MaxAlt} characters."];
         // A day of slack so a date picked today is never "the future" in a timezone ahead of UTC.
         if (publishedAt is { } d && (d.Kind == DateTimeKind.Local ? d.ToUniversalTime() : d) > DateTime.UtcNow.AddDays(1))
             e["publishedAt"] = ["The date cannot be in the future."];

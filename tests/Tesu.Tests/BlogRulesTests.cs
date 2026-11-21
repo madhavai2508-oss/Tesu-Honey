@@ -47,6 +47,15 @@ public class BlogRulesTests
     }
 
     [Fact]
+    public void Search_fields_are_optional_but_have_length_limits()
+    {
+        Assert.Empty(BlogRules.Validate("Hello", null, "Body", null, null, "A title", "A description", "honey, tulsi", "A jar of honey"));
+        Assert.Equal(["coverImageAlt", "keywords", "seoDescription", "seoTitle"],
+            BlogRules.Validate("Hello", null, "Body", null, null,
+                new string('t', 161), new string('d', 321), new string('k', 301), new string('a', 201)).Keys.Order().ToArray());
+    }
+
+    [Fact]
     public void Validate_accepts_a_good_post_with_no_cover() =>
         Assert.Empty(BlogRules.Validate("Hello", null, "Body text", null));
 }

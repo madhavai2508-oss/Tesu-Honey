@@ -8,13 +8,13 @@ namespace Tesu.Infrastructure.Data;
 public sealed class BlogRepository(IDbConnectionFactory db) : IBlogRepository
 {
     private const string Columns =
-        "BlogPostId, Slug, Title, Excerpt, Body, CoverImageUrl, IsPublished, PublishedAt, CreatedAt, UpdatedAt";
+        "BlogPostId, Slug, Title, Excerpt, Body, CoverImageUrl, IsPublished, PublishedAt, CreatedAt, UpdatedAt, SeoTitle, SeoDescription, Keywords, CoverImageAlt, NoIndex";
 
     public async Task<IReadOnlyList<BlogPostSummary>> ListPublishedAsync(CancellationToken ct = default)
     {
         await using var conn = await db.OpenAsync(ct);
         return (await conn.QueryAsync<BlogPostSummary>(new CommandDefinition(
-            "SELECT Slug, Title, Excerpt, CoverImageUrl, PublishedAt FROM dbo.BlogPosts WHERE IsPublished = 1 ORDER BY PublishedAt DESC, BlogPostId DESC;",
+            "SELECT Slug, Title, Excerpt, CoverImageUrl, CoverImageAlt, Keywords, NoIndex, PublishedAt, UpdatedAt FROM dbo.BlogPosts WHERE IsPublished = 1 ORDER BY PublishedAt DESC, BlogPostId DESC;",
             cancellationToken: ct))).ToList();
     }
 
@@ -49,10 +49,11 @@ public sealed class BlogRepository(IDbConnectionFactory db) : IBlogRepository
     public async Task<int> CreateAsync(string slug, SaveBlogPostRequest p, CancellationToken ct = default)
     {
         const string sql = """
-            INSERT INTO dbo.BlogPosts (Slug, Title, Excerpt, Body, CoverImageUrl, IsPublished, PublishedAt)
+            INSERT INTO dbo.BlogPosts (Slug, Title, Excerpt, Body, CoverImageUrl, IsPublished, PublishedAt, SeoTitle, SeoDescription, Keywords, CoverImageAlt, NoIndex)
             OUTPUT INSERTED.BlogPostId
             VALUES (@slug, @Title, @Excerpt, @Body, @CoverImageUrl, @IsPublished,
-                    CASE WHEN @PublishedAt IS NOT NULL THEN @PublishedAt WHEN @IsPublished = 1 THEN SYSUTCDATETIME() END);
+                    CASE WHEN @PublishedAt IS NOT NULL THEN @PublishedAt WHEN @IsPublished = 1 THEN SYSUTCDATETIME() END,
+                    @SeoTitle, @SeoDescription, @Keywords, @CoverImageAlt, @NoIndex);
             """;
         await using var conn = await db.OpenAsync(ct);
         return await conn.ExecuteScalarAsync<int>(new CommandDefinition(sql, Args(p, slug), cancellationToken: ct));
@@ -67,6 +68,7 @@ public sealed class BlogRepository(IDbConnectionFactory db) : IBlogRepository
             UPDATE dbo.BlogPosts
             SET    Title = @Title, Excerpt = @Excerpt, Body = @Body, CoverImageUrl = @CoverImageUrl,
                    IsPublished = @IsPublished,
+                   SeoTitle = @SeoTitle, SeoDescription = @SeoDescription, Keywords = @Keywords, CoverImageAlt = @CoverImageAlt, NoIndex = @NoIndex,
                    PublishedAt = CASE WHEN @PublishedAt IS NOT NULL THEN @PublishedAt
                                       WHEN @IsPublished = 1 AND PublishedAt IS NULL THEN SYSUTCDATETIME()
                                       ELSE PublishedAt END,
@@ -92,6 +94,14 @@ public sealed class BlogRepository(IDbConnectionFactory db) : IBlogRepository
         Body = p.Body.Trim(),
         CoverImageUrl = string.IsNullOrWhiteSpace(p.CoverImageUrl) ? null : p.CoverImageUrl.Trim(),
         p.IsPublished,
-        p.PublishedAt
+        p.PublishedAt,
+        SeoTitle = Clean(p.SeoTitle),
+        SeoDescription = Clean(p.SeoDescription),
+        Keywords = Clean(p.Keywords),
+        CoverImageAlt = Clean(p.CoverImageAlt),
+        p.NoIndex
     };
+
+    /// <summary>Trimmed, and null when empty, so "use the default" is one state and not two.</summary>
+    private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

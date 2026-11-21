@@ -24,8 +24,12 @@ public static class BlogEndpoints
             var post = await blog.GetPublishedAsync(slug, ct);
             if (post is null) return Results.NotFound();
             http.Response.Headers.CacheControl = "public, max-age=60";
-            // Shoppers get the published view only: no id, no draft flag, no edit dates.
-            return Results.Ok(new { post.Slug, post.Title, post.Excerpt, post.Body, post.CoverImageUrl, post.PublishedAt });
+            // Shoppers get the published view only: no id, no draft flag, no creation date. UpdatedAt is for search engines (dateModified).
+            return Results.Ok(new
+            {
+                post.Slug, post.Title, post.Excerpt, post.Body, post.CoverImageUrl, post.CoverImageAlt, post.PublishedAt, post.UpdatedAt,
+                post.SeoTitle, post.SeoDescription, post.Keywords, post.NoIndex
+            });
         })
         .WithTags("Blog").WithSummary("One published post. A draft is not found.");
 
@@ -65,7 +69,7 @@ public static class BlogEndpoints
         admin.MapPost("/", async (SaveBlogPostRequest r, ClaimsPrincipal user, IBlogRepository blog,
             IAdminAuthRepository audit, HttpContext http, CancellationToken ct) =>
         {
-            var errors = BlogRules.Validate(r.Title, r.Excerpt, r.Body, r.CoverImageUrl, r.PublishedAt);
+            var errors = BlogRules.Validate(r.Title, r.Excerpt, r.Body, r.CoverImageUrl, r.PublishedAt, r.SeoTitle, r.SeoDescription, r.Keywords, r.CoverImageAlt);
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
             // Same title twice gets -2, -3 ... instead of an error.
@@ -83,7 +87,7 @@ public static class BlogEndpoints
         {
             var before = await blog.GetAsync(blogPostId, ct);
             if (before is null) return Results.NotFound();
-            var errors = BlogRules.Validate(r.Title, r.Excerpt, r.Body, r.CoverImageUrl, r.PublishedAt);
+            var errors = BlogRules.Validate(r.Title, r.Excerpt, r.Body, r.CoverImageUrl, r.PublishedAt, r.SeoTitle, r.SeoDescription, r.Keywords, r.CoverImageAlt);
             if (errors.Count > 0) return Results.ValidationProblem(errors);
 
             await blog.UpdateAsync(blogPostId, r, ct);
