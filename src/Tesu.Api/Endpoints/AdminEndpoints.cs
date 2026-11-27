@@ -274,7 +274,7 @@ public static class AdminEndpoints
                     o.PlacedAt,
                     o.PaidAt,
                     AllowedNextStatuses = Enum.TryParse<OrderStatus>(o.Status, true, out var current)
-                        ? OrderStatusRules.NextStatuses(current).Select(x => x.ToString()).ToArray()
+                        ? OrderStatusRules.NextStatuses(current, o.PaidAt).Select(x => x.ToString()).ToArray()
                         : [],
 
                     // The same status read two ways, because a list is scanned with
@@ -305,7 +305,7 @@ public static class AdminEndpoints
                 status = order.Status.ToString(),
                 // Tells the UI which buttons to render, instead of hardcoding the
                 // workflow in two places.
-                allowedNextStatuses = OrderStatusRules.NextStatuses(order.Status).Select(x => x.ToString()),
+                allowedNextStatuses = OrderStatusRules.NextStatuses(order.Status, order.PaidAt).Select(x => x.ToString()),
                 customer = new { order.CustomerName, order.Email, order.Phone },
                 shipTo = new
                 {
@@ -357,10 +357,12 @@ public static class AdminEndpoints
             var order = await orders.GetByIdAsync(orderId, ct);
             if (order is null) return Results.NotFound();
 
-            if (!OrderStatusRules.CanTransition(order.Status, target))
+            if (!OrderStatusRules.CanTransition(order.Status, target, order.PaidAt))
             {
                 return Results.Problem(
-                    $"An order cannot go from {order.Status} to {target}.",
+                    target == OrderStatus.Refunded && order.PaidAt is null
+                        ? "Nothing was paid on this order, so there is nothing to refund."
+                        : $"An order cannot go from {order.Status} to {target}.",
                     statusCode: StatusCodes.Status409Conflict);
             }
 
@@ -375,10 +377,10 @@ public static class AdminEndpoints
                     statusCode: StatusCodes.Status409Conflict);
             }
 
-            // Cancelling before dispatch puts the jars back on the shelf.
-            if (target == OrderStatus.Cancelled)
+            // Cancelling, or refunding, before dispatch puts the jars back on the shelf.
+            if (OrderStatusRules.PutsStockBack(order.Status, target))
             {
-                await inventory.ReleaseReservationAsync(orderId, "Cancel", ct);
+                await inventory.ReleaseReservationAsync(orderId, target.ToString(), ct);
             }
 
             // A cancellation or a refund needs a reason on the order itself. The
@@ -672,7 +674,7 @@ public static class AdminEndpoints
                     continue;
                 }
 
-                if (!OrderStatusRules.CanTransition(order.Status, target))
+                if (!OrderStatusRules.CanTransition(order.Status, target, order.PaidAt))
                 {
                     skipped.Add(new
                     {
@@ -689,9 +691,9 @@ public static class AdminEndpoints
                     continue;
                 }
 
-                if (target == OrderStatus.Cancelled)
+                if (OrderStatusRules.PutsStockBack(order.Status, target))
                 {
-                    await inventory.ReleaseReservationAsync(orderId, "Cancel", ct);
+                    await inventory.ReleaseReservationAsync(orderId, target.ToString(), ct);
                 }
 
                 await desk.StampShipmentProgressAsync(orderId, target.ToString(), ct);

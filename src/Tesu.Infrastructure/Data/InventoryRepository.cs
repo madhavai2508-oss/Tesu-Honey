@@ -102,8 +102,18 @@ public sealed class InventoryRepository(IDbConnectionFactory db) : IInventoryRep
     }
 
     /// <summary>
-    /// Puts a reservation back — payment failed, checkout abandoned, or admin
-    /// cancelled. OnHand is untouched because the jars never left.
+    /// Puts an order's stock back — payment failed, checkout abandoned, or an
+    /// admin cancelled or refunded before dispatch.
+    ///
+    /// Two different things may need undoing, and the ledger says which:
+    ///   Held — reserved, not yet sold or released: Reserved goes down.
+    ///   Sold — payment captured, so CommitReservation already took the jars off
+    ///          OnHand, but they never left: OnHand goes back up ('Cancel').
+    ///
+    /// A Sale consumes the hold. The old version ignored Sale rows, so cancelling
+    /// a PAID order took the same quantity off Reserved a second time — stealing
+    /// other shoppers' holds, or failing CK_Inventory_Reserved with a 500 after
+    /// the status had already moved — and never returned the jars to OnHand.
     /// </summary>
     public async Task ReleaseReservationAsync(long orderId, string reason, CancellationToken ct = default)
     {
@@ -111,23 +121,41 @@ public sealed class InventoryRepository(IDbConnectionFactory db) : IInventoryRep
             SET NOCOUNT ON;
             BEGIN TRANSACTION;
 
-            DECLARE @held TABLE (ProductId INT PRIMARY KEY, Qty INT NOT NULL);
+            DECLARE @net TABLE (ProductId INT PRIMARY KEY, Held INT NOT NULL, Sold INT NOT NULL);
 
-            INSERT INTO @held (ProductId, Qty)
-            SELECT ProductId, SUM(CASE WHEN Reason = 'Reserve' THEN QtyDelta ELSE -QtyDelta END)
+            -- Reserve/ReleaseReservation/Cancel rows are positive, Sale rows negative.
+            INSERT INTO @net (ProductId, Held, Sold)
+            SELECT ProductId,
+                   SUM(CASE Reason WHEN 'Reserve' THEN QtyDelta
+                                   WHEN 'ReleaseReservation' THEN -QtyDelta
+                                   WHEN 'Sale' THEN QtyDelta
+                                   ELSE 0 END),
+                   SUM(CASE Reason WHEN 'Sale' THEN -QtyDelta
+                                   WHEN 'Cancel' THEN -QtyDelta
+                                   ELSE 0 END)
             FROM   dbo.InventoryMovements
-            WHERE  OrderId = @orderId AND Reason IN ('Reserve', 'ReleaseReservation')
-            GROUP BY ProductId
-            HAVING SUM(CASE WHEN Reason = 'Reserve' THEN QtyDelta ELSE -QtyDelta END) > 0;
+            WHERE  OrderId = @orderId AND Reason IN ('Reserve', 'ReleaseReservation', 'Sale', 'Cancel')
+            GROUP BY ProductId;
 
             UPDATE i
-            SET    i.Reserved  = i.Reserved - h.Qty,
+            SET    i.Reserved  = i.Reserved - n.Held,
                    i.UpdatedAt = SYSUTCDATETIME()
             FROM   dbo.Inventory i
-            JOIN   @held h ON h.ProductId = i.ProductId;
+            JOIN   @net n ON n.ProductId = i.ProductId
+            WHERE  n.Held > 0;
 
             INSERT INTO dbo.InventoryMovements (ProductId, QtyDelta, Reason, OrderId, Note, CreatedBy)
-            SELECT ProductId, Qty, 'ReleaseReservation', @orderId, @reason, 'system' FROM @held;
+            SELECT ProductId, Held, 'ReleaseReservation', @orderId, @reason, 'system' FROM @net WHERE Held > 0;
+
+            UPDATE i
+            SET    i.OnHand    = i.OnHand + n.Sold,
+                   i.UpdatedAt = SYSUTCDATETIME()
+            FROM   dbo.Inventory i
+            JOIN   @net n ON n.ProductId = i.ProductId
+            WHERE  n.Sold > 0;
+
+            INSERT INTO dbo.InventoryMovements (ProductId, QtyDelta, Reason, OrderId, Note, CreatedBy)
+            SELECT ProductId, Sold, 'Cancel', @orderId, @reason, 'system' FROM @net WHERE Sold > 0;
 
             COMMIT TRANSACTION;
             """;

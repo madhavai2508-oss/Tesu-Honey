@@ -61,6 +61,32 @@ public static class OrderStatusRules
 
     public static IReadOnlyList<OrderStatus> NextStatuses(OrderStatus from) =>
         Allowed.TryGetValue(from, out var next) ? next : [];
+
+    /*
+        Refunded needs money to give back.
+
+        The graph alone lets an order that was cancelled before anyone paid (or a
+        cash-on-delivery order refused at the door) go on to Refunded, which would
+        tell the customer and the invoice that money went back when none ever came
+        in. PaidAt is the honest test, the same one OrderFacets uses.
+    */
+    public static IReadOnlyList<OrderStatus> NextStatuses(OrderStatus from, DateTime? paidAt) =>
+        NextStatuses(from).Where(s => s != OrderStatus.Refunded || paidAt is not null).ToArray();
+
+    public static bool CanTransition(OrderStatus from, OrderStatus to, DateTime? paidAt) =>
+        NextStatuses(from, paidAt).Contains(to);
+
+    /// <summary>
+    /// True when the move puts the order's jars back in stock: cancelling, or
+    /// refunding before dispatch (Paid, Processing, Packed), because the jars
+    /// never left. A refund after a return is not automatic — returned jars come
+    /// back in whatever state they are in, so restocking them is a manual
+    /// "Return" adjustment on the Inventory screen.
+    /// </summary>
+    public static bool PutsStockBack(OrderStatus from, OrderStatus to) =>
+        to == OrderStatus.Cancelled
+        || (to == OrderStatus.Refunded
+            && from is OrderStatus.Paid or OrderStatus.Processing or OrderStatus.Packed);
 }
 
 public sealed class Order

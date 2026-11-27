@@ -19,7 +19,7 @@ public sealed record CheckoutRequest(
     string? CouponCode = null,
     /// <summary>The buyer's own GSTIN, for a business order. Optional.</summary>
     string? Gstin = null,
-    /// <summary>"prepaid" (default) or "cod".</summary>
+    /// <summary>"prepaid" (default). "cod" is refused: cash on delivery was withdrawn.</summary>
     string? PaymentMethod = null);
 
 public sealed record VerifyPaymentRequest(
@@ -79,8 +79,6 @@ public static partial class CheckoutEndpoints
                     // Set only for an allow-listed test order: the storefront then
                     // skips the gateway, because there is nothing to pay.
                     paymentBypassed = session.PaymentBypassed,
-                    // Cash on delivery has no gateway step at all.
-                    cashOnDelivery = session.IsCashOnDelivery,
                     totals = new
                     {
                         subtotal = session.Cart.Subtotal,

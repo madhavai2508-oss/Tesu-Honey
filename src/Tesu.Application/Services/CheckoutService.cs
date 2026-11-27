@@ -59,7 +59,15 @@ public sealed class CheckoutService(
         string paymentMethod,
         CancellationToken ct = default)
     {
-        var isCod = string.Equals(paymentMethod, "cod", StringComparison.OrdinalIgnoreCase);
+        /*
+            Cash on delivery was withdrawn on 27 Nov 2026: every order is paid online.
+            Refused here, not only hidden in the storefront, so an old browser tab or
+            a hand-made request cannot place one.
+        */
+        if (string.Equals(paymentMethod, "cod", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new CheckoutError("Cash on delivery is no longer available. Please pay online.");
+        }
 
         var config = await settings.GetAllAsync(ct);
         if (config.TryGetValue("store.is_open", out var isOpen) &&
@@ -114,33 +122,7 @@ public sealed class CheckoutService(
         */
         var bypassPayment = !gateway.IsConfigured && testCheckout.Allows(customer.Email);
 
-        /*
-            Cash on delivery, and the two rules that come with it.
-
-            Both are checked here, not in the browser, because both are about money.
-            A cap enforced only in JavaScript is not a cap — and an expensive COD
-            order is the costliest thing a small store can accept: refused at the
-            door, both legs of the freight are ours and the stock comes back handled.
-        */
-        if (isCod)
-        {
-            if (!string.Equals(config.GetValueOrDefault("cod.enabled", "true"), "true",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                throw new CheckoutError("Cash on delivery is not available right now.");
-            }
-
-            if (decimal.TryParse(config.GetValueOrDefault("cod.max_order_value", "5000"), out var cap)
-                && cap > 0m && resolved.Totals.GrandTotal > cap)
-            {
-                throw new CheckoutError(
-                    $"Cash on delivery is available on orders up to {cap:0}. " +
-                    "Please pay online for this one.");
-            }
-        }
-
-        // A COD order never reaches the gateway, so a missing gateway cannot stop it.
-        if (!gateway.IsConfigured && !bypassPayment && !isCod)
+        if (!gateway.IsConfigured && !bypassPayment)
         {
             throw new CheckoutError("Payments are not configured yet.");
         }
@@ -173,8 +155,7 @@ public sealed class CheckoutService(
                 */
                 CouponId = resolved.Coupon.Applied ? resolved.Coupon.Coupon!.CouponId : null,
                 CouponCode = resolved.Coupon.Applied ? resolved.Coupon.Coupon!.Code : null,
-                BuyerGstin = customer.Gstin,
-                PaymentMethod = isCod ? "cod" : "prepaid"
+                BuyerGstin = customer.Gstin
             }, conn, tx, ct);
 
             var orderId = created.OrderId;
@@ -195,10 +176,8 @@ public sealed class CheckoutService(
             // A test order skips the gateway but still gets a payment row, so the
             // rest of the system — confirmation, admin, invoices — sees the same
             // shape it always does. The provider name is what marks it out.
-            var providerOrderId = bypassPayment || isCod ? $"{(isCod ? "cod" : "test")}_{orderNumber}" : null;
-
-            var gatewayOrder = bypassPayment || isCod
-                ? new GatewayOrder(providerOrderId!, resolved.Totals.GrandTotalInPaise,
+            var gatewayOrder = bypassPayment
+                ? new GatewayOrder($"test_{orderNumber}", resolved.Totals.GrandTotalInPaise,
                     config.GetValueOrDefault("store.currency", "INR"))
                 : await gateway.CreateOrderAsync(
                 resolved.Totals.GrandTotalInPaise,
@@ -213,24 +192,13 @@ public sealed class CheckoutService(
                 },
                 ct);
 
-            /*
-                No payment row for a COD order — not yet.
-
-                dbo.Payments records money that has moved. On COD nothing has: the
-                row is written at delivery, when the courier actually hands it over.
-                Creating one now would put an amount in the ledger that nobody has
-                collected, and every report reading Payments would believe it.
-            */
-            if (!isCod)
+            await payments.CreateAsync(new NewPayment
             {
-                await payments.CreateAsync(new NewPayment
-                {
-                    OrderId = orderId,
-                    ProviderOrderId = gatewayOrder.Id,
-                    AmountInPaise = gatewayOrder.AmountInPaise,
-                    Currency = gatewayOrder.Currency
-                }, conn, tx, ct);
-            }
+                OrderId = orderId,
+                ProviderOrderId = gatewayOrder.Id,
+                AmountInPaise = gatewayOrder.AmountInPaise,
+                Currency = gatewayOrder.Currency
+            }, conn, tx, ct);
 
             if (resolved.Coupon.Applied)
             {
@@ -247,20 +215,7 @@ public sealed class CheckoutService(
 
             await tx.CommitAsync(ct);
 
-            if (isCod)
-            {
-                /*
-                    Confirmed, not Paid. The warehouse can start; the money has not
-                    arrived. Everything else a paid order gets happens here too —
-                    the stock reservation becomes a real decrement, because these
-                    jars are going out whether or not the cash is in hand yet.
-                */
-                await confirmation.ConfirmCashOnDeliveryAsync(orderId, ct);
-
-                log.LogInformation("Order {OrderNumber} placed as cash on delivery ({Amount})",
-                    orderNumber, resolved.Totals.GrandTotal);
-            }
-            else if (bypassPayment)
+if (bypassPayment)
             {
                 /*
                     Confirm it through exactly the path a real payment takes, so a
@@ -298,8 +253,7 @@ public sealed class CheckoutService(
                 AmountInPaise = gatewayOrder.AmountInPaise,
                 Currency = gatewayOrder.Currency,
                 Cart = view,
-                PaymentBypassed = bypassPayment,
-                IsCashOnDelivery = isCod
+                PaymentBypassed = bypassPayment
             };
         }
         catch

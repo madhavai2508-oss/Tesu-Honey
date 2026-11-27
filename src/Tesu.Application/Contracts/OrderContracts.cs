@@ -138,12 +138,6 @@ public sealed record CheckoutSession
 {
     public required string OrderNumber { get; init; }
 
-    /// <summary>
-    /// True when this order is cash on delivery. There is no gateway to open —
-    /// the storefront goes straight to the confirmation page.
-    /// </summary>
-    public bool IsCashOnDelivery { get; init; }
-
     public Guid OrderPublicId { get; init; }
     public required string RazorpayOrderId { get; init; }
     public required string RazorpayKeyId { get; init; }

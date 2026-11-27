@@ -97,6 +97,35 @@ public class OrderStatusRuleTests
     [InlineData(OrderStatus.Paid, OrderStatus.Paid)]                  // no self-transition
     public void Invalid_transitions_are_blocked(OrderStatus from, OrderStatus to) =>
         Assert.False(OrderStatusRules.CanTransition(from, to));
+
+    [Fact]
+    public void Refund_needs_a_payment_to_undo()
+    {
+        var paid = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        // Cancelled before payment: nothing to give back.
+        Assert.False(OrderStatusRules.CanTransition(OrderStatus.Cancelled, OrderStatus.Refunded, null));
+        Assert.DoesNotContain(OrderStatus.Refunded, OrderStatusRules.NextStatuses(OrderStatus.Cancelled, null));
+
+        // Cancelled after payment, or returned after payment: refundable.
+        Assert.True(OrderStatusRules.CanTransition(OrderStatus.Cancelled, OrderStatus.Refunded, paid));
+        Assert.True(OrderStatusRules.CanTransition(OrderStatus.Returned, OrderStatus.Refunded, paid));
+
+        // Other moves are unaffected by PaidAt.
+        Assert.True(OrderStatusRules.CanTransition(OrderStatus.Packed, OrderStatus.Shipped, null));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.Paid, OrderStatus.Cancelled, true)]
+    [InlineData(OrderStatus.Packed, OrderStatus.Cancelled, true)]
+    [InlineData(OrderStatus.Paid, OrderStatus.Refunded, true)]        // never dispatched
+    [InlineData(OrderStatus.Processing, OrderStatus.Refunded, true)]
+    [InlineData(OrderStatus.Packed, OrderStatus.Refunded, true)]
+    [InlineData(OrderStatus.Returned, OrderStatus.Refunded, false)]   // restock is manual
+    [InlineData(OrderStatus.Cancelled, OrderStatus.Refunded, false)]  // already put back at cancel
+    [InlineData(OrderStatus.Packed, OrderStatus.Shipped, false)]
+    public void Stock_goes_back_only_when_the_jars_never_left(OrderStatus from, OrderStatus to, bool expected) =>
+        Assert.Equal(expected, OrderStatusRules.PutsStockBack(from, to));
 }
 
 public class PincodeStateResolverTests

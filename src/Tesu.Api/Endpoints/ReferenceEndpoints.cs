@@ -50,7 +50,6 @@ public static class ReferenceEndpoints
                     stateName = known.StateName,
                     city = known.City,
                     serviceable = known.IsActive,
-                    codAvailable = known.IsCodAvailable,
                     estimatedDays = known.EstimatedDays,
                     confident = true
                 });
@@ -70,7 +69,6 @@ public static class ReferenceEndpoints
                 stateName = state?.Name,
                 city = (string?)null,
                 serviceable = !hasList,
-                codAvailable = false,
                 estimatedDays = (byte?)null,
                 // Derived from a PIN prefix, so the UI should let the customer confirm.
                 confident = false
@@ -107,21 +105,12 @@ public static class ReferenceEndpoints
                     maxQtyPerBundle = rules.MaxQtyPerBundle
                 },
                 /*
-                    Cash on delivery, and the ceiling it comes with.
-
-                    Both are sent so the form can grey the option out with the real
-                    reason on it, instead of accepting the order and refusing it a
-                    click later. The server checks the same two values again — this
-                    copy is for the wording, never for the decision.
+                    Cash on delivery was withdrawn (27 Nov 2026). This stub stays only
+                    because the storefront live before that date reads `cod.enabled`
+                    without a guard and would crash on a missing object. Delete it
+                    once the new storefront is deployed.
                 */
-                cod = new
-                {
-                    enabled = all.GetValueOrDefault("cod.enabled", "true") == "true",
-                    maxOrderValue = decimal.TryParse(
-                        all.GetValueOrDefault("cod.max_order_value", "5000"), out var codCap)
-                        ? codCap
-                        : 5000m
-                },
+                cod = new { enabled = false, maxOrderValue = 0m },
 
                 // Phone is mandatory: it is how we reach someone about a delivery.
                 // It is never used to sign in.

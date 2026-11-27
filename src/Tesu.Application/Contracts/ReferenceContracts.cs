@@ -8,6 +8,5 @@ public sealed record PincodeInfo(
     string? City,
     string StateCode,
     string? StateName,
-    bool IsCodAvailable,
     byte? EstimatedDays,
     bool IsActive);

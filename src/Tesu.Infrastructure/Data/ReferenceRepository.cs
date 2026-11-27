@@ -41,7 +41,7 @@ public sealed class ReferenceRepository(IDbConnectionFactory db) : IReferenceRep
         const string sql = """
             SELECT TOP 1
                    p.Pincode, p.City, p.StateCode, s.Name AS StateName,
-                   p.IsCodAvailable, p.EstimatedDays, p.IsActive
+                   p.EstimatedDays, p.IsActive
             FROM   dbo.ServiceablePincodes p
             LEFT JOIN dbo.States s ON s.StateCode = p.StateCode
             WHERE  p.Pincode = @pincode;

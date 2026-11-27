@@ -333,7 +333,11 @@ public interface IInventoryRepository
     /// <summary>Converts a reservation into a sale once payment is captured.</summary>
     Task CommitReservationAsync(long orderId, CancellationToken ct = default);
 
-    /// <summary>Puts reserved stock back — cancelled, failed or expired checkouts.</summary>
+    /// <summary>
+    /// Puts an order's stock back: a hold that is still open is released, and jars
+    /// already counted as sold (paid but never dispatched) return to OnHand.
+    /// Idempotent — a second call finds nothing left to put back.
+    /// </summary>
     Task ReleaseReservationAsync(long orderId, string reason, CancellationToken ct = default);
 
     Task AdjustAsync(int productId, int qtyDelta, string reason, string? note, string? actor, CancellationToken ct = default);
