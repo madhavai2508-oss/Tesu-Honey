@@ -22,7 +22,6 @@ import { Notices } from "../components/cart/Notices";
 import {
   emptyForm,
   expressFee,
-  payMode,
   razorpayMethod,
   toCustomer,
   unsupportedReason,
@@ -181,9 +180,8 @@ export default function NewCheckoutPage() {
     }
 
     /* Chunav to ho gaya, par kya wo sach mein liya jaa sakta hai?
-       Express aur COD abhi backend se jude nahi hain — inke saath
-       aage badhne ka matlab hota galat raqam kaatna ya aisa order
-       banana jo poora ho hi na sake. */
+       Express abhi backend se juda nahi hai — uske saath aage badhne
+       ka matlab hota galat raqam kaatna. */
     const blocked = unsupportedReason(form);
     if (blocked) {
       setMessage(blocked);
@@ -211,18 +209,11 @@ export default function NewCheckoutPage() {
         lines as CartLineRequest[],
         toCustomer(form),
         cart?.couponCode,
-        payMode(form),
       );
 
-      /* Do haalat mein koi gateway kholna hi nahi hai:
-
-           cashOnDelivery — paisa darwaze pe aayega. Order server pe
-             pehle hi "Confirmed" ho chuka hai.
-           paymentBypassed — test order, jismein dene ko kuch hai hi
-             nahi.
-
-         Dono seedha confirmation page pe jaate hain. */
-      if (session.cashOnDelivery || session.paymentBypassed) {
+      /* paymentBypassed — test order, jismein dene ko kuch hai hi nahi.
+         Gateway kholna hi nahi; seedha confirmation page. */
+      if (session.paymentBypassed) {
         clear();
         router.push(confirmationUrl(session.orderNumber, session.orderPublicId));
         return;
@@ -363,7 +354,6 @@ export default function NewCheckoutPage() {
                 }}
               >
                 <CheckoutFormSteps
-                  orderTotal={cart?.total ?? 0}
                   standardShipping={
                     cart ? { charge: cart.shipping, quotation: cart.needsQuotation === true } : null
                   }

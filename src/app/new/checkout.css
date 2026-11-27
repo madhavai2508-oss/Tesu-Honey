@@ -254,7 +254,7 @@
 }
 @media (min-width: 640px) {
   .dihat-new .dn-co-pay {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .dihat-new .dn-co-ship-row,
@@ -272,7 +272,7 @@
     box-shadow var(--sx-base) var(--sx-ease);
 }
 .dihat-new .dn-co-ship-row:hover,
-.dihat-new .dn-co-pay-opt:hover:not(.is-off) {
+.dihat-new .dn-co-pay-opt:hover {
   border-color: var(--sx-ink-2);
 }
 .dihat-new .dn-co-ship-row:has(input:checked),
@@ -292,10 +292,6 @@
   width: 18px;
   height: 18px;
   accent-color: var(--sx-action);
-}
-.dihat-new .dn-co-pay-opt.is-off {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 .dihat-new .dn-co-ship-text,
 .dihat-new .dn-co-pay-text {

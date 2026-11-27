@@ -71,10 +71,10 @@ function GstinField({
 /**
  * Baayein wale chaaron step.
  *
- * Express Delivery aur Cash on Delivery poori tarah CHUNE JAA SAKTE
- * hain — form chalta hai, summary ka hisaab bhi badalta hai. Ye dono
- * abhi backend se jude nahi hain, isliye rok wahan lagti hai jahan
- * asli paisa uthta hai (dekho `unsupportedReason`), form mein nahi.
+ * Express Delivery poori tarah CHUNI JAA SAKTI hai — form chalta hai,
+ * summary ka hisaab bhi badalta hai. Wo abhi backend se judi nahi hai,
+ * isliye rok wahan lagti hai jahan asli paisa uthta hai (dekho
+ * `unsupportedReason`), form mein nahi.
  *
  * Aisa isliye ki adha-dabba hua button user ko kuch nahi batata —
  * wo bas "toota hua" lagta hai. Chunne dene se wo dekh paata hai ki
@@ -89,7 +89,6 @@ export function CheckoutFormSteps({
   config,
   stateGuessed,
   pinNotice,
-  orderTotal,
   standardShipping,
 }: {
   form: Form;
@@ -101,33 +100,11 @@ export function CheckoutFormSteps({
   stateGuessed: boolean;
   /** "Yahan nahi bhejte" — PIN check ka nateeja */
   pinNotice?: string;
-  /** Ab tak ka total — COD ki seema isi se naapi jaati hai */
-  orderTotal: number;
   /** What Standard Delivery costs for THIS cart, from the server. Null while
       the cart has not been priced. This row used to say FREE whatever the
       cart held, which contradicted the Shipping line in the summary. */
   standardShipping: { charge: number; quotation: boolean } | null;
 }) {
-  /*
-     COD kab tak chalta hai.
-
-     Server ke paas isi ka apna check hai aur wahi asli faisla hai; ye
-     copy sirf ISLIYE hai ki user ko wajah PEHLE dikhe. Ek option jo
-     click karne ke baad mana kare, us option se bura hai jo pehle hi
-     bata de ki wo abhi nahi ho sakta.
-  */
-  const codCap = config?.cod.maxOrderValue ?? 0;
-  const codOverCap = codCap > 0 && orderTotal > codCap;
-  const codAllowed = (config?.cod.enabled ?? false) && !codOverCap;
-
-  const codHint = !config
-    ? undefined
-    : !config.cod.enabled
-      ? "Not available right now"
-      : codOverCap
-        ? `Not available above ${formatPrice(codCap)}`
-        : "Pay the courier at your door";
-
   /**
    * Mappls STATE ka NAAM deta hai ("Madhya Pradesh"), par hamara form
    * CODE rakhta hai (GST ka hisaab usi se hota hai). Isliye naam ko
@@ -361,56 +338,37 @@ export function CheckoutFormSteps({
           <PayOption id="upi" label="UPI" hint="Scan a QR or pay by app" form={form} set={set} />
           <PayOption id="card" label="Card" hint="Credit or debit" form={form} set={set} />
           <PayOption id="netbanking" label="Net Banking" form={form} set={set} />
-          <PayOption
-            id="cod"
-            label="Cash on Delivery"
-            hint={codHint}
-            disabled={!codAllowed}
-            form={form}
-            set={set}
-          />
         </div>
 
         <p className="dn-co-note">
-          {form.paymentMethod === "cod"
-            ? "Please keep the exact amount ready. Our courier collects it when the parcel arrives."
-            : form.paymentMethod === "upi"
-              ? "You can scan a QR code or pay from any UPI app on the next screen."
-              : "Card details are entered on the payment provider’s own secure window, never here."}
+          {form.paymentMethod === "upi"
+            ? "You can scan a QR code or pay from any UPI app on the next screen."
+            : "Card details are entered on the payment provider’s own secure window, never here."}
         </p>
       </CheckoutStep>
     </div>
   );
 }
 
-/**
- * Ek payment option.
- *
- * `disabled` sirf COD ke liye lagta hai, aur uske saath hamesha ek
- * wajah aati hai. Ek option jo bina kuch kahe dabta nahi, user ko
- * lagta hai site tooti hui hai — aur wo wahin se chala jaata hai.
- */
+/** Ek payment option. */
 function PayOption({
   id,
   label,
   hint,
-  disabled,
   form,
   set,
 }: {
   id: PaymentMethod;
   label: string;
   hint?: string;
-  disabled?: boolean;
   form: Form;
   set: Setter;
 }) {
   return (
-    <label className={`dn-co-pay-opt${disabled ? " is-off" : ""}`}>
+    <label className="dn-co-pay-opt">
       <input
         type="radio"
         name="payment"
-        disabled={disabled}
         checked={form.paymentMethod === id}
         onChange={() => set("paymentMethod", id)}
       />

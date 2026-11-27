@@ -15,7 +15,7 @@ import type { CheckoutFormConfig } from "@/lib/api";
  */
 
 export type ShippingMethod = "standard" | "express";
-export type PaymentMethod = "upi" | "card" | "netbanking" | "cod";
+export type PaymentMethod = "upi" | "card" | "netbanking";
 
 export type CheckoutForm = {
   firstName: string;
@@ -141,10 +141,8 @@ export function toCustomer(f: CheckoutForm) {
 /**
  * Razorpay ke modal mein kaun sa tarika pehle se khula mile.
  *
- * Hamare chaar options mein se teen Razorpay ke apne tarike hain, to
- * user ka chunav bekaar nahi jaata — wo modal mein wahi tab kholta
- * hai. COD Razorpay ka tarika hai hi nahi (aur backend mein bhi COD
- * ka koi rasta nahi), isliye uske liye kuch nahi bhejte.
+ * Teeno options Razorpay ke apne tarike hain, to user ka chunav
+ * bekaar nahi jaata — wo modal mein wahi tab kholta hai.
  */
 export function razorpayMethod(m: PaymentMethod): string | null {
   if (m === "upi") return "upi";
@@ -164,36 +162,17 @@ export function expressFee(config: CheckoutFormConfig | null): number {
 /**
  * Kya ye chunav abhi SACH mein liya jaa sakta hai?
  *
- * Express aur COD dono ab chune JAA SAKTE hain — form poora chalta
- * hai, summary bhi hisaab badalti hai. Par jahan asli paisa uthta
- * hai, wahan sach bolna padta hai:
- *
- *   Express — `/api/checkout` shipping ka tarika leta hi nahi. Order
- *     place karne dete to screen pe ₹99 zyada dikhta aur card se
- *     purana total kat-ta. Screen pe kuch, card pe kuch — checkout
- *     ki sabse buri galti.
- *
- *   COD — poore backend mein COD ka koi rasta nahi. Order banta hi
- *     nahi, bas ek adhoora record reh jaata.
- *
- * Isliye rok yahan hai, button ke gayab hone mein nahi: user poora
- * form bhar sakta hai, dekh sakta hai, aur dabate waqt saaf wajah
- * milti hai. `null` matlab sab theek — order aage badh sakta hai.
+ * Express ab bhi chuna JAA SAKTA hai — form poora chalta hai,
+ * summary bhi hisaab badalti hai. Par `/api/checkout` shipping ka
+ * tarika leta hi nahi: order place karne dete to screen pe ₹99 zyada
+ * dikhta aur card se purana total kat-ta. Isliye rok yahan hai, button
+ * ke gayab hone mein nahi. `null` matlab sab theek — order aage badh
+ * sakta hai.
  */
 export function unsupportedReason(f: CheckoutForm): string | null {
   if (f.shippingMethod === "express") {
     return "Express delivery isn’t connected to payments yet — please choose Standard Delivery to place this order.";
   }
 
-  /* COD ab yahan se nikal gaya hai — wo sach mein chalta hai.
-     Uski apni shart (order ki keemat ki seema) SERVER pe jaanchi
-     jaati hai, kyunki wo paise ki baat hai. Form use pehle hi grey
-     kar deta hai taaki user ko wajah pehle dikhe, par faisla wahan
-     nahi hota. */
   return null;
-}
-
-/** Server ko kya bhejna hai — "cod" ya "prepaid". */
-export function payMode(f: CheckoutForm): "prepaid" | "cod" {
-  return f.paymentMethod === "cod" ? "cod" : "prepaid";
 }

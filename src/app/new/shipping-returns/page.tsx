@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://dihat.in/shipping-returns" },
 };
 
-/* Shipping ₹99 / free above ₹1,500 / COD ₹5,000 — live checkout config se. */
+/* Shipping ₹99 / free above ₹1,500 — live checkout config se. */
 const sections: InfoSection[] = [
   {
     id: "charges",
@@ -40,7 +40,7 @@ const sections: InfoSection[] = [
         </ul>
         <p>
           We deliver to most pin codes in India. Enter your pin code at checkout to confirm
-          delivery and Cash on Delivery availability.
+          delivery.
         </p>
       </>
     ),
@@ -53,17 +53,6 @@ const sections: InfoSection[] = [
         You can see your orders and their status on <Link href="/orders">My orders</Link> by
         signing in with the email or phone number used at checkout. You can also call us on{" "}
         <a href={contact.tel}>{contact.phone}</a> with your order number.
-      </p>
-    ),
-  },
-  {
-    id: "cod",
-    heading: "Cash on Delivery",
-    body: (
-      <p>
-        Cash on Delivery is available on orders up to <strong>₹5,000</strong> for serviceable
-        pin codes. Please keep the exact amount ready. Refusing a COD parcel without reason
-        may stop COD being offered on future orders.
       </p>
     ),
   },
@@ -121,7 +110,6 @@ const sections: InfoSection[] = [
           Approved refunds are processed to your <strong>original payment method</strong>{" "}
           within 5&ndash;7 working days. Your bank may take a few extra days to show it.
         </p>
-        <p>For Cash on Delivery orders, we refund to a bank account or UPI ID you share with us.</p>
       </>
     ),
   },

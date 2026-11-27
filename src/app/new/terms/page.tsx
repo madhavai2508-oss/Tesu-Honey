@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 /*
   Interim terms, owner ki taraf se. Kisi wakeel se review karwa ke
-  final karna hai — tab tak ye site ke asli tareeke (Razorpay, COD,
+  final karna hai — tab tak ye site ke asli tareeke (Razorpay,
   shipping rules) se mel khaate hain.
 */
 const sections: InfoSection[] = [
@@ -54,7 +54,7 @@ const sections: InfoSection[] = [
         </p>
         <p>
           Online payments are processed securely by Razorpay. We do not see or store your full
-          card details. Cash on Delivery is offered on eligible orders.
+          card details. Cash on Delivery is not offered.
         </p>
       </>
     ),
@@ -65,8 +65,7 @@ const sections: InfoSection[] = [
     body: (
       <>
         <p>
-          An order is confirmed once payment succeeds (or, for Cash on Delivery, once we accept
-          it). We may cancel an order and refund you in full if a product is unavailable, if
+          An order is confirmed once payment succeeds. We may cancel an order and refund you in full if a product is unavailable, if
           there is an obvious pricing error, or if we suspect fraud or misuse.
         </p>
         <p>Online orders are limited to 10 units per product. For larger quantities, please contact us.</p>

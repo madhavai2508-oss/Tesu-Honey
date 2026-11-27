@@ -197,7 +197,7 @@ export default function AdminOrderDetailPage() {
         body={
           pending === "Cancelled"
             ? "The reserved stock goes back on the shelf. This cannot be undone."
-            : "The order is closed as refunded. Money is not moved by this — issue the refund with the gateway separately."
+            : "The order is closed as refunded. This does not move money — issue the refund in Razorpay first. If the order has not shipped yet, its jars go back in stock."
         }
         confirmLabel={pending === "Refunded" ? "Mark refunded" : "Cancel order"}
         reasonLabel="Reason"

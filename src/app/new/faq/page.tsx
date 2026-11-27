@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 /*
-  Shipping, COD aur quantity ke number live checkout config se mel
+  Shipping aur quantity ke number live checkout config se mel
   khaate hain (/api/reference/checkout-form): ₹99 flat, ₹1,500 se upar
-  free, COD ₹5,000 tak, ek product ke 10 tak. Wahan badle to yahan bhi.
+  free, ek product ke 10 tak. Wahan badle to yahan bhi.
 */
 const groups: { id: string; title: string; items: { q: string; a: React.ReactNode }[] }[] = [
   {
@@ -105,7 +105,7 @@ const groups: { id: string; title: string; items: { q: string; a: React.ReactNod
         a: (
           <p>
             UPI, debit and credit cards, and net banking, processed securely by Razorpay.
-            Cash on Delivery is available on orders up to ₹5,000 for serviceable pin codes.
+            We don&rsquo;t offer Cash on Delivery; every order is paid online.
           </p>
         ),
       },
@@ -208,7 +208,7 @@ const groups: { id: string; title: string; items: { q: string; a: React.ReactNod
         a: (
           <p>
             Once approved, refunds go back to your original payment method within 5&ndash;7
-            working days. For Cash on Delivery orders, we refund to your bank account or UPI.
+            working days.
           </p>
         ),
       },

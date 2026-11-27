@@ -222,8 +222,6 @@ export type CheckoutFormConfig = {
   sellerStateCode: string;
   shipping: { flatRate: number; freeAbove: number | null; slabs?: ShippingSlab[] };
   limits: { maxQtyPerProduct: number; maxQtyPerBundle: number };
-  /** Whether cash on delivery may be offered, and up to what order value. */
-  cod: { enabled: boolean; maxOrderValue: number };
   requirePhone: boolean;
   storeOpen: boolean;
   currency: string;
@@ -235,7 +233,6 @@ export type PincodeLookup = {
   stateName: string | null;
   city: string | null;
   serviceable: boolean;
-  codAvailable: boolean;
   estimatedDays: number | null;
   /** false = PIN ke pehle do ank se andaaza lagaya hai, user se confirm karao */
   confident: boolean;
@@ -252,8 +249,6 @@ export type CheckoutSession = {
    * configured. There is nothing to pay, so the payment step is skipped.
    */
   paymentBypassed?: boolean;
-  /** True for a cash-on-delivery order: there is no gateway step at all. */
-  cashOnDelivery?: boolean;
   amount: number;
   currency: string;
   totals: {
@@ -409,7 +404,6 @@ export const api = {
     lines: CartLineRequest[],
     customer: CustomerInput,
     couponCode?: string | null,
-    paymentMethod?: "prepaid" | "cod",
   ) =>
     request<CheckoutSession>("/api/checkout", {
       method: "POST",
@@ -418,7 +412,6 @@ export const api = {
         lines,
         ...customer,
         couponCode: couponCode || null,
-        paymentMethod: paymentMethod ?? "prepaid",
       }),
       cache: "no-store",
     }),
