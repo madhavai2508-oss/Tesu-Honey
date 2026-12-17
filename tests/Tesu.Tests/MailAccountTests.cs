@@ -27,6 +27,7 @@ public class MailAccountTests
     [Theory]
     [InlineData("otp.login")]
     [InlineData("order.confirmed")]
+    [InlineData("order.alert")]
     public void Everything_else_stays_on_the_shops_account(string templateKey) =>
         Assert.Same(Shop, EmailOptions.ChooseFor(templateKey, Shop, Gifting));
 

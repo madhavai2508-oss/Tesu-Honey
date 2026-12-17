@@ -17,6 +17,7 @@ public sealed record CouponAdminRow(
     bool IsActive,
     bool FirstOrderOnly,
     bool IsListed,
+    bool OncePerPhone,
     DateTime CreatedAt,
     DateTime UpdatedAt);
 
@@ -38,7 +39,9 @@ public sealed record SaveCouponRequest(
     DateTime? EndsAt,
     bool IsActive,
     bool FirstOrderOnly,
-    bool IsListed);
+    bool IsListed,
+    /// <summary>Each phone number may use the code on one order only.</summary>
+    bool OncePerPhone = false);
 
 /// <summary>A coupon as a shopper sees it in the checkout list. No usage counts, no internals.</summary>
 public sealed record OfferedCoupon(

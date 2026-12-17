@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Tesu.Application.Abstractions;
 using Tesu.Application.Contracts;
+using Tesu.Domain.Common;
 using Tesu.Domain.Orders;
 
 namespace Tesu.Application.Services;
@@ -30,8 +32,24 @@ public sealed class PaymentConfirmationService(
     IInventoryRepository inventory,
     IOutboxRepository outbox,
     InvoiceService invoices,
+    ISettingsRepository settings,
+    IReferenceRepository reference,
     ILogger<PaymentConfirmationService> log)
 {
+    /// <summary>The setting that lists the inboxes told about every new paid order.</summary>
+    public const string OrderAlertSettingKey = "orders.alert_email";
+
+    /// <summary>The template the shop's new-order alert is rendered with.</summary>
+    public const string OrderAlertTemplateKey = "order.alert";
+
+    /// <summary>
+    /// The source CheckoutService passes for an allow-listed order placed without paying.
+    /// The alert is marked [TEST] for it, so nobody packs a box that was never paid for.
+    /// </summary>
+    public const string TestBypassSource = "TestBypass";
+
+    private static readonly CultureInfo IndianNumbers = CultureInfo.GetCultureInfo("en-IN");
+
     public async Task<ConfirmationResult> ConfirmAsync(
         string providerOrderId,
         string providerPaymentId,
@@ -104,11 +122,98 @@ public sealed class PaymentConfirmationService(
             RelatedEntityId = order.OrderId.ToString()
         }, ct);
 
+        await QueueOrderAlertsAsync(order, providerPaymentId, method, source);
+
         log.LogInformation("Order {OrderNumber} confirmed via {Source} (payment {PaymentId})",
             order.OrderNumber, source, providerPaymentId);
 
         return new ConfirmationResult(true, order, null);
     }
+
+    /// <summary>
+    /// Tells the people who run the shop that an order is paid and waiting to be packed.
+    ///
+    /// One message per inbox in <c>orders.alert_email</c>, so a mistyped or bouncing
+    /// address fails and retries on its own without holding up anyone else's copy.
+    /// Only the caller that actually captured the payment reaches this, which is what
+    /// keeps it to one alert per order when the browser and the webhook race.
+    ///
+    /// It must never cost the customer anything. Payment, stock and invoice are all
+    /// settled before this runs, so a failure here is logged and swallowed rather than
+    /// turned into an error on the confirmation page. For the same reason it does not
+    /// use the request's cancellation token: a customer closing the tab straight after
+    /// paying must not silence the alert, because the webhook that follows will find
+    /// the payment already captured and do nothing.
+    /// </summary>
+    private async Task QueueOrderAlertsAsync(Order order, string providerPaymentId, string? method, string source)
+    {
+        try
+        {
+            var config = await settings.GetAllAsync(CancellationToken.None);
+            var recipients = GiftingLeadService.ParseRecipients(config.GetValueOrDefault(OrderAlertSettingKey, ""));
+
+            if (recipients.Count == 0) return;
+
+            var state = await reference.GetStateAsync(order.ShipStateCode, CancellationToken.None);
+            var isTest = string.Equals(source, TestBypassSource, StringComparison.Ordinal);
+
+            var subject = $"{(isTest ? "[TEST] " : "")}New order {order.OrderNumber} · Rs {Rupees(order.GrandTotal)} · " +
+                          (string.IsNullOrWhiteSpace(order.ShipCity) ? order.CustomerName : $"{order.CustomerName}, {order.ShipCity}");
+
+            var payload = JsonSerializer.Serialize(new
+            {
+                orderNumber = order.OrderNumber,
+                orderId = order.OrderId,
+                test = isTest,
+                paidAtIst = IndiaTime.ToIst(DateTime.UtcNow).ToString("d MMM yyyy, h:mm tt", CultureInfo.InvariantCulture),
+                paymentId = providerPaymentId,
+                method,
+                name = order.CustomerName,
+                email = order.Email,
+                phone = order.Phone,
+                address = order.ShipAddressLine,
+                city = order.ShipCity,
+                state = state?.Name ?? order.ShipStateCode,
+                pincode = order.ShipPincode,
+                buyerGstin = order.BuyerGstin,
+                lines = order.Lines.Select(l => new
+                {
+                    name = string.IsNullOrWhiteSpace(l.Size) ? l.ProductName : $"{l.ProductName} · {l.Size}",
+                    qty = l.Qty,
+                    amount = l.LineTotal
+                }).ToArray(),
+                subtotal = order.ItemsSubtotal,
+                shipping = order.ShippingCharge,
+                discount = order.DiscountAmount,
+                couponCode = order.CouponCode,
+                total = order.GrandTotal,
+                tax = order.TotalTaxAmount
+            });
+
+            foreach (var recipient in recipients)
+            {
+                await outbox.EnqueueAsync(new OutboxMessage
+                {
+                    Channel = "email",
+                    Recipient = recipient,
+                    TemplateKey = OrderAlertTemplateKey,
+                    Subject = subject.Length <= 300 ? subject : subject[..300],
+                    PayloadJson = payload,
+                    RelatedEntityType = "Order",
+                    RelatedEntityId = order.OrderId.ToString(CultureInfo.InvariantCulture)
+                }, CancellationToken.None);
+            }
+        }
+        catch (Exception e)
+        {
+            log.LogError(e, "Order {OrderNumber} is paid, but the alert to the shop could not be queued",
+                order.OrderNumber);
+        }
+    }
+
+    /// <summary>"1,600" or "1,00,000.50": Indian digit grouping, paise only when there are some.</summary>
+    private static string Rupees(decimal amount) =>
+        amount.ToString(amount == decimal.Truncate(amount) ? "#,##0" : "#,##0.00", IndianNumbers);
 
     /// <summary>
     /// Records the cash a courier collected at the door.

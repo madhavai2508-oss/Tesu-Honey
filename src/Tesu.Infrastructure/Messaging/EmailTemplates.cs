@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -32,6 +33,7 @@ public static class EmailTemplates
         {
             "otp.login" => SignInCode(Str(root, "code")),
             "order.confirmed" => OrderConfirmed(root),
+            "order.alert" => OrderAlert(root),
             "gifting.lead" => GiftingLead(root),
             "gifting.booking.confirmed" => GiftingBookingConfirmed(root),
             "gifting.booking.sales" => GiftingBookingSales(root),
@@ -446,6 +448,162 @@ public static class EmailTemplates
 
         return (html, text);
     }
+
+    /// <summary>
+    /// A new paid order, for the people who pack and ship it.
+    ///
+    /// Written to be acted on from a phone: who, how to reach them, where it goes,
+    /// what is in the box and what was paid. Name, address and phone were typed into
+    /// a public checkout form, so every value is HTML-encoded, as for a gifting lead.
+    /// A test order placed without paying says so on the badge and in the text.
+    /// </summary>
+    private static (string, string) OrderAlert(JsonElement root)
+    {
+        var orderNumber = Str(root, "orderNumber");
+        var isTest = Bool(root, "test");
+        var name = Str(root, "name");
+        var phone = Str(root, "phone");
+        var email = Str(root, "email");
+        var paidAt = Str(root, "paidAtIst");
+        var paymentId = Str(root, "paymentId");
+        var method = Str(root, "method");
+        var gstin = Str(root, "buyerGstin");
+        var coupon = Str(root, "couponCode");
+        var total = Dec(root, "total");
+        var tax = Dec(root, "tax");
+        var discount = Dec(root, "discount");
+
+        var adminUrl = root.TryGetProperty("orderId", out var id) && id.TryGetInt64(out var orderId)
+            ? $"https://dihat.in/admin/orders/{orderId.ToString(CultureInfo.InvariantCulture)}"
+            : "https://dihat.in/admin/orders";
+
+        var street = Str(root, "address");
+        var place = $"{Str(root, "city")}, {Str(root, "state")} {Str(root, "pincode")}".Trim(' ', ',');
+
+        var items = root.TryGetProperty("lines", out var ls) && ls.ValueKind == JsonValueKind.Array
+            ? ls.EnumerateArray()
+                .Select(l => (Name: Str(l, "name"),
+                              Qty: l.TryGetProperty("qty", out var q) && q.TryGetInt32(out var n) ? n : 0,
+                              Amount: Dec(l, "amount")))
+                .ToList()
+            : [];
+
+        var totals = new List<(string Label, string Value)>
+        {
+            ("Subtotal", $"Rs {Money(Dec(root, "subtotal"))}"),
+            ("Shipping", $"Rs {Money(Dec(root, "shipping"))}"),
+        };
+        if (discount > 0)
+        {
+            totals.Add((coupon.Length > 0 ? $"Discount ({coupon})" : "Discount", $"- Rs {Money(discount)}"));
+        }
+
+        var headline = isTest ? "TEST ORDER - NOT PAID" : "NEW PAID ORDER";
+        var payment = method.Length > 0 ? $"{paymentId} ({method})" : paymentId;
+
+        var text = new StringBuilder();
+        if (isTest) text.AppendLine("TEST ORDER - placed without paying. Do not ship.").AppendLine();
+        text.AppendLine($"{(isTest ? "Test order" : "New paid order")} - {orderNumber}")
+            .AppendLine($"Paid {paidAt} IST · {payment}")
+            .AppendLine()
+            .AppendLine("CUSTOMER")
+            .AppendLine($"  {name}")
+            .AppendLine($"  {email} · +91 {phone}");
+        if (gstin.Length > 0) text.AppendLine($"  GSTIN {gstin}");
+        text.AppendLine()
+            .AppendLine("SHIP TO")
+            .AppendLine($"  {street}")
+            .AppendLine($"  {place}")
+            .AppendLine()
+            .AppendLine("ITEMS");
+        foreach (var (itemName, qty, amount) in items) text.AppendLine($"  {itemName} x {qty}    Rs {Money(amount)}");
+        text.AppendLine();
+        foreach (var (label, value) in totals) text.AppendLine($"  {label}: {value}");
+        text.AppendLine($"  Total paid: Rs {Money(total)} (incl. GST Rs {Money(tax)})")
+            .AppendLine()
+            .AppendLine($"Open in admin: {adminUrl}");
+
+        static string h(string s) => WebUtility.HtmlEncode(s);
+
+        var itemRows = new StringBuilder();
+        foreach (var (itemName, qty, amount) in items)
+        {
+            itemRows.Append($"""
+                <tr>
+                  <td style="padding:8px 10px 8px 0;font-size:15px;color:{Ink};border-bottom:1px solid #f0ece2">{h(itemName)}</td>
+                  <td style="padding:8px 10px;font-size:15px;color:{Ink};border-bottom:1px solid #f0ece2;white-space:nowrap">&times; {qty}</td>
+                  <td align="right" style="padding:8px 0;font-size:15px;color:{Ink};border-bottom:1px solid #f0ece2;white-space:nowrap">&#8377; {Money(amount)}</td>
+                </tr>
+                """);
+        }
+
+        var customer = new List<(string Label, string Value)>
+        {
+            ("Customer", name),
+            ("Phone", $"+91 {phone}"),
+            ("Email", email),
+            ("Ship to", street.Length > 0 ? $"{street}, {place}" : place),
+        };
+        if (gstin.Length > 0) customer.Add(("GSTIN", gstin));
+
+        var html = Shell($"""
+            {(isTest
+                ? $"""<p style="margin:0 0 14px;padding:10px 14px;border-left:3px solid {Gold};background:#f6f3ec;font-size:14px;color:{Ink}"><strong>Test order, placed without paying.</strong> Do not ship it.</p>"""
+                : "")}
+            <p style="margin:0 0 6px;font-size:12px;letter-spacing:.12em;color:{(isTest ? Muted : Gold)};font-weight:600">{h(headline)}</p>
+            <p style="margin:0 0 4px;font-size:22px;font-weight:600;color:{Olive}">{h(orderNumber)}</p>
+            <p style="margin:0 0 20px;font-size:15px;color:{Ink}">&#8377; {Money(total)} &middot; paid {h(paidAt)} IST</p>
+
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px">
+              <tr>
+                <td style="padding:0 10px 0 0">
+                  <a href="tel:+91{h(phone)}"
+                     style="display:inline-block;background:{Olive};color:#fff;text-decoration:none;
+                            padding:11px 18px;border-radius:4px;font-size:15px">Call +91 {h(phone)}</a>
+                </td>
+                <td>
+                  <a href="https://wa.me/91{h(phone)}"
+                     style="display:inline-block;border:1px solid {Olive};color:{Olive};text-decoration:none;
+                            padding:10px 18px;border-radius:4px;font-size:15px">WhatsApp</a>
+                </td>
+              </tr>
+            </table>
+
+            {Rows(customer)}
+
+            <p style="margin:22px 0 6px;font-size:13px;color:{Muted}">Items</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">{itemRows}</table>
+
+            <div style="height:12px"></div>
+            {Rows(totals)}
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+              <tr>
+                <td style="padding:8px 14px 0 0;font-size:15px;font-weight:600;color:{Ink}">Total paid</td>
+                <td align="right" style="padding:8px 0 0;font-size:17px;font-weight:600;color:{Olive};white-space:nowrap">&#8377; {Money(total)}</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding:2px 0 0;font-size:12px;color:{Muted}">Includes GST of &#8377; {Money(tax)}</td>
+              </tr>
+            </table>
+
+            <div style="height:24px"></div>
+            <a href="{h(adminUrl)}"
+               style="display:inline-block;background:{Olive};color:#fff;text-decoration:none;
+                      padding:12px 22px;border-radius:4px;font-size:15px">Open in admin</a>
+
+            <div style="height:22px"></div>
+            {Rows([("Payment", payment)], muted: true)}
+            """);
+
+        return (html, text.ToString());
+    }
+
+    /// <summary>"1,600.00" or "1,00,000.00": Indian digit grouping, as on the invoice.</summary>
+    private static string Money(decimal amount) =>
+        amount.ToString("N2", CultureInfo.GetCultureInfo("en-IN"));
+
+    private static decimal Dec(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetDecimal(out var d) ? d : 0m;
 
     /// <summary>
     /// An unknown template still gets delivered.

@@ -259,6 +259,8 @@ public sealed class CustomerAuthTests(DatabaseFixture fixture)
                     fixture.Db,
                     TimeProvider.System,
                     NullLogger<InvoiceService>.Instance),
+                new SettingsRepository(fixture.Db),
+                new ReferenceRepository(fixture.Db),
                 NullLogger<PaymentConfirmationService>.Instance),
             // Empty allow-list: no test order can slip through here.
             new TestCheckoutOptions(),

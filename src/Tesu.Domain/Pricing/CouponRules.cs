@@ -29,6 +29,9 @@ public sealed record Coupon
 
     /// <summary>Offered to shoppers at checkout. A code that is not listed still works when typed.</summary>
     public bool IsListed { get; init; }
+
+    /// <summary>Each phone number may use it on one order only, whatever email is given.</summary>
+    public bool OncePerPhone { get; init; }
 }
 
 /// <summary>
@@ -62,12 +65,16 @@ public sealed record CouponOutcome
 /// </summary>
 public static class CouponRules
 {
+    /// <summary>Said by the cart and by the checkout's final check, so the two match word for word.</summary>
+    public const string PhoneAlreadyUsed = "This code has already been used with this phone number.";
+
     public static CouponOutcome Evaluate(
         Coupon? coupon,
         decimal goodsSubtotal,
         DateTime nowUtc,
         int timesUsedByThisCustomer = 0,
-        int priorOrders = 0)
+        int priorOrders = 0,
+        bool usedByThisPhone = false)
     {
         if (coupon is null)
         {
@@ -105,6 +112,11 @@ public static class CouponRules
                 perCustomer == 1
                     ? "You have already used that code."
                     : $"That code can only be used {perCustomer} times per customer.");
+        }
+
+        if (coupon.OncePerPhone && usedByThisPhone)
+        {
+            return CouponOutcome.Rejected(PhoneAlreadyUsed);
         }
 
         if (goodsSubtotal < coupon.MinOrderValue)

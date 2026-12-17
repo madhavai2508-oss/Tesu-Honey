@@ -11,7 +11,9 @@ public sealed record PriceCartRequest(
     /// <summary>A promo code to try. A bad one is reported in `notices`, never fatal.</summary>
     string? CouponCode = null,
     /// <summary>Only used to check per-customer limits on a guest cart.</summary>
-    string? Email = null);
+    string? Email = null,
+    /// <summary>Only used to check a once-per-phone code. Ignored until it is a valid mobile number.</summary>
+    string? Phone = null);
 
 /// <summary>
 /// Cart pricing.
@@ -41,7 +43,8 @@ public static class CartEndpoints
                             ?? "23";
 
             var resolved = await pricing.ResolveAsync(
-                request.Lines ?? [], stateCode, request.CouponCode, request.Email, null, ct);
+                request.Lines ?? [], stateCode, request.CouponCode, request.Email,
+                ContactNormalizer.NormalizePhone(request.Phone), null, ct);
 
             return Results.Ok(new
             {

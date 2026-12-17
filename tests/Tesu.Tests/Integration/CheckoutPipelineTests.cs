@@ -56,6 +56,8 @@ public sealed class CheckoutPipelineTests(DatabaseFixture fixture)
         new InventoryRepository(fixture.Db),
         new OutboxRepository(fixture.Db),
         BuildInvoices(),
+        new SettingsRepository(fixture.Db),
+        new ReferenceRepository(fixture.Db),
         NullLogger<PaymentConfirmationService>.Instance);
 
     private InvoiceService BuildInvoices() => new(
@@ -204,6 +206,113 @@ public sealed class CheckoutPipelineTests(DatabaseFixture fixture)
             "SELECT COUNT(*) FROM dbo.OutboxMessages WHERE TemplateKey = 'order.confirmed';");
         Assert.Equal(1, emails);
     }
+
+    [SkippableFact]
+    public async Task Paying_alerts_every_shop_inbox_exactly_once()
+    {
+        Skip.IfNot(fixture.Available, fixture.SkipReason);
+        await fixture.ResetTransactionalDataAsync();
+        await fixture.SetStockAsync("tulsi", 10);
+
+        // Mixed case, spaces and a repeat, as someone might type it into the admin.
+        await SetOrderAlertAsync(" Owner@Example.com , param@example.com, owner@example.com ");
+
+        try
+        {
+            var session = await BuildCheckout(new FakeGateway()).StartAsync(
+                [new CartLineInput { Kind = "product", Slug = "tulsi", Qty = 2 }], Customer, null);
+
+            var confirmation = BuildConfirmation();
+
+            // Browser and webhook both report the payment: the alert must not double up.
+            await confirmation.ConfirmAsync(session.RazorpayOrderId, "pay_alert_1", "upi", null, "browser");
+            await confirmation.ConfirmAsync(session.RazorpayOrderId, "pay_alert_1", "upi", null, "webhook");
+
+            var recipients = await fixture.QuerySingleAsync<string>(
+                """
+                SELECT STRING_AGG(Recipient, ',') WITHIN GROUP (ORDER BY Recipient)
+                FROM   dbo.OutboxMessages WHERE TemplateKey = 'order.alert';
+                """);
+            Assert.Equal("owner@example.com,param@example.com", recipients);
+
+            var subject = await fixture.QuerySingleAsync<string>(
+                "SELECT TOP 1 Subject FROM dbo.OutboxMessages WHERE TemplateKey = 'order.alert';");
+            Assert.StartsWith($"New order {session.OrderNumber} · Rs ", subject, StringComparison.Ordinal);
+            Assert.EndsWith("Madhav Patidar, Indore", subject, StringComparison.Ordinal);
+
+            var payload = await fixture.QuerySingleAsync<string>(
+                "SELECT TOP 1 PayloadJson FROM dbo.OutboxMessages WHERE TemplateKey = 'order.alert';");
+            Assert.Contains("Tulsi Honey", payload, StringComparison.Ordinal);
+            Assert.Contains("452010", payload, StringComparison.Ordinal);
+            Assert.Contains("Madhya Pradesh", payload, StringComparison.Ordinal);
+
+            // The customer's own confirmation is untouched: still exactly one.
+            var customerEmails = await fixture.QuerySingleAsync<int>(
+                "SELECT COUNT(*) FROM dbo.OutboxMessages WHERE TemplateKey = 'order.confirmed';");
+            Assert.Equal(1, customerEmails);
+        }
+        finally
+        {
+            await SetOrderAlertAsync("");
+        }
+    }
+
+    [SkippableFact]
+    public async Task No_shop_alert_while_the_setting_is_empty()
+    {
+        Skip.IfNot(fixture.Available, fixture.SkipReason);
+        await fixture.ResetTransactionalDataAsync();
+        await fixture.SetStockAsync("tulsi", 10);
+        await SetOrderAlertAsync("");
+
+        var session = await BuildCheckout(new FakeGateway()).StartAsync(
+            [new CartLineInput { Kind = "product", Slug = "tulsi", Qty = 1 }], Customer, null);
+
+        var result = await BuildConfirmation().ConfirmAsync(session.RazorpayOrderId, "pay_alert_2", "upi", null, "test");
+
+        // The order goes through exactly as before; only the alert is absent.
+        Assert.True(result.Success);
+        var status = await fixture.QuerySingleAsync<string>(
+            "SELECT Status FROM dbo.Orders WHERE OrderNumber = @n;", new { n = session.OrderNumber });
+        Assert.Equal("Paid", status);
+
+        var alerts = await fixture.QuerySingleAsync<int>(
+            "SELECT COUNT(*) FROM dbo.OutboxMessages WHERE TemplateKey = 'order.alert';");
+        Assert.Equal(0, alerts);
+
+        var customerEmails = await fixture.QuerySingleAsync<int>(
+            "SELECT COUNT(*) FROM dbo.OutboxMessages WHERE TemplateKey = 'order.confirmed';");
+        Assert.Equal(1, customerEmails);
+    }
+
+    [SkippableFact]
+    public async Task A_test_order_alert_is_marked_as_a_test()
+    {
+        Skip.IfNot(fixture.Available, fixture.SkipReason);
+        await fixture.ResetTransactionalDataAsync();
+        await fixture.SetStockAsync("tulsi", 10);
+        await SetOrderAlertAsync("owner@example.com");
+
+        try
+        {
+            var session = await BuildCheckout(new FakeGateway()).StartAsync(
+                [new CartLineInput { Kind = "product", Slug = "tulsi", Qty = 1 }], Customer, null);
+
+            await BuildConfirmation().ConfirmAsync(
+                session.RazorpayOrderId, "test_pay_x", "test-bypass", null, PaymentConfirmationService.TestBypassSource);
+
+            var subject = await fixture.QuerySingleAsync<string>(
+                "SELECT Subject FROM dbo.OutboxMessages WHERE TemplateKey = 'order.alert';");
+            Assert.StartsWith("[TEST] New order ", subject, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await SetOrderAlertAsync("");
+        }
+    }
+
+    private Task SetOrderAlertAsync(string value) =>
+        new SettingsRepository(fixture.Db).UpsertAsync(PaymentConfirmationService.OrderAlertSettingKey, value, "test");
 
     [SkippableFact]
     public async Task Checkout_is_refused_when_stock_runs_out()

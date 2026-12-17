@@ -79,7 +79,7 @@ public sealed class CheckoutService(
         // Priced with the coupon, by the same service the cart page calls — the
         // two must never reach different answers about what a code is worth.
         var resolved = await pricing.ResolveAsync(
-            lines, customer.StateCode, couponCode, customer.Email, customerId, ct);
+            lines, customer.StateCode, couponCode, customer.Email, customer.Phone, customerId, ct);
 
         if (!string.IsNullOrWhiteSpace(couponCode) && resolved.Coupon.Rejection is not null)
         {
@@ -228,7 +228,7 @@ if (bypassPayment)
                     providerPaymentId: $"test_pay_{orderNumber}",
                     method: "test-bypass",
                     payloadJson: null,
-                    source: "TestBypass",
+                    source: PaymentConfirmationService.TestBypassSource,
                     ct);
 
                 log.LogWarning(

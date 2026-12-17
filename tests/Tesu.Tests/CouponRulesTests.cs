@@ -57,6 +57,17 @@ public class CouponRulesTests
     }
 
     [Fact]
+    public void Once_per_phone_is_enforced_only_when_the_coupon_asks_for_it()
+    {
+        var refused = CouponRules.Evaluate(Make() with { OncePerPhone = true }, 1000m, Now, usedByThisPhone: true);
+        Assert.False(refused.Applied);
+        Assert.Equal(CouponRules.PhoneAlreadyUsed, refused.Rejection);
+
+        Assert.True(CouponRules.Evaluate(Make() with { OncePerPhone = true }, 1000m, Now).Applied);
+        Assert.True(CouponRules.Evaluate(Make(), 1000m, Now, usedByThisPhone: true).Applied);
+    }
+
+    [Fact]
     public void Used_up_and_expired_codes_are_refused()
     {
         Assert.False(CouponRules.Evaluate(Make() with { MaxRedemptions = 5, RedemptionCount = 5 }, 1000m, Now).Applied);

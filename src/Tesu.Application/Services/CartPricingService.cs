@@ -35,13 +35,14 @@ public sealed class CartPricingService(
         IReadOnlyList<CartLineInput> input,
         string placeOfSupplyCode,
         CancellationToken ct = default) =>
-        ResolveAsync(input, placeOfSupplyCode, null, null, null, ct);
+        ResolveAsync(input, placeOfSupplyCode, null, null, null, null, ct);
 
     public async Task<ResolvedCart> ResolveAsync(
         IReadOnlyList<CartLineInput> input,
         string placeOfSupplyCode,
         string? couponCode,
         string? email,
+        string? phone,
         long? customerId,
         CancellationToken ct = default)
     {
@@ -248,8 +249,12 @@ public sealed class CartPricingService(
                 ? await _coupons.CountPriorOrdersAsync(email, customerId, ct)
                 : 0;
 
+            // Before the shopper has typed a number there is nothing to check; checkout always has one.
+            var usedByThisPhone = found is { OncePerPhone: true } && !string.IsNullOrWhiteSpace(phone)
+                && await _coupons.IsUsedByPhoneAsync(found.CouponId, phone, ct);
+
             coupon = CouponRules.Evaluate(
-                found, totals.Subtotal, _clock.GetUtcNow().UtcDateTime, usedAlready, priorOrders);
+                found, totals.Subtotal, _clock.GetUtcNow().UtcDateTime, usedAlready, priorOrders, usedByThisPhone);
 
             if (coupon.Applied)
             {

@@ -8,17 +8,17 @@ namespace Tesu.Infrastructure.Data;
 /// <summary>The Coupons screen's reads and writes. Redemptions are written only by checkout.</summary>
 public sealed class CouponAdminRepository(IDbConnectionFactory db) : ICouponAdminRepository
 {
-    private const string Columns = """
-        CouponId, Code, Description, DiscountType, DiscountValue, MaxDiscountAmount, MinOrderValue,
-        MaxRedemptions, MaxPerCustomer, RedemptionCount, StartsAt, EndsAt, IsActive,
-        FirstOrderOnly, IsListed, CreatedAt, UpdatedAt
+    private const string Columns = $"""
+        c.CouponId, c.Code, c.Description, c.DiscountType, c.DiscountValue, c.MaxDiscountAmount, c.MinOrderValue,
+        c.MaxRedemptions, c.MaxPerCustomer, {CouponUsageSql.UsedCount} AS RedemptionCount, c.StartsAt, c.EndsAt, c.IsActive,
+        c.FirstOrderOnly, c.IsListed, c.OncePerPhone, c.CreatedAt, c.UpdatedAt
         """;
 
     public async Task<IReadOnlyList<CouponAdminRow>> ListAsync(CancellationToken ct = default)
     {
         await using var conn = await db.OpenAsync(ct);
         var rows = await conn.QueryAsync<CouponAdminRow>(new CommandDefinition(
-            $"SELECT {Columns} FROM dbo.Coupons ORDER BY CreatedAt DESC, CouponId DESC;", cancellationToken: ct));
+            $"SELECT {Columns} FROM dbo.Coupons c ORDER BY c.CreatedAt DESC, c.CouponId DESC;", cancellationToken: ct));
         return rows.ToList();
     }
 
@@ -26,7 +26,7 @@ public sealed class CouponAdminRepository(IDbConnectionFactory db) : ICouponAdmi
     {
         await using var conn = await db.OpenAsync(ct);
         return await conn.QuerySingleOrDefaultAsync<CouponAdminRow>(new CommandDefinition(
-            $"SELECT {Columns} FROM dbo.Coupons WHERE CouponId = @couponId;", new { couponId }, cancellationToken: ct));
+            $"SELECT {Columns} FROM dbo.Coupons c WHERE c.CouponId = @couponId;", new { couponId }, cancellationToken: ct));
     }
 
     public async Task<bool> CodeExistsAsync(string code, CancellationToken ct = default)
@@ -42,11 +42,13 @@ public sealed class CouponAdminRepository(IDbConnectionFactory db) : ICouponAdmi
         const string sql = """
             INSERT INTO dbo.Coupons
                 (Code, Description, DiscountType, DiscountValue, MaxDiscountAmount, MinOrderValue,
-                 MaxRedemptions, MaxPerCustomer, StartsAt, EndsAt, IsActive, FirstOrderOnly, IsListed)
+                 MaxRedemptions, MaxPerCustomer, StartsAt, EndsAt, IsActive, FirstOrderOnly, IsListed,
+                 OncePerPhone)
             OUTPUT INSERTED.CouponId
             VALUES
                 (@Code, @Description, @DiscountType, @DiscountValue, @MaxDiscountAmount, @MinOrderValue,
-                 @MaxRedemptions, @MaxPerCustomer, @StartsAt, @EndsAt, @IsActive, @FirstOrderOnly, @IsListed);
+                 @MaxRedemptions, @MaxPerCustomer, @StartsAt, @EndsAt, @IsActive, @FirstOrderOnly, @IsListed,
+                 @OncePerPhone);
             """;
 
         await using var conn = await db.OpenAsync(ct);
@@ -56,7 +58,7 @@ public sealed class CouponAdminRepository(IDbConnectionFactory db) : ICouponAdmi
             Description = string.IsNullOrWhiteSpace(c.Description) ? null : c.Description.Trim(),
             DiscountType = Canonical(c.DiscountType),
             c.DiscountValue, c.MaxDiscountAmount, c.MinOrderValue, c.MaxRedemptions, c.MaxPerCustomer,
-            c.StartsAt, c.EndsAt, c.IsActive, c.FirstOrderOnly, c.IsListed
+            c.StartsAt, c.EndsAt, c.IsActive, c.FirstOrderOnly, c.IsListed, c.OncePerPhone
         }, cancellationToken: ct));
     }
 
@@ -69,7 +71,8 @@ public sealed class CouponAdminRepository(IDbConnectionFactory db) : ICouponAdmi
                    MaxDiscountAmount = @MaxDiscountAmount, MinOrderValue = @MinOrderValue,
                    MaxRedemptions = @MaxRedemptions, MaxPerCustomer = @MaxPerCustomer,
                    StartsAt = @StartsAt, EndsAt = @EndsAt, IsActive = @IsActive,
-                   FirstOrderOnly = @FirstOrderOnly, IsListed = @IsListed, UpdatedAt = SYSUTCDATETIME()
+                   FirstOrderOnly = @FirstOrderOnly, IsListed = @IsListed,
+                   OncePerPhone = @OncePerPhone, UpdatedAt = SYSUTCDATETIME()
             WHERE  CouponId = @couponId;
             """;
 
@@ -79,7 +82,7 @@ public sealed class CouponAdminRepository(IDbConnectionFactory db) : ICouponAdmi
             couponId,
             Description = string.IsNullOrWhiteSpace(c.Description) ? null : c.Description.Trim(),
             c.DiscountValue, c.MaxDiscountAmount, c.MinOrderValue, c.MaxRedemptions, c.MaxPerCustomer,
-            c.StartsAt, c.EndsAt, c.IsActive, c.FirstOrderOnly, c.IsListed
+            c.StartsAt, c.EndsAt, c.IsActive, c.FirstOrderOnly, c.IsListed, c.OncePerPhone
         }, cancellationToken: ct)) > 0;
     }
 
@@ -95,7 +98,7 @@ public sealed class CouponAdminRepository(IDbConnectionFactory db) : ICouponAdmi
         }
         catch (SqlException ex) when (ex.Number == 547)
         {
-            throw new InvalidOperationException("This coupon has been used on an order, so it cannot be deleted. Switch it off instead.");
+            throw new InvalidOperationException("This coupon is on an order (even an unpaid one counts), so it cannot be deleted. Switch it off instead.");
         }
     }
 

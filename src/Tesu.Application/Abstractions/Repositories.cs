@@ -62,9 +62,15 @@ public interface ICouponRepository
 {
     Task<Coupon?> GetByCodeAsync(string code, CancellationToken ct = default);
 
-    /// <summary>How many times this customer — or this email, for a guest — has used it.</summary>
+    /// <summary>
+    /// How many times this customer — or this email, for a guest — has used it, on orders that
+    /// were really placed. An unpaid or cancelled attempt does not count.
+    /// </summary>
     Task<int> CountRedemptionsAsync(
         int couponId, string? email, long? customerId, CancellationToken ct = default);
+
+    /// <summary>Whether a placed order with this phone number (10 digits) has used it, whatever the email.</summary>
+    Task<bool> IsUsedByPhoneAsync(int couponId, string phone, CancellationToken ct = default);
 
     /// <summary>
     /// Orders this customer (or this email, for a guest) has really placed: not abandoned
@@ -79,8 +85,8 @@ public interface ICouponRepository
     /// Claims the coupon for an order. Takes the caller's transaction, so a code
     /// is never spent by an order that then rolls back.
     ///
-    /// The claim is atomic: if the total limit was reached, or this customer is already at their
-    /// limit, by an order that committed a moment ago, it throws a <c>CheckoutError</c> and the
+    /// The claim is atomic: if the total limit was reached, or this customer or phone number is
+    /// already at its limit, by an order that committed a moment ago, it throws a <c>CheckoutError</c> and the
     /// caller's transaction rolls the whole order back.
     /// </summary>
     Task RecordRedemptionAsync(
