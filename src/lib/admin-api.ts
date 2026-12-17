@@ -472,6 +472,8 @@ export type AdminCoupon = {
   isActive: boolean;
   firstOrderOnly: boolean;
   isListed: boolean;
+  /** Each phone number may use the code on one order only */
+  oncePerPhone: boolean;
   createdAt: string;
   updatedAt: string;
 };

@@ -24,7 +24,7 @@ type PricingResult = {
  * hata deta hai, limit se zyada quantity ghata deta hai. Wo sab `notices` mein
  * aata hai, jise UI dikhata hai taaki cart chupke se badla hua na lage.
  */
-export function useCartPricing(stateCode?: string, couponCode?: string) {
+export function useCartPricing(stateCode?: string, couponCode?: string, phone?: string) {
   const { lines, ready, setQty, remove } = useCart();
   const [result, setResult] = useState<PricingResult | null>(null);
 
@@ -46,7 +46,7 @@ export function useCartPricing(stateCode?: string, couponCode?: string) {
   // `lines` har render pe naya array ho sakta hai, isliye uske CONTENT se
   // key banate hain — warna effect loop mein chala jaayega.
   // State bhi ismein hai kyunki state badalne se GST badalta hai.
-  const key = JSON.stringify({ lines, stateCode, couponCode });
+  const key = JSON.stringify({ lines, stateCode, couponCode, phone });
 
   useEffect(() => {
     if (!ready || isEmpty) return;
@@ -54,7 +54,7 @@ export function useCartPricing(stateCode?: string, couponCode?: string) {
     let cancelled = false;
 
     api
-      .priceCart(lines as CartLineRequest[], stateCode, couponCode)
+      .priceCart(lines as CartLineRequest[], stateCode, couponCode, phone)
       .then((cart) => {
         // Purani request ka jawab naye ke baad aaya to use chhod do,
         // warna purana daam dikhne lagega

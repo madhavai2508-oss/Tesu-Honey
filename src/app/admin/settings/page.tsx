@@ -81,6 +81,16 @@ const GROUPS: {
     ],
   },
   {
+    title: "Notifications",
+    fields: [
+      {
+        key: "orders.alert_email",
+        label: "Email every new order to",
+        hint: "Each paid order is emailed here with the customer, phone, address and items. Separate addresses with commas: “you@example.com, param@example.com”. Leave it blank to send none. The customer’s own confirmation goes either way.",
+      },
+    ],
+  },
+  {
     title: "GST",
     note: "Details printed on the invoice. Confirm these with your CA before filling them in.",
     fields: [

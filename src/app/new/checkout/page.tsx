@@ -96,11 +96,19 @@ export default function NewCheckoutPage() {
      dikhti hai aur jo raqam kategi, dono ek hi jawab se aate hain. */
   const [couponCode, setCouponCode] = useState("");
 
+  /* Kuch code ek phone number pe ek hi baar chalte hain, isliye number
+     bhi pricing ko bhejte hain — tabhi "already used" Pay dabane se
+     PEHLE dikhta hai. Sirf jab code laga ho aur number poora ho, warna
+     har ank type karne pe cart bewajah dobara price hota. */
+  const phoneDigits = form.phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const couponPhone = couponCode && phoneDigits.length === 10 ? phoneDigits : undefined;
+
   // Daam state pe nirbhar hai (inter-state pe IGST), isliye chuni hui
   // state pricing ko bhejte hain
   const { cart, notices } = useCartPricing(
     form.stateCode || undefined,
     couponCode || undefined,
+    couponPhone,
   );
 
   // State ki list aur shipping rules

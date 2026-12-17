@@ -392,10 +392,21 @@ export const api = {
   /* ── Cart aur checkout — hamesha taaza, kabhi cache nahi ────────── */
 
   /** Cart ka daam server se — stock aur limit bhi yahin check hote hain */
-  priceCart: (lines: CartLineRequest[], stateCode?: string, couponCode?: string) =>
+  priceCart: (
+    lines: CartLineRequest[],
+    stateCode?: string,
+    couponCode?: string,
+    /** Sirf "ek number pe ek baar" wale coupon ke liye */
+    phone?: string,
+  ) =>
     request<PricedCart>("/api/cart/price", {
       method: "POST",
-      body: JSON.stringify({ lines, stateCode: stateCode ?? null, couponCode: couponCode ?? null }),
+      body: JSON.stringify({
+        lines,
+        stateCode: stateCode ?? null,
+        couponCode: couponCode ?? null,
+        phone: phone ?? null,
+      }),
       cache: "no-store",
     }),
 

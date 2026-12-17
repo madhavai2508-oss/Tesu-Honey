@@ -80,6 +80,7 @@ const BLANK: SaveCoupon = {
   isActive: true,
   firstOrderOnly: false,
   isListed: false,
+  oncePerPhone: false,
 };
 
 /**
@@ -133,6 +134,8 @@ export default function AdminCouponsPage() {
       isActive: c.isActive,
       firstOrderOnly: c.firstOrderOnly,
       isListed: c.isListed,
+      // Missing while the API is one version behind this page
+      oncePerPhone: c.oncePerPhone ?? false,
     };
   }
 
@@ -232,6 +235,7 @@ export default function AdminCouponsPage() {
                         c.minOrderValue > 0 ? `Min ${formatMoney(c.minOrderValue)}` : null,
                         c.firstOrderOnly ? "First order only" : null,
                         c.maxPerCustomer ? `${c.maxPerCustomer} per customer` : null,
+                        c.oncePerPhone ? "Once per phone number" : null,
                         c.isListed ? "Shown at checkout" : "Hidden (typed only)",
                       ]
                         .filter(Boolean)
@@ -415,6 +419,7 @@ function CouponDialog({
             [
               ["isActive", "On", "Switch a code off without deleting it."],
               ["firstOrderOnly", "First order only", "Only customers who have never ordered."],
+              ["oncePerPhone", "Once per phone number", "Each phone number can use this code on one order only, even with a different email. Unpaid and cancelled orders do not count."],
               ["isListed", "Show at checkout", "Off = the code works only when typed in (good for private codes)."],
             ] as const
           ).map(([key, label, hint]) => (
